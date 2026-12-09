@@ -3,17 +3,12 @@ from typing import Callable, List, Tuple
 
 from ..blockstate import AIR, format_state, parse_state
 from ..build import Build
+from ..connect import finalize as run_finalize
 
 
 def prepare(build: Build, finalize: bool) -> Build:
     """Copy of `build` ready to write (connection states fixed when asked)."""
-    if finalize:
-        try:
-            from ..connect import finalize as run_finalize
-        except ImportError:          # connect.py arrives later in the plan
-            return build
-        return run_finalize(build)
-    return build
+    return run_finalize(build) if finalize else build
 
 
 def grid(build: Build) -> Tuple[Tuple[int, int, int], List[str], Callable[[int, int, int], int]]:
