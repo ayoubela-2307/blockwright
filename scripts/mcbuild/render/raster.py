@@ -103,7 +103,7 @@ def render(build: Build, path: str, view: str = "sw", scale: int = 8, pack: Opti
     camera, turns = VIEWS[view]
     chain = chain or TextureChain(pack)
     world = _cut(finalize(build), cut)
-    if not world.blocks:
+    if not any(s != AIR for s in world.blocks.values()):
         raise ValueError("nothing left to render after the cut")
     if turns:
         world = world.rotated(turns)

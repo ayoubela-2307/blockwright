@@ -94,10 +94,15 @@ class Build:
                 yield pos, s
 
     def bounds(self) -> Tuple[Pos, Pos]:
-        """(min corner, size). Raises ValueError on an empty build."""
-        if not self.blocks:
+        """(min corner, size) of the non-air blocks. Raises ValueError if there are none.
+
+        Explicit air inside that box is kept on export (it clears the site when
+        pasted); air outside it is ignored.
+        """
+        solid = [p for p, s in self.blocks.items() if s != AIR]
+        if not solid:
             raise ValueError("build is empty")
-        xs, ys, zs = zip(*self.blocks)
+        xs, ys, zs = zip(*solid)
         lo = (min(xs), min(ys), min(zs))
         size = (max(xs) - lo[0] + 1, max(ys) - lo[1] + 1, max(zs) - lo[2] + 1)
         return lo, size

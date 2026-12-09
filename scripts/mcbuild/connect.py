@@ -39,6 +39,10 @@ WALL_EXCLUDE = ("wall_torch", "_wall_sign", "_wall_banner", "_wall_head", "wall_
                 "wall_hanging_sign", "wall_fan")
 
 
+def namespace_of(bid: str) -> str:
+    return bid.split(":", 1)[0]
+
+
 def _short(bid: str) -> str:
     return bid.split(":", 1)[1]
 
@@ -56,7 +60,10 @@ def is_full(state: str) -> bool:
 
 
 def _kind(state: str) -> Optional[str]:
-    short = _short(block_id(state))
+    bid = block_id(state)
+    if not bid.startswith("minecraft:"):
+        return None                 # modded blocks may not define vanilla properties
+    short = _short(bid)
     if short.endswith("_fence_gate"):
         return "gate"
     if short.endswith("_fence"):
@@ -128,6 +135,8 @@ def _add_missing_halves(out: Dict[Pos, str], src: Dict[Pos, str]) -> None:
         name, props = parse_state(state)
         short = _short(name)
         target = None
+        if namespace_of(name) != "minecraft":
+            continue
         if props.get("half") == "lower" and (short.endswith("_door") or short in TALL_PLANTS):
             target = ((x, y + 1, z), dict(props, half="upper"))
         elif short.endswith("_bed") and props.get("part") in ("head", "foot"):

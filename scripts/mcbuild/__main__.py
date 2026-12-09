@@ -37,7 +37,8 @@ def cmd_info(args):
 
 
 def cmd_convert(args):
-    save(load(args.file), args.out_file, version=args.version)
+    # Imported files already hold the states the game computed: keep them as they are.
+    save(load(args.file), args.out_file, version=args.version, finalize=False)
     print(args.out_file)
 
 
