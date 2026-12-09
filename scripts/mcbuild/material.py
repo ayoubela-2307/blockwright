@@ -30,18 +30,34 @@ def _raw(noise: float, speckle: float) -> float:
     return 0.5 * noise + 0.5 * speckle
 
 
-_QUANTILES: List[float] = []
+_QUANTILES = {}
 
 
-def _to_uniform(raw: float) -> float:
-    """Map a raw mix value through its measured distribution (computed once,
-    deterministically), so block weights come out as asked."""
-    if not _QUANTILES:
-        samples = sorted(_raw(value_noise3(i * 0.37, i * 0.11, i * 0.53, 3.0, 99991),
-                              hash01(i, 7, 13, 424242)) for i in range(8192))
-        _QUANTILES.extend(samples)
-    i = bisect.bisect_left(_QUANTILES, raw)
-    return min(i / len(_QUANTILES), 0.9999999)
+def _quantiles(scale: float) -> List[float]:
+    """Measured distribution of the raw mix at integer block positions for this
+    clump scale (computed once per scale, deterministically)."""
+    if scale not in _QUANTILES:
+        samples = []
+        for i in range(8192):
+            x = int(hash01(i, 1, 0, 515) * 4096) - 2048
+            y = int(hash01(i, 2, 0, 515) * 512) - 256
+            z = int(hash01(i, 3, 0, 515) * 4096) - 2048
+            samples.append(_raw(value_noise3(x, y, z, scale, 99991), hash01(x, y, z, 424242)))
+        _QUANTILES[scale] = sorted(samples)
+    return _QUANTILES[scale]
+
+
+def _to_uniform(raw: float, scale: float) -> float:
+    """Map a raw mix value through its measured distribution so block weights
+    come out as asked."""
+    q = _quantiles(scale)
+    i = bisect.bisect_left(q, raw)
+    return min(i / len(q), 0.9999999)
+
+
+def _mix(seed: int, salt: int) -> int:
+    """Combine a seed and a salt so different (seed, salt) pairs never collide in practice."""
+    return (seed * 0x9E3779B1 + salt * 0x85EBCA77 + 0x165667B1) & 0x7FFFFFFF
 
 
 def _pick(table, v: float) -> str:
@@ -71,9 +87,9 @@ class Material:
 
     def _value(self, x, y, z, salt: int) -> float:
         """Clumpy-but-speckled value with a uniform distribution on [0, 1)."""
-        raw = _raw(value_noise3(x, y, z, self.scale, self.seed + salt),
-                   hash01(x, y, z, self.seed + salt + 1013))
-        return _to_uniform(raw)
+        s = _mix(self.seed, salt)
+        raw = _raw(value_noise3(x, y, z, self.scale, s), hash01(x, y, z, s ^ 0x5BD1E995))
+        return _to_uniform(raw, self.scale)
 
     def __call__(self, x: int, y: int, z: int) -> str:
         if self.gradient is not None:

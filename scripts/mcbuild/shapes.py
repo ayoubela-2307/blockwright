@@ -194,6 +194,17 @@ def arch(b: Build, x0: int, z0: int, x1: int, z1: int, y: int, height: float, th
     return _place(b, cells, spec)
 
 
+def _on_edge(px: float, pz: float, poly) -> bool:
+    n = len(poly)
+    for i in range(n):
+        ax, az = poly[i]
+        bx, bz = poly[(i + 1) % n]
+        cross = (bx - ax) * (pz - az) - (bz - az) * (px - ax)
+        if abs(cross) < 1e-9 and min(ax, bx) - 1e-9 <= px <= max(ax, bx) + 1e-9                 and min(az, bz) - 1e-9 <= pz <= max(az, bz) + 1e-9:
+            return True
+    return False
+
+
 def _inside(px: float, pz: float, poly) -> bool:
     inside = False
     n = len(poly)
@@ -215,7 +226,7 @@ def prism(b: Build, points_xz: Sequence, y0: int, y1: int, spec, hollow=False) -
     zs = [p[1] for p in points_xz]
     area = {(x, z) for x in range(math.floor(min(xs)), math.ceil(max(xs)) + 1)
             for z in range(math.floor(min(zs)), math.ceil(max(zs)) + 1)
-            if _inside(x + 1e-6, z + 1e-6, points_xz)}
+            if _on_edge(x, z, points_xz) or _inside(x, z, points_xz)}
     if hollow:
         area = {(x, z) for x, z in area if any((x + dx, z + dz) not in area for dx, _, dz in _N4)}
     ylo, yhi = min(y0, y1), max(y0, y1)

@@ -74,16 +74,23 @@ def window(b: Build, x, y, z, facing: str, width: int = 1, height: int = 2,
            glass: str = "glass_pane", sill=None, shutters=None, lintel=None, recess: int = 1) -> int:
     """Window opening of width x height whose first column is (x, z) shifted so the
     window is centred (width 2 starts at x). Panes sit `recess` blocks inside the wall."""
+    if width < 1 or height < 1:
+        raise ValueError("window width and height must be >= 1")
     fx, fz = _dir(facing)
     ax, az = _along(facing)
     start = -((width - 1) // 2)
     count = 0
     cols = [(x + ax * (start + i), z + az * (start + i)) for i in range(width)]
+    # Recess only as deep as the wall is thick: a pane must stay inside the wall.
+    depth = 0
+    while depth < recess and all(b.get(cx - fx * (depth + 1), yy, cz - fz * (depth + 1)) != "minecraft:air"
+                                 for cx, cz in cols for yy in range(y, y + height)):
+        depth += 1
     for cx, cz in cols:
         for yy in range(y, y + height):
-            if recess > 0:
-                b.set(cx, yy, cz, "air")
-            b.set(cx - fx * recess, yy, cz - fz * recess, glass)
+            for d in range(depth):
+                b.set(cx - fx * d, yy, cz - fz * d, "air")
+            b.set(cx - fx * depth, yy, cz - fz * depth, glass)
             count += 1
     if sill is not None:
         fam = _family_or_none(sill)

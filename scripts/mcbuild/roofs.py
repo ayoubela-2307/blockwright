@@ -81,7 +81,7 @@ def hip(b: Build, x0, z0, x1, z1, y, material: str, overhang: int = 1) -> int:
         if xa > xb or za > zb:
             break
         yy = y + k
-        if xa == xb or za == zb:
+        if xb - xa <= 1 or zb - za <= 1:              # ridge: one or two rows left
             for x in range(xa, xb + 1):
                 for z in range(za, zb + 1):
                     b.set(x, yy, z, _slab(fam))
@@ -115,6 +115,8 @@ def mansard(b: Build, x0, z0, x1, z1, y, material: str, steep_height: int = 3,
             top: str = "hip") -> int:
     """Steep lower part (steps in by 1 every 2 layers, stairs on the step layers),
     then a hip or flat ('flat') top."""
+    if top not in ("hip", "flat"):
+        raise ValueError("mansard top must be 'hip' or 'flat'")
     fam = family(material)
     xa, xb, za, zb = min(x0, x1), max(x0, x1), min(z0, z1), max(z0, z1)
     count = 0
@@ -151,18 +153,23 @@ def cone_roof(b: Build, cx, cz, y, r, spec, overhang: int = 1, tip=None, rise: i
     count = 0
     yy = y
     k = 0
+    last = None
     while R - k >= 0:
         rk = R - k
         outer = set(_disc(cx, cz, rk))
+        if not outer:                            # even-width tower: no 0-radius apex
+            break
         inner = set(_disc(cx, cz, rk - 1)) if rk >= 1 else set()
         ring = (outer - inner) or outer
-        for _ in range(rise if rk > 0 else 1):
+        last = ring
+        for _ in range(rise if rk > 0 and _disc(cx, cz, rk - 1) else 1):
             for x, z in ring:
                 b.blocks[(x, yy, z)] = fn(x, yy, z)
                 count += 1
             yy += 1
         k += 1
-    if tip is not None:
-        b.set(int(math.floor(cx + 0.5)), yy, int(math.floor(cz + 0.5)), tip)
+    if tip is not None and last:
+        tx, tz = min(last, key=lambda c: ((c[0] - cx) ** 2 + (c[1] - cz) ** 2, c))
+        b.set(tx, yy, tz, tip)
         count += 1
     return count

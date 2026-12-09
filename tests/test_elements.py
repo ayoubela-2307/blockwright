@@ -21,7 +21,7 @@ def wall(b):
 class ElementTests(unittest.TestCase):
     def test_window_recess_and_sill(self):
         b = Build()
-        wall(b)
+        b.fill(0, 0, 0, 10, 5, 1, "stone_bricks")      # 2-thick wall
         elements.window(b, 5, 2, 0, "north", width=2, height=2, sill="spruce", recess=1)
         for x in (5, 6):
             for y in (2, 3):
@@ -52,7 +52,7 @@ class ElementTests(unittest.TestCase):
 
     def test_window_on_east_wall(self):
         b = Build()
-        b.fill(0, 0, 0, 0, 5, 10, "stone_bricks")   # wall along z, outside = west
+        b.fill(0, 0, 0, 1, 5, 10, "stone_bricks")   # 2-thick wall along z, outside = west
         elements.window(b, 0, 2, 5, "west", recess=1)
         self.assertEqual(b.get(0, 2, 5), "minecraft:air")
         self.assertEqual(bid(b.get(1, 2, 5)), "minecraft:glass_pane")
