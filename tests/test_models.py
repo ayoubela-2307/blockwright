@@ -1,0 +1,89 @@
+import unittest
+
+import _paths  # noqa: F401
+from mcbuild.render.models import model_for
+from mcbuild.render.textures import TextureChain
+
+CHAIN = TextureChain()
+
+
+def faces(box):
+    return set(box.faces.values())
+
+
+class ModelTests(unittest.TestCase):
+    def test_full_cube_textures(self):
+        m = model_for("minecraft:stone", CHAIN)
+        self.assertEqual(len(m), 1)
+        self.assertEqual((m[0].frm, m[0].to), ((0, 0, 0), (16, 16, 16)))
+        self.assertEqual(faces(m[0]), {"block/stone"})
+        self.assertEqual(set(m[0].faces), {"up", "down", "north", "south", "east", "west"})
+
+    def test_log_axis(self):
+        up = model_for("minecraft:oak_log[axis=y]", CHAIN)[0].faces
+        self.assertEqual((up["up"], up["north"]), ("block/oak_log_top", "block/oak_log"))
+        side = model_for("minecraft:oak_log[axis=x]", CHAIN)[0].faces
+        self.assertEqual((side["east"], side["up"]), ("block/oak_log_top", "block/oak_log"))
+
+    def test_top_side_bottom(self):
+        f = model_for("minecraft:sandstone", CHAIN)[0].faces
+        self.assertEqual((f["up"], f["north"], f["down"]),
+                         ("block/sandstone_top", "block/sandstone", "block/sandstone_bottom"))
+
+    def test_front_face(self):
+        f = model_for("minecraft:furnace[facing=south,lit=false]", CHAIN)[0].faces
+        self.assertEqual((f["south"], f["north"], f["up"]),
+                         ("block/furnace_front", "block/furnace_side", "block/furnace_top"))
+
+    def test_stairs_material(self):
+        m = model_for("minecraft:oak_stairs[facing=north,half=bottom,shape=straight]", CHAIN)
+        self.assertEqual(len(m), 2)
+        self.assertEqual(set().union(*(faces(b) for b in m)), {"block/oak_planks"})
+        upper = [b for b in m if b.frm[1] == 8][0]
+        self.assertEqual((upper.frm[2], upper.to[2]), (0, 8))
+
+    def test_stairs_material_names(self):
+        for state, tex in (("stone_brick_stairs", "block/stone_bricks"),
+                           ("brick_slab[type=bottom]", "block/bricks"),
+                           ("cobblestone_wall", "block/cobblestone"),
+                           ("spruce_fence", "block/spruce_planks"),
+                           ("deepslate_tile_stairs[facing=east]", "block/deepslate_tiles")):
+            with self.subTest(state=state):
+                self.assertIn(tex, faces(model_for("minecraft:" + state, CHAIN)[0]))
+
+    def test_slab_top(self):
+        m = model_for("minecraft:oak_slab[type=top]", CHAIN)
+        self.assertEqual((m[0].frm[1], m[0].to[1]), (8, 16))
+
+    def test_pane_arms(self):
+        m = model_for("minecraft:glass_pane[east=true,north=false,south=false,west=false]", CHAIN)
+        self.assertEqual(len(m), 2)
+        self.assertEqual(max(b.to[0] for b in m), 16)
+        self.assertIn("block/glass", faces(m[0]))
+
+    def test_door_halves(self):
+        low = model_for("minecraft:oak_door[facing=east,half=lower,hinge=left,open=false]", CHAIN)
+        self.assertIn("block/oak_door_bottom", faces(low[0]))
+        self.assertEqual((low[0].frm[0], low[0].to[0]), (0, 3))
+
+    def test_leaves_tinted_when_grey(self):
+        m = model_for("minecraft:oak_leaves", CHAIN)[0]
+        self.assertIsNotNone(m.tint)
+        self.assertIsNone(model_for("minecraft:stone", CHAIN)[0].tint)
+
+    def test_cross_plant(self):
+        m = model_for("minecraft:poppy", CHAIN)
+        self.assertEqual(len(m), 2)
+        self.assertIn("block/poppy", faces(m[0]))
+
+    def test_unknown_block_fallback(self):
+        self.assertIsNone(model_for("minecraft:stonee", CHAIN))
+        self.assertEqual(len(CHAIN.color_for_block("minecraft:stonee")), 3)
+        self.assertIsNone(model_for("create:andesite_casing", CHAIN))
+
+    def test_air_has_no_model(self):
+        self.assertEqual(model_for("minecraft:air", CHAIN), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
