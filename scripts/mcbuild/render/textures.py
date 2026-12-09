@@ -135,19 +135,41 @@ class TextureChain:
                     fallback_colors = json.load(f)
         self.fallback = fallback_colors
         self._cache: Dict[str, Optional[Texture]] = {}
+        self._where: Dict[str, int] = {}
+        self._variants: Dict[str, list] = {}
 
     def get(self, name: str) -> Optional[Texture]:
         """Texture like 'block/oak_planks', or None if no source has it."""
         if name not in self._cache:
             tex = None
-            for src in self.sources:
+            for i, src in enumerate(self.sources):
                 data = src.read(name)
                 if data is not None:
                     tex = _decode(data)
                     if tex is not None:
+                        self._where[name] = i
                         break
             self._cache[name] = tex
         return self._cache[name]
+
+    def variants(self, name: str) -> list:
+        """[name, name1, name2, ...]: random variants some packs ship
+        (only from the same pack as `name`, so a user pack is never mixed)."""
+        if name not in self._variants:
+            found = [name]
+            if self.get(name) is not None:
+                src = self.sources[self._where[name]]
+                k = 1
+                while k < 16:
+                    data = src.read(f"{name}{k}")
+                    tex = _decode(data) if data is not None else None
+                    if tex is None or tex.size != self._cache[name].size:
+                        break
+                    self._cache[f"{name}{k}"] = tex
+                    found.append(f"{name}{k}")
+                    k += 1
+            self._variants[name] = found
+        return self._variants[name]
 
     def color_for_block(self, block_id: str) -> Tuple[int, int, int]:
         """Flat colour for a block with no usable texture (stable across runs)."""
