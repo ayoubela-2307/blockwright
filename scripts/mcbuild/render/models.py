@@ -49,7 +49,8 @@ CROSS_PLANTS = ("sapling", "_flower", "short_grass", "tall_grass", "fern", "dand
 NOT_CROSS = {"mangrove_roots", "muddy_mangrove_roots", "chorus_flower", "mushroom_stem"}
 GRASS_TINT = (145, 189, 89)
 FOLIAGE_TINT = (119, 171, 47)
-TINTS = {"spruce_leaves": (97, 153, 97), "birch_leaves": (128, 167, 85)}
+NO_TINT = ("pale_oak_leaves", "cherry_leaves", "azalea_leaves", "flowering_azalea_leaves")
+TINTS = {"mangrove_leaves": (146, 198, 72), "spruce_leaves": (97, 153, 97), "birch_leaves": (128, 167, 85)}
 TINTABLE = ("leaves", "grass_block_top", "short_grass", "tall_grass", "fern", "vine", "lily_pad",
             "sugar_cane")
 
@@ -83,7 +84,7 @@ def _first(chain: TextureChain, names) -> Optional[str]:
 
 def _tint_for(tex_name: str, chain: TextureChain) -> Optional[tuple]:
     """Biome tint for grey foliage textures; None for already coloured ones."""
-    if not any(t in tex_name for t in TINTABLE):
+    if not any(t in tex_name for t in TINTABLE) or tex_name in NO_TINT:
         return None
     tex = chain.get("block/" + tex_name)
     if tex is None:

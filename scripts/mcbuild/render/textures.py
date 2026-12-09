@@ -119,6 +119,18 @@ def _open_source(path: str) -> _Source:
     raise ValueError(f"texture pack not found or not a folder/zip/jar: {path}")
 
 
+# New texture name -> name used by packs made for older versions.
+LEGACY_NAMES = {"dirt_path_top": "grass_path_top", "dirt_path_side": "grass_path_side",
+                "short_grass": "grass", "smooth_stone": "stone_slab_top"}
+
+
+def _names(name: str):
+    yield name
+    folder, _, base = name.rpartition("/")
+    if base in LEGACY_NAMES:
+        yield f"{folder}/{LEGACY_NAMES[base]}" if folder else LEGACY_NAMES[base]
+
+
 class TextureChain:
     def __init__(self, user_pack: Optional[str] = None, default_dir: Optional[str] = None,
                  fallback_colors: Optional[Dict[str, list]] = None):
@@ -136,19 +148,24 @@ class TextureChain:
         self.fallback = fallback_colors
         self._cache: Dict[str, Optional[Texture]] = {}
         self._where: Dict[str, int] = {}
+        self._real: Dict[str, str] = {}
         self._variants: Dict[str, list] = {}
 
     def get(self, name: str) -> Optional[Texture]:
-        """Texture like 'block/oak_planks', or None if no source has it."""
+        """Texture like 'block/oak_planks', or None if no source has it.
+        Packs made for older versions are searched under the old name too."""
         if name not in self._cache:
             tex = None
             for i, src in enumerate(self.sources):
-                data = src.read(name)
-                if data is not None:
-                    tex = _decode(data)
+                for real in _names(name):
+                    data = src.read(real)
+                    tex = _decode(data) if data is not None else None
                     if tex is not None:
                         self._where[name] = i
+                        self._real[name] = real
                         break
+                if tex is not None:
+                    break
             self._cache[name] = tex
         return self._cache[name]
 
@@ -161,7 +178,7 @@ class TextureChain:
                 src = self.sources[self._where[name]]
                 k = 1
                 while k < 16:
-                    data = src.read(f"{name}{k}")
+                    data = src.read(f"{self._real.get(name, name)}{k}")
                     tex = _decode(data) if data is not None else None
                     if tex is None or tex.size != self._cache[name].size:
                         break
