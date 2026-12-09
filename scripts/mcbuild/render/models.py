@@ -330,6 +330,9 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
     if short.endswith("_carpet"):
         tex = _first(chain, [short.replace("_carpet", "_wool"), short, "moss_block"])
         return [_box((0, 0, 0), (16, 1, 16), tex, chain)] if tex else None
+    if short.endswith("_button"):
+        tex = _material(short, chain)
+        return [_box((5, 0, 6), (11, 2, 10), tex, chain)] if tex else None
     if short.endswith("_pressure_plate"):
         tex = _material(short, chain)
         return [_box((1, 0, 1), (15, 1, 15), tex, chain)] if tex else None
@@ -356,6 +359,8 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
         return [_box((0, 0, 7.5), (16, 16, 8.5), tex, chain),
                 _box((7.5, 0, 0), (8.5, 16, 16), tex, chain)]
 
+    if short.startswith("waxed_"):
+        short = short[len("waxed_"):]          # waxed copper looks the same
     found = _cube_faces(short, props, chain)
     if found is None:
         return None
