@@ -2,6 +2,7 @@
 from typing import Dict, Iterator, List, Tuple
 
 from .blockstate import AIR, normalize
+from .material import resolve
 
 Pos = Tuple[int, int, int]
 
@@ -13,18 +14,23 @@ class Build:
         self.blocks: Dict[Pos, str] = {}
 
     # --- editing ---------------------------------------------------------
-    def set(self, x: int, y: int, z: int, state: str) -> None:
-        self.blocks[(x, y, z)] = normalize(state)
+    def set(self, x: int, y: int, z: int, state) -> None:
+        """state: a state string, a Material or a function (x, y, z) -> state."""
+        if isinstance(state, str):
+            self.blocks[(x, y, z)] = normalize(state)
+        else:
+            self.blocks[(x, y, z)] = resolve(state)(x, y, z)
 
     def get(self, x: int, y: int, z: int) -> str:
         return self.blocks.get((x, y, z), AIR)
 
-    def fill(self, x1, y1, z1, x2, y2, z2, state: str) -> None:
-        s = normalize(state)
+    def fill(self, x1, y1, z1, x2, y2, z2, state) -> None:
+        """Fill a box; state may be a string, a Material or a function."""
+        fn = resolve(state)
         for x in range(min(x1, x2), max(x1, x2) + 1):
             for y in range(min(y1, y2), max(y1, y2) + 1):
                 for z in range(min(z1, z2), max(z1, z2) + 1):
-                    self.blocks[(x, y, z)] = s
+                    self.blocks[(x, y, z)] = fn(x, y, z)
 
     def walls(self, x1, y1, z1, x2, y2, z2, state: str) -> None:
         """The four walls of a box (no floor, no ceiling)."""

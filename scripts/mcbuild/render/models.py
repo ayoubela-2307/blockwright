@@ -49,7 +49,8 @@ CROSS_PLANTS = ("sapling", "_flower", "short_grass", "tall_grass", "fern", "dand
 NOT_CROSS = {"mangrove_roots", "muddy_mangrove_roots", "chorus_flower", "mushroom_stem"}
 GRASS_TINT = (145, 189, 89)
 FOLIAGE_TINT = (119, 171, 47)
-TINTS = {"spruce_leaves": (97, 153, 97), "birch_leaves": (128, 167, 85)}
+NO_TINT = ("pale_oak_leaves", "cherry_leaves", "azalea_leaves", "flowering_azalea_leaves")
+TINTS = {"mangrove_leaves": (146, 198, 72), "spruce_leaves": (97, 153, 97), "birch_leaves": (128, 167, 85)}
 TINTABLE = ("leaves", "grass_block_top", "short_grass", "tall_grass", "fern", "vine", "lily_pad",
             "sugar_cane")
 
@@ -83,7 +84,7 @@ def _first(chain: TextureChain, names) -> Optional[str]:
 
 def _tint_for(tex_name: str, chain: TextureChain) -> Optional[tuple]:
     """Biome tint for grey foliage textures; None for already coloured ones."""
-    if not any(t in tex_name for t in TINTABLE):
+    if not any(t in tex_name for t in TINTABLE) or tex_name in NO_TINT:
         return None
     tex = chain.get("block/" + tex_name)
     if tex is None:
@@ -330,6 +331,18 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
     if short.endswith("_carpet"):
         tex = _first(chain, [short.replace("_carpet", "_wool"), short, "moss_block"])
         return [_box((0, 0, 0), (16, 1, 16), tex, chain)] if tex else None
+    if short in ("campfire", "soul_campfire"):
+        log = _first(chain, ["campfire_log", "oak_log"])
+        top = _first(chain, [f"{short}_log_lit" if props.get("lit", "true") == "true" else "campfire_log",
+                             "campfire_log_lit", log])
+        if not log:
+            return None
+        faces = _faces_all(log)
+        faces["up"] = "block/" + top
+        return [Box((0, 0, 0), (16, 7, 16), faces, None)]
+    if short.endswith("_button"):
+        tex = _material(short, chain)
+        return [_box((5, 0, 6), (11, 2, 10), tex, chain)] if tex else None
     if short.endswith("_pressure_plate"):
         tex = _material(short, chain)
         return [_box((1, 0, 1), (15, 1, 15), tex, chain)] if tex else None
@@ -356,6 +369,8 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
         return [_box((0, 0, 7.5), (16, 16, 8.5), tex, chain),
                 _box((7.5, 0, 0), (8.5, 16, 16), tex, chain)]
 
+    if short.startswith("waxed_"):
+        short = short[len("waxed_"):]          # waxed copper looks the same
     found = _cube_faces(short, props, chain)
     if found is None:
         return None

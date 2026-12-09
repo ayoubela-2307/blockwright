@@ -97,5 +97,26 @@ class TextureTests(unittest.TestCase):
         self.assertEqual(chain.color_for_block("minecraft:stone"), (1, 2, 3))
 
 
+
+class LegacyNameTests(unittest.TestCase):
+    def test_old_texture_names_are_found(self):
+        from mcbuild.render.textures import TextureChain
+        c = TextureChain()
+        self.assertIsNotNone(c.get("block/dirt_path_top"))       # pack ships grass_path_top
+        self.assertGreater(len(c.variants("block/dirt_path_top")), 1)
+
+    def test_dirt_path_has_textured_model(self):
+        from mcbuild.render.models import model_for
+        from mcbuild.render.textures import TextureChain
+        self.assertIsNotNone(model_for("minecraft:dirt_path", TextureChain()))
+
+    def test_untinted_leaves(self):
+        from mcbuild.render.models import model_for
+        from mcbuild.render.textures import TextureChain
+        for leaf in ("pale_oak_leaves", "cherry_leaves", "azalea_leaves"):
+            m = model_for(f"minecraft:{leaf}[persistent=true]", TextureChain())
+            self.assertIsNone(m[0].tint, leaf)
+
+
 if __name__ == "__main__":
     unittest.main()
