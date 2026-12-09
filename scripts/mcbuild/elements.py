@@ -81,6 +81,11 @@ def window(b: Build, x, y, z, facing: str, width: int = 1, height: int = 2,
     start = -((width - 1) // 2)
     count = 0
     cols = [(x + ax * (start + i), z + az * (start + i)) for i in range(width)]
+    if all(b.get(cx, yy, cz) == "minecraft:air" for cx, cz in cols for yy in range(y, y + height)):
+        raise ValueError(f"no wall at ({x}, {y}, {z}) for this window: build the wall first")
+    if shutters is not None:
+        fam = _family_or_none(shutters)
+        shutters = fam.get("trapdoor") if fam is not None else shutters
     # Recess only as deep as the wall is thick: a pane must stay inside the wall.
     depth = 0
     while depth < recess and all(b.get(cx - fx * (depth + 1), yy, cz - fz * (depth + 1)) != "minecraft:air"

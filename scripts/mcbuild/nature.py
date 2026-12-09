@@ -28,6 +28,12 @@ def _is_wood(state: str) -> bool:
     return any(m in state for m in WOOD_MARKERS)
 
 
+def _free(b: Build, pos) -> bool:
+    """Leaves and branches only grow into air or other leaves, never into a build."""
+    s = b.blocks.get(pos)
+    return s is None or s == "minecraft:air" or "leaves" in s
+
+
 class _Rng:
     """Deterministic stream of numbers in [0, 1) for one tree/rock."""
 
@@ -56,7 +62,7 @@ def _blob(b: Build, cx, cy, cz, rx, ry, rz, leaf: str, seed: int, y_min: int) ->
             for z in range(math.floor(cz - rz - 1), math.ceil(cz + rz + 1) + 1):
                 d = ((x - cx) / (rx + 0.5)) ** 2 + ((y - cy) / (ry + 0.5)) ** 2 + ((z - cz) / (rz + 0.5)) ** 2
                 wobble = (value_noise3(x, y, z, 2.5, seed) - 0.5) * 0.7
-                if d <= 1 + wobble and not _is_wood(b.blocks.get((x, y, z), "")):
+                if d <= 1 + wobble and _free(b, (x, y, z)):
                     b.blocks[(x, y, z)] = leaf
                     count += 1
     return count
@@ -72,7 +78,9 @@ def tree(b: Build, x: int, y: int, z: int, kind: str = "oak", height: Optional[i
     p = KINDS[kind]
     rng = _Rng(seed, list(KINDS).index(kind), list(SIZES).index(size))
     lo, hi = SIZES[size]
-    h = height or int(round(rng.between(lo, hi + 0.99) * p.get("height_mul", 1.0)))
+    if height is not None and height < 1:
+        raise ValueError("tree height must be >= 1")
+    h = height if height is not None else int(round(rng.between(lo, hi + 0.99) * p.get("height_mul", 1.0)))
     two = p.get("trunk2", False) or size in ("large", "huge")
     log = family(kind).get("log")
     leaf = _leaf(kind)
@@ -100,12 +108,13 @@ def tree(b: Build, x: int, y: int, z: int, kind: str = "oak", height: Optional[i
             for lx in range(math.floor(cx - R - 1), math.ceil(cx + R + 1) + 1):
                 for lz in range(math.floor(cz - R - 1), math.ceil(cz + R + 1) + 1):
                     if (lx - cx) ** 2 + (lz - cz) ** 2 <= (R + 0.5) ** 2 and \
-                            not _is_wood(b.blocks.get((lx, ly, lz), "")):
+                            _free(b, (lx, ly, lz)):
                         b.blocks[(lx, ly, lz)] = leaf
                         count += 1
         for dx in ((0, 1) if two else (0,)):
             for dz in ((0, 1) if two else (0,)):
-                b.blocks[(x + dx, top + 1, z + dz)] = leaf
+                if _free(b, (x + dx, top + 1, z + dz)):
+                    b.blocks[(x + dx, top + 1, z + dz)] = leaf
         return count + (4 if two else 1)
 
     scale = BLOB_SCALE[size]
@@ -120,7 +129,12 @@ def tree(b: Build, x: int, y: int, z: int, kind: str = "oak", height: Optional[i
         mid = (cx + math.cos(ang) * L * 0.5, hs + L * 0.15, cz + math.sin(ang) * L * 0.5)
         dxh, dyv = math.hypot(ex - cx, ez - cz), ey - hs
         axis = "y" if dyv > dxh else ("x" if abs(math.cos(ang)) >= abs(math.sin(ang)) else "z")
-        count += bezier(b, [(cx, hs, cz), mid, (ex, ey, ez)], f"{log}[axis={axis}]")
+        branch = Build()
+        bezier(branch, [(cx, hs, cz), mid, (ex, ey, ez)], f"{log}[axis={axis}]")
+        for pos, state in branch.blocks.items():
+            if _free(b, pos):
+                b.blocks[pos] = state
+                count += 1
         ends.append((ex, ey, ez))
     ends.append((cx, y + trunk_h + 0.5, cz))
     for i, (ex, ey, ez) in enumerate(ends):
@@ -128,14 +142,17 @@ def tree(b: Build, x: int, y: int, z: int, kind: str = "oak", height: Optional[i
         count += _blob(b, ex, ey, ez, r, r * p["flat"], r, leaf, seed * 31 + i, y)
     if p.get("roots"):
         for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            b.blocks[(x + dx, y, z + dz)] = "minecraft:mangrove_roots"
             b.blocks[(x + dx, y + 1, z + dz)] = "minecraft:mangrove_roots"
             b.blocks[(x + 2 * dx, y, z + 2 * dz)] = "minecraft:mangrove_roots"
-            count += 2
+            count += 3
     return count
 
 
 def bush(b: Build, x: int, y: int, z: int, size: int = 1, seed: int = 0, kind: str = "oak") -> int:
     """Low, noisy blob of leaves sitting on (x, y - 1, z)."""
+    if kind not in KINDS and kind not in ("azalea", "flowering_azalea"):
+        raise ValueError(f"unknown leaves kind {kind!r} (use a tree kind, azalea or flowering_azalea)")
     r = size + 0.5
     return _blob(b, x, y, z, r, max(size, 1) * 0.8, r, _leaf(kind), seed, y)
 
@@ -199,9 +216,12 @@ def path(b: Build, points_xz, width: int, spec=None, ground=None, y: Optional[in
         raise ValueError("path needs ground (from terrain) or a fixed y")
     fn = resolve(spec if spec is not None else
                  Material([("dirt_path", 3), ("coarse_dirt", 1), ("gravel", 1)], scale=2.0))
-    r = (width - 1) / 2
-    disk = [(dx, dz) for dx in range(-math.ceil(r), math.ceil(r) + 1)
-            for dz in range(-math.ceil(r), math.ceil(r) + 1) if dx * dx + dz * dz <= (r + 0.5) ** 2]
+    if width < 1:
+        raise ValueError("path width must be >= 1")
+    c = 0.0 if width % 2 else 0.5               # even widths: brush centred between cells
+    lim = (width / 2) ** 2
+    span = range(math.floor(c - width / 2), math.ceil(c + width / 2) + 1)
+    disk = [(dx, dz) for dx in span for dz in span if (dx - c) ** 2 + (dz - c) ** 2 <= lim]
     cells = set()
     for (ax, az), (bx, bz) in zip(points_xz, points_xz[1:]):
         for cx, _, cz in line_cells((ax, 0, az), (bx, 0, bz)):
