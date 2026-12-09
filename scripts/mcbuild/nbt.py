@@ -47,8 +47,48 @@ def _tag_id(v) -> int:
     raise TypeError(f"no NBT type for {type(v)!r}")
 
 
+def encode_mutf8(s: str) -> bytes:
+    """Java 'modified UTF-8' (what DataOutput.writeUTF produces)."""
+    units = s.encode("utf-16-be", "surrogatepass")
+    out = bytearray()
+    for i in range(0, len(units), 2):
+        c = (units[i] << 8) | units[i + 1]
+        if 0 < c < 0x80:
+            out.append(c)
+        elif c < 0x800:
+            out += bytes((0xC0 | (c >> 6), 0x80 | (c & 0x3F)))
+        else:
+            out += bytes((0xE0 | (c >> 12), 0x80 | ((c >> 6) & 0x3F), 0x80 | (c & 0x3F)))
+    return bytes(out)
+
+
+def decode_mutf8(b: bytes) -> str:
+    units = bytearray()
+    i, n = 0, len(b)
+    while i < n:
+        c = b[i]
+        if c < 0x80:
+            v, i = c, i + 1
+        elif c & 0xE0 == 0xC0 and i + 1 < n:
+            v, i = ((c & 0x1F) << 6) | (b[i + 1] & 0x3F), i + 2
+        elif c & 0xF0 == 0xE0 and i + 2 < n:
+            v = ((c & 0x0F) << 12) | ((b[i + 1] & 0x3F) << 6) | (b[i + 2] & 0x3F)
+            i += 3
+        else:                         # plain 4-byte UTF-8 written by other tools
+            j = i + 1
+            while j < n and b[j] & 0xC0 == 0x80:
+                j += 1
+            units += b[i:j].decode("utf-8", "replace").encode("utf-16-be", "surrogatepass")
+            i = j
+            continue
+        units += bytes((v >> 8, v & 0xFF))
+    return units.decode("utf-16-be", "surrogatepass")
+
+
 def _w_str(out, s: str) -> None:
-    b = s.encode("utf-8")
+    b = encode_mutf8(s)
+    if len(b) > 0xFFFF:
+        raise ValueError("NBT string longer than 65535 bytes")
     out.write(struct.pack(">H", len(b)))
     out.write(b)
 
@@ -119,7 +159,7 @@ class _Reader:
 
     def string(self) -> str:
         (n,) = self.unpack(">H")
-        return self.take(n).decode("utf-8", errors="replace")
+        return decode_mutf8(self.take(n))
 
     def payload(self, tag: int):
         if tag == TAG_BYTE: return Byte(self.unpack(">b")[0])
