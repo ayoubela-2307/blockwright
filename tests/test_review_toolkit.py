@@ -69,6 +69,15 @@ class ReviewFixTests(unittest.TestCase):
         self.assertEqual(len(top_states), 8 * 2)
         self.assertTrue(all("_slab" in s for s in top_states))
 
+    def test_campfire_has_model(self):
+        from mcbuild.render.models import model_for
+        from mcbuild.render.textures import TextureChain
+        for fire in ("campfire", "soul_campfire"):
+            m = model_for(f"minecraft:{fire}[facing=north,lit=true,signal_fire=true,waterlogged=false]",
+                          TextureChain())
+            self.assertIsNotNone(m, fire)
+            self.assertLessEqual(max(bx.to[1] for bx in m), 8)
+
     def test_mansard_rejects_unknown_top(self):
         with self.assertRaises(ValueError):
             roofs.mansard(Build(), 0, 0, 6, 6, 0, "stone_brick", top="dome")

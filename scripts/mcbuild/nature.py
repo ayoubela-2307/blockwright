@@ -80,7 +80,7 @@ def tree(b: Build, x: int, y: int, z: int, kind: str = "oak", height: Optional[i
     cz = z + 0.5 if two else z
     count = 0
 
-    trunk_h = h if p.get("cone") else max(3, int(h * 0.75))
+    trunk_h = h - max(2, h // 5) if p.get("cone") else max(3, int(h * 0.75))
     for dy in range(trunk_h):
         for dx in ((0, 1) if two else (0,)):
             for dz in ((0, 1) if two else (0,)):
@@ -96,15 +96,17 @@ def tree(b: Build, x: int, y: int, z: int, kind: str = "oak", height: Optional[i
             R = r0 * (1 - t) + 0.4
             if (ly - base) % 2 == 1:
                 R -= 0.9
-            R = max(R, 0.0)
+            R = max(R, 1.0 if two and ly <= top - 1 else 0.0)   # 2x2 trunk stays wrapped
             for lx in range(math.floor(cx - R - 1), math.ceil(cx + R + 1) + 1):
                 for lz in range(math.floor(cz - R - 1), math.ceil(cz + R + 1) + 1):
                     if (lx - cx) ** 2 + (lz - cz) ** 2 <= (R + 0.5) ** 2 and \
                             not _is_wood(b.blocks.get((lx, ly, lz), "")):
                         b.blocks[(lx, ly, lz)] = leaf
                         count += 1
-        b.blocks[(x, top + 1, z)] = leaf
-        return count + 1
+        for dx in ((0, 1) if two else (0,)):
+            for dz in ((0, 1) if two else (0,)):
+                b.blocks[(x + dx, top + 1, z + dz)] = leaf
+        return count + (4 if two else 1)
 
     scale = BLOB_SCALE[size]
     ends = []

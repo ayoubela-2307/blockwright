@@ -60,6 +60,18 @@ class NatureTests(unittest.TestCase):
             self.assertLessEqual(radius[hi], radius[lo] + 1)
         self.assertGreater(radius[ys[0]], radius[ys[-1]])
 
+    def test_spruce_trunk_hidden_at_top(self):
+        for size in ("medium", "large", "huge"):
+            b = Build()
+            nature.tree(b, 0, 0, 0, kind="spruce", size=size, seed=5)
+            top_log = max(y for (x, y, z), s in b if "_log" in s)
+            top = max(y for (x, y, z), s in b)
+            self.assertGreaterEqual(top - top_log, 2, size)
+            for (x, y, z), s in b:
+                if "_log" in s and y >= top_log - 1:
+                    self.assertTrue(any("leaves" in b.get(x + dx, y, z + dz)
+                                        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))), (size, x, y, z))
+
     def test_rock_palette(self):
         b = Build()
         nature.rock(b, 0, 0, 0, 3, seed=1, palette=Material(["stone", "andesite"]))

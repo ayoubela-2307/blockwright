@@ -331,6 +331,15 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
     if short.endswith("_carpet"):
         tex = _first(chain, [short.replace("_carpet", "_wool"), short, "moss_block"])
         return [_box((0, 0, 0), (16, 1, 16), tex, chain)] if tex else None
+    if short in ("campfire", "soul_campfire"):
+        log = _first(chain, ["campfire_log", "oak_log"])
+        top = _first(chain, [f"{short}_log_lit" if props.get("lit", "true") == "true" else "campfire_log",
+                             "campfire_log_lit", log])
+        if not log:
+            return None
+        faces = _faces_all(log)
+        faces["up"] = "block/" + top
+        return [Box((0, 0, 0), (16, 7, 16), faces, None)]
     if short.endswith("_button"):
         tex = _material(short, chain)
         return [_box((5, 0, 6), (11, 2, 10), tex, chain)] if tex else None
