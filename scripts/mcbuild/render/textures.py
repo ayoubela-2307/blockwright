@@ -1,0 +1,180 @@
+"""Texture lookup: user pack -> bundled default pack -> fallback colours."""
+import hashlib
+import json
+import os
+import zipfile
+from typing import Dict, Optional, Tuple
+
+from .png import read_png
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
+DEFAULT_PACK = os.path.join(REPO, "textures", "default")
+FALLBACK_FILE = os.path.join(REPO, "textures", "fallback_colors.json")
+PREFIX = "assets/minecraft/textures/"
+
+RGBA = Tuple[int, int, int, int]
+
+
+class Texture:
+    """A square RGBA texture (first frame of animated strips)."""
+
+    def __init__(self, size: int, rgba: bytearray):
+        self.size = size
+        self.rgba = rgba
+        self._avg: Optional[RGBA] = None
+
+    def average(self) -> RGBA:
+        """Mean colour of the non-transparent pixels; alpha = mean alpha."""
+        if self._avg is None:
+            r = g = b = n = alpha = 0
+            px = self.rgba
+            for i in range(0, len(px), 4):
+                a = px[i + 3]
+                alpha += a
+                if a >= 128:
+                    r += px[i]
+                    g += px[i + 1]
+                    b += px[i + 2]
+                    n += 1
+            count = len(px) // 4
+            n = max(n, 1)
+            self._avg = (round(r / n), round(g / n), round(b / n), round(alpha / count))
+        return self._avg
+
+    def sample(self, u: float, v: float) -> RGBA:
+        """Nearest texel at (u, v) in [0, 1]; v grows downwards."""
+        s = self.size
+        x = min(s - 1, max(0, int(u * s)))
+        y = min(s - 1, max(0, int(v * s)))
+        i = (y * s + x) * 4
+        p = self.rgba
+        return p[i], p[i + 1], p[i + 2], p[i + 3]
+
+
+def _decode(data: bytes) -> Optional[Texture]:
+    try:
+        w, h, px = read_png(data)
+    except Exception:                       # broken or exotic PNG: treat as missing
+        return None
+    side = min(w, h)
+    if w == side and h == side:
+        return Texture(side, px)
+    rows = bytearray()
+    for y in range(side):                   # top-left square = first animation frame
+        start = y * w * 4
+        rows += px[start:start + side * 4]
+    return Texture(side, rows)
+
+
+class _Source:
+    def read(self, name: str) -> Optional[bytes]:
+        raise NotImplementedError
+
+
+class _DirSource(_Source):
+    def __init__(self, root: str):
+        self.root = root
+
+    def read(self, name):
+        path = os.path.join(self.root, *(PREFIX + name + ".png").split("/"))
+        if os.path.isfile(path):
+            with open(path, "rb") as f:
+                return f.read()
+        return None
+
+
+class _ZipSource(_Source):
+    def __init__(self, path: str):
+        self.zip = zipfile.ZipFile(path)
+        self.names = set(self.zip.namelist())
+        # Some packs nest everything in one top folder.
+        self.base = ""
+        if not any(n.startswith("assets/") for n in self.names):
+            for n in self.names:
+                if "/assets/minecraft/" in n:
+                    self.base = n.split("assets/minecraft/")[0]
+                    break
+
+    def read(self, name):
+        key = self.base + PREFIX + name + ".png"
+        return self.zip.read(key) if key in self.names else None
+
+
+def _open_source(path: str) -> _Source:
+    if os.path.isdir(path):
+        if not os.path.isdir(os.path.join(path, "assets")) and os.path.isdir(os.path.join(path, "block")):
+            # A bare textures folder: wrap it as if it were assets/minecraft/textures.
+            class _Bare(_DirSource):
+                def read(self, name):
+                    p = os.path.join(self.root, *(name + ".png").split("/"))
+                    if os.path.isfile(p):
+                        with open(p, "rb") as f:
+                            return f.read()
+                    return None
+            return _Bare(path)
+        return _DirSource(path)
+    if os.path.isfile(path) and zipfile.is_zipfile(path):
+        return _ZipSource(path)
+    raise ValueError(f"texture pack not found or not a folder/zip/jar: {path}")
+
+
+class TextureChain:
+    def __init__(self, user_pack: Optional[str] = None, default_dir: Optional[str] = None,
+                 fallback_colors: Optional[Dict[str, list]] = None):
+        self.sources = []
+        if user_pack:
+            self.sources.append(_open_source(user_pack))
+        default_dir = default_dir or DEFAULT_PACK
+        if os.path.isdir(default_dir):
+            self.sources.append(_DirSource(default_dir))
+        if fallback_colors is None:
+            fallback_colors = {}
+            if os.path.isfile(FALLBACK_FILE):
+                with open(FALLBACK_FILE, encoding="utf-8") as f:
+                    fallback_colors = json.load(f)
+        self.fallback = fallback_colors
+        self._cache: Dict[str, Optional[Texture]] = {}
+        self._where: Dict[str, int] = {}
+        self._variants: Dict[str, list] = {}
+
+    def get(self, name: str) -> Optional[Texture]:
+        """Texture like 'block/oak_planks', or None if no source has it."""
+        if name not in self._cache:
+            tex = None
+            for i, src in enumerate(self.sources):
+                data = src.read(name)
+                if data is not None:
+                    tex = _decode(data)
+                    if tex is not None:
+                        self._where[name] = i
+                        break
+            self._cache[name] = tex
+        return self._cache[name]
+
+    def variants(self, name: str) -> list:
+        """[name, name1, name2, ...]: random variants some packs ship
+        (only from the same pack as `name`, so a user pack is never mixed)."""
+        if name not in self._variants:
+            found = [name]
+            if self.get(name) is not None:
+                src = self.sources[self._where[name]]
+                k = 1
+                while k < 16:
+                    data = src.read(f"{name}{k}")
+                    tex = _decode(data) if data is not None else None
+                    if tex is None or tex.size != self._cache[name].size:
+                        break
+                    self._cache[f"{name}{k}"] = tex
+                    found.append(f"{name}{k}")
+                    k += 1
+            self._variants[name] = found
+        return self._variants[name]
+
+    def color_for_block(self, block_id: str) -> Tuple[int, int, int]:
+        """Flat colour for a block with no usable texture (stable across runs)."""
+        if block_id in self.fallback:
+            r, g, b = self.fallback[block_id][:3]
+            return int(r), int(g), int(b)
+        digest = hashlib.md5(block_id.encode("utf-8")).digest()
+        return tuple(70 + d % 140 for d in digest[:3])

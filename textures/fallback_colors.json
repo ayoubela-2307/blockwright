@@ -1,0 +1,6457 @@
+{
+"minecraft:acacia_door": [
+153,
+101,
+70
+],
+"minecraft:acacia_door_bottom": [
+153,
+102,
+70
+],
+"minecraft:acacia_fence": [
+152,
+99,
+68
+],
+"minecraft:acacia_fence_gate": [
+155,
+102,
+71
+],
+"minecraft:acacia_leaves": [
+154,
+112,
+97
+],
+"minecraft:acacia_leaves1": [
+151,
+110,
+95
+],
+"minecraft:acacia_log": [
+105,
+91,
+75
+],
+"minecraft:acacia_log1": [
+108,
+94,
+77
+],
+"minecraft:acacia_planks": [
+152,
+100,
+69
+],
+"minecraft:acacia_planks1": [
+156,
+105,
+73
+],
+"minecraft:acacia_planks2": [
+155,
+104,
+72
+],
+"minecraft:acacia_sapling": [
+109,
+93,
+60
+],
+"minecraft:acacia_shelf": [
+108,
+68,
+45
+],
+"minecraft:acacia_trapdoor": [
+150,
+97,
+66
+],
+"minecraft:activator_rail": [
+79,
+64,
+56
+],
+"minecraft:activator_rail_on": [
+87,
+63,
+55
+],
+"minecraft:allium": [
+87,
+99,
+100
+],
+"minecraft:amethyst_block": [
+105,
+100,
+174
+],
+"minecraft:amethyst_block_e": [
+164,
+159,
+219
+],
+"minecraft:amethyst_cluster": [
+125,
+121,
+193
+],
+"minecraft:amethyst_cluster_e": [
+169,
+164,
+219
+],
+"minecraft:ancient_debris": [
+40,
+33,
+56
+],
+"minecraft:andesite": [
+94,
+100,
+97
+],
+"minecraft:anvil": [
+46,
+46,
+46
+],
+"minecraft:anvil_base": [
+41,
+41,
+41
+],
+"minecraft:attached_melon_stem": [
+104,
+150,
+78
+],
+"minecraft:attached_pumpkin_stem": [
+142,
+150,
+78
+],
+"minecraft:azalea": [
+80,
+123,
+35
+],
+"minecraft:azalea_leaves": [
+79,
+122,
+35
+],
+"minecraft:azalea_plant": [
+87,
+115,
+42
+],
+"minecraft:azure_bluet": [
+74,
+103,
+95
+],
+"minecraft:bamboo_block": [
+68,
+90,
+43
+],
+"minecraft:bamboo_door": [
+108,
+101,
+43
+],
+"minecraft:bamboo_door_bottom": [
+115,
+106,
+45
+],
+"minecraft:bamboo_fence": [
+118,
+109,
+47
+],
+"minecraft:bamboo_fence_gate": [
+122,
+111,
+48
+],
+"minecraft:bamboo_fence_gate_particle": [
+127,
+116,
+49
+],
+"minecraft:bamboo_fence_particle": [
+127,
+116,
+49
+],
+"minecraft:bamboo_large_leaves": [
+79,
+112,
+53
+],
+"minecraft:bamboo_mosaic": [
+116,
+106,
+42
+],
+"minecraft:bamboo_planks": [
+116,
+106,
+42
+],
+"minecraft:bamboo_shelf": [
+91,
+83,
+39
+],
+"minecraft:bamboo_singleleaf": [
+51,
+95,
+45
+],
+"minecraft:bamboo_small_leaves": [
+79,
+111,
+54
+],
+"minecraft:bamboo_stage0": [
+84,
+71,
+42
+],
+"minecraft:bamboo_stalk": [
+70,
+90,
+42
+],
+"minecraft:bamboo_trapdoor": [
+116,
+106,
+46
+],
+"minecraft:barrel": [
+80,
+66,
+56
+],
+"minecraft:barrel_bottom": [
+84,
+67,
+55
+],
+"minecraft:barrel_top_open": [
+62,
+50,
+42
+],
+"minecraft:basalt": [
+42,
+39,
+47
+],
+"minecraft:beacon": [
+139,
+110,
+76
+],
+"minecraft:beacon_e": [
+233,
+186,
+120
+],
+"minecraft:bedrock": [
+92,
+78,
+67
+],
+"minecraft:bee_nest": [
+137,
+112,
+69
+],
+"minecraft:bee_nest_bottom": [
+137,
+111,
+71
+],
+"minecraft:bee_nest_front_honey": [
+149,
+119,
+70
+],
+"minecraft:beehive": [
+117,
+89,
+61
+],
+"minecraft:beehive_end": [
+107,
+77,
+49
+],
+"minecraft:beehive_front_honey": [
+133,
+99,
+60
+],
+"minecraft:beetroots_stage0": [
+75,
+112,
+61
+],
+"minecraft:beetroots_stage1": [
+72,
+109,
+58
+],
+"minecraft:beetroots_stage2": [
+71,
+108,
+58
+],
+"minecraft:beetroots_stage3": [
+88,
+95,
+60
+],
+"minecraft:bell": [
+192,
+146,
+50
+],
+"minecraft:bell_bottom": [
+158,
+119,
+39
+],
+"minecraft:big_dripleaf": [
+0,
+0,
+0
+],
+"minecraft:big_dripleaf_stem": [
+73,
+92,
+42
+],
+"minecraft:big_dripleaf_tip": [
+60,
+76,
+33
+],
+"minecraft:birch_door": [
+180,
+158,
+139
+],
+"minecraft:birch_door_": [
+153,
+121,
+94
+],
+"minecraft:birch_door_bottom": [
+165,
+140,
+120
+],
+"minecraft:birch_fence": [
+151,
+119,
+93
+],
+"minecraft:birch_fence_gate": [
+154,
+121,
+95
+],
+"minecraft:birch_leaves": [
+159,
+95,
+57
+],
+"minecraft:birch_leaves1": [
+142,
+96,
+50
+],
+"minecraft:birch_log": [
+195,
+185,
+175
+],
+"minecraft:birch_log1": [
+195,
+185,
+175
+],
+"minecraft:birch_planks": [
+146,
+114,
+89
+],
+"minecraft:birch_planks1": [
+143,
+111,
+88
+],
+"minecraft:birch_planks2": [
+144,
+112,
+89
+],
+"minecraft:birch_sapling": [
+142,
+109,
+71
+],
+"minecraft:birch_shelf": [
+119,
+93,
+74
+],
+"minecraft:birch_trapdoor": [
+174,
+152,
+133
+],
+"minecraft:black_candle": [
+56,
+56,
+56
+],
+"minecraft:black_candle_lit": [
+111,
+96,
+70
+],
+"minecraft:black_concrete": [
+40,
+34,
+26
+],
+"minecraft:black_concrete_powder": [
+42,
+35,
+27
+],
+"minecraft:black_glass_pane": [
+40,
+40,
+40
+],
+"minecraft:black_glazed_terracotta": [
+81,
+36,
+37
+],
+"minecraft:black_stained_glass": [
+54,
+54,
+60
+],
+"minecraft:black_terracotta": [
+70,
+53,
+46
+],
+"minecraft:black_wool": [
+46,
+42,
+42
+],
+"minecraft:blackstone": [
+42,
+41,
+43
+],
+"minecraft:blast_furnace": [
+70,
+69,
+69
+],
+"minecraft:blast_furnace_front_on": [
+77,
+71,
+69
+],
+"minecraft:blast_furnace_front_on_e": [
+156,
+55,
+22
+],
+"minecraft:blue_candle": [
+64,
+79,
+147
+],
+"minecraft:blue_candle_lit": [
+118,
+112,
+124
+],
+"minecraft:blue_concrete": [
+49,
+55,
+149
+],
+"minecraft:blue_concrete_powder": [
+51,
+57,
+151
+],
+"minecraft:blue_glass_pane": [
+40,
+40,
+40
+],
+"minecraft:blue_glazed_terracotta": [
+46,
+44,
+105
+],
+"minecraft:blue_ice": [
+98,
+181,
+223
+],
+"minecraft:blue_orchid": [
+46,
+91,
+86
+],
+"minecraft:blue_stained_glass": [
+44,
+44,
+44
+],
+"minecraft:blue_terracotta": [
+69,
+91,
+143
+],
+"minecraft:blue_wool": [
+43,
+73,
+126
+],
+"minecraft:bone_block": [
+227,
+208,
+175
+],
+"minecraft:bookshelf": [
+84,
+67,
+55
+],
+"minecraft:bookshelf1": [
+88,
+64,
+52
+],
+"minecraft:bookshelf2": [
+84,
+71,
+66
+],
+"minecraft:brain_coral": [
+182,
+109,
+128
+],
+"minecraft:brain_coral_block": [
+194,
+128,
+145
+],
+"minecraft:brain_coral_fan": [
+168,
+103,
+120
+],
+"minecraft:brewing_stand": [
+70,
+80,
+81
+],
+"minecraft:brewing_stand_base": [
+132,
+123,
+118
+],
+"minecraft:bricks": [
+127,
+69,
+58
+],
+"minecraft:bricks1": [
+127,
+74,
+58
+],
+"minecraft:bricks2": [
+126,
+68,
+56
+],
+"minecraft:bricks3": [
+126,
+67,
+56
+],
+"minecraft:bricks4": [
+127,
+70,
+57
+],
+"minecraft:bricks5": [
+126,
+70,
+56
+],
+"minecraft:bricks6": [
+127,
+70,
+57
+],
+"minecraft:bricks7": [
+126,
+65,
+55
+],
+"minecraft:brown_candle": [
+90,
+66,
+18
+],
+"minecraft:brown_candle_lit": [
+131,
+102,
+51
+],
+"minecraft:brown_concrete": [
+80,
+60,
+40
+],
+"minecraft:brown_concrete_powder": [
+82,
+61,
+42
+],
+"minecraft:brown_glass_pane": [
+40,
+40,
+40
+],
+"minecraft:brown_glazed_terracotta": [
+83,
+71,
+49
+],
+"minecraft:brown_mushroom": [
+123,
+92,
+75
+],
+"minecraft:brown_mushroom_block": [
+132,
+87,
+68
+],
+"minecraft:brown_stained_glass": [
+44,
+44,
+44
+],
+"minecraft:brown_terracotta": [
+96,
+69,
+61
+],
+"minecraft:brown_wool": [
+86,
+57,
+43
+],
+"minecraft:bubble_coral": [
+156,
+62,
+184
+],
+"minecraft:bubble_coral_block": [
+138,
+71,
+160
+],
+"minecraft:bubble_coral_fan": [
+136,
+50,
+164
+],
+"minecraft:budding_amethyst": [
+90,
+86,
+148
+],
+"minecraft:budding_amethyst_e": [
+161,
+155,
+214
+],
+"minecraft:bush": [
+115,
+107,
+125
+],
+"minecraft:cactus": [
+88,
+110,
+57
+],
+"minecraft:cactus_bottom": [
+169,
+168,
+117
+],
+"minecraft:cactus_flower": [
+208,
+114,
+177
+],
+"minecraft:cake": [
+206,
+170,
+148
+],
+"minecraft:cake_bottom": [
+161,
+87,
+51
+],
+"minecraft:cake_inner": [
+186,
+129,
+99
+],
+"minecraft:calcite": [
+199,
+199,
+199
+],
+"minecraft:calibrated_sculk_sensor": [
+55,
+25,
+49
+],
+"minecraft:calibrated_sculk_sensor_amethyst": [
+117,
+113,
+189
+],
+"minecraft:calibrated_sculk_sensor_amethyst_e": [
+174,
+169,
+220
+],
+"minecraft:calibrated_sculk_sensor_input": [
+73,
+49,
+88
+],
+"minecraft:campfire_fire": [
+214,
+109,
+39
+],
+"minecraft:campfire_fire_e_s": [
+0,
+0,
+0
+],
+"minecraft:campfire_fire_s": [
+0,
+0,
+0
+],
+"minecraft:campfire_log": [
+66,
+55,
+52
+],
+"minecraft:campfire_log_clean": [
+85,
+60,
+51
+],
+"minecraft:campfire_log_lit": [
+100,
+57,
+38
+],
+"minecraft:candle": [
+187,
+182,
+150
+],
+"minecraft:candle_lit": [
+189,
+171,
+127
+],
+"minecraft:carrots_stage0": [
+67,
+95,
+47
+],
+"minecraft:carrots_stage1": [
+75,
+103,
+52
+],
+"minecraft:carrots_stage2": [
+81,
+108,
+56
+],
+"minecraft:carrots_stage3": [
+94,
+103,
+54
+],
+"minecraft:cartography_table": [
+223,
+195,
+166
+],
+"minecraft:cartography_table_bottom": [
+64,
+53,
+42
+],
+"minecraft:cartography_table_side1": [
+100,
+84,
+69
+],
+"minecraft:cartography_table_side2": [
+90,
+76,
+62
+],
+"minecraft:cartography_table_side3": [
+91,
+77,
+63
+],
+"minecraft:carved_pumpkin": [
+161,
+80,
+37
+],
+"minecraft:cauldron": [
+52,
+52,
+52
+],
+"minecraft:cauldron_bottom": [
+28,
+28,
+28
+],
+"minecraft:cauldron_inner": [
+24,
+24,
+24
+],
+"minecraft:cave_vines": [
+70,
+77,
+48
+],
+"minecraft:cave_vines_lit": [
+93,
+91,
+47
+],
+"minecraft:cave_vines_lit_e": [
+220,
+150,
+47
+],
+"minecraft:cave_vines_plant": [
+71,
+71,
+48
+],
+"minecraft:cave_vines_plant_lit": [
+103,
+92,
+48
+],
+"minecraft:cave_vines_plant_lit_e": [
+220,
+154,
+48
+],
+"minecraft:chain_command_block": [
+94,
+97,
+98
+],
+"minecraft:chain_command_block_back": [
+94,
+100,
+99
+],
+"minecraft:chain_command_block_conditional": [
+94,
+98,
+98
+],
+"minecraft:cherry_bonsai_dirt": [
+89,
+109,
+40
+],
+"minecraft:cherry_bonsai_pot": [
+107,
+54,
+48
+],
+"minecraft:cherry_door": [
+159,
+85,
+109
+],
+"minecraft:cherry_door_bottom": [
+172,
+91,
+118
+],
+"minecraft:cherry_fence": [
+164,
+87,
+112
+],
+"minecraft:cherry_fence_gate": [
+168,
+91,
+116
+],
+"minecraft:cherry_leaves": [
+205,
+89,
+129
+],
+"minecraft:cherry_leaves1": [
+211,
+100,
+134
+],
+"minecraft:cherry_leaves2": [
+205,
+89,
+129
+],
+"minecraft:cherry_leaves3": [
+215,
+95,
+136
+],
+"minecraft:cherry_leaves4": [
+213,
+98,
+135
+],
+"minecraft:cherry_log": [
+63,
+36,
+42
+],
+"minecraft:cherry_planks": [
+177,
+93,
+121
+],
+"minecraft:cherry_sapling": [
+175,
+99,
+126
+],
+"minecraft:cherry_shelf": [
+128,
+68,
+86
+],
+"minecraft:cherry_trapdoor": [
+159,
+85,
+109
+],
+"minecraft:chipped_anvil": [
+49,
+49,
+49
+],
+"minecraft:chiseled_bookshelf": [
+90,
+70,
+55
+],
+"minecraft:chiseled_bookshelf_empty": [
+62,
+48,
+39
+],
+"minecraft:chiseled_bookshelf_occupied": [
+91,
+76,
+55
+],
+"minecraft:chiseled_copper": [
+138,
+80,
+62
+],
+"minecraft:chiseled_deepslate": [
+60,
+57,
+54
+],
+"minecraft:chiseled_nether_bricks": [
+39,
+27,
+42
+],
+"minecraft:chiseled_polished_blackstone": [
+38,
+37,
+39
+],
+"minecraft:chiseled_quartz_block": [
+154,
+143,
+138
+],
+"minecraft:chiseled_red_sandstone": [
+172,
+94,
+78
+],
+"minecraft:chiseled_resin_bricks": [
+115,
+53,
+28
+],
+"minecraft:chiseled_sandstone": [
+191,
+152,
+118
+],
+"minecraft:chiseled_sandstone1": [
+190,
+152,
+118
+],
+"minecraft:chiseled_stone_bricks": [
+98,
+90,
+85
+],
+"minecraft:chiseled_tuff": [
+102,
+84,
+78
+],
+"minecraft:chiseled_tuff_bricks": [
+98,
+82,
+76
+],
+"minecraft:chorus_flower": [
+92,
+92,
+126
+],
+"minecraft:chorus_flower_dead": [
+83,
+79,
+119
+],
+"minecraft:chorus_flower_dead_e": [
+125,
+143,
+159
+],
+"minecraft:chorus_flower_e": [
+146,
+166,
+164
+],
+"minecraft:chorus_plant": [
+79,
+73,
+115
+],
+"minecraft:clay": [
+131,
+68,
+51
+],
+"minecraft:closed_eyeblossom": [
+137,
+133,
+129
+],
+"minecraft:coal_block": [
+52,
+50,
+51
+],
+"minecraft:coal_ore": [
+113,
+105,
+102
+],
+"minecraft:coal_ore1": [
+118,
+109,
+105
+],
+"minecraft:coal_ore2": [
+119,
+110,
+106
+],
+"minecraft:coarse_dirt": [
+105,
+87,
+76
+],
+"minecraft:cobble_mossy_wall": [
+97,
+105,
+68
+],
+"minecraft:cobble_wall": [
+112,
+102,
+98
+],
+"minecraft:cobbled_deepslate": [
+65,
+61,
+58
+],
+"minecraft:cobbled_deepslate1": [
+65,
+61,
+58
+],
+"minecraft:cobblestone": [
+112,
+102,
+98
+],
+"minecraft:cobblestone1": [
+114,
+104,
+100
+],
+"minecraft:cobblestone2": [
+113,
+104,
+99
+],
+"minecraft:cobweb": [
+203,
+190,
+167
+],
+"minecraft:cocoa_stage0": [
+65,
+77,
+39
+],
+"minecraft:cocoa_stage1": [
+173,
+122,
+69
+],
+"minecraft:cocoa_stage2": [
+132,
+65,
+51
+],
+"minecraft:command_block": [
+105,
+96,
+96
+],
+"minecraft:command_block_back": [
+110,
+99,
+96
+],
+"minecraft:command_block_conditional": [
+106,
+97,
+96
+],
+"minecraft:comparator": [
+113,
+102,
+98
+],
+"minecraft:comparator_on": [
+116,
+102,
+98
+],
+"minecraft:comparator_on_e": [
+112,
+26,
+26
+],
+"minecraft:composter": [
+73,
+55,
+41
+],
+"minecraft:composter_bottom": [
+65,
+51,
+39
+],
+"minecraft:composter_compost": [
+49,
+74,
+33
+],
+"minecraft:composter_ready": [
+102,
+116,
+79
+],
+"minecraft:conduit": [
+77,
+97,
+105
+],
+"minecraft:copper_bars": [
+143,
+79,
+57
+],
+"minecraft:copper_block": [
+145,
+85,
+66
+],
+"minecraft:copper_bulb": [
+135,
+78,
+60
+],
+"minecraft:copper_bulb_lit": [
+193,
+138,
+76
+],
+"minecraft:copper_bulb_lit_e": [
+228,
+189,
+80
+],
+"minecraft:copper_bulb_lit_powered": [
+192,
+132,
+73
+],
+"minecraft:copper_bulb_lit_powered_e": [
+228,
+189,
+80
+],
+"minecraft:copper_bulb_powered": [
+133,
+73,
+57
+],
+"minecraft:copper_chain": [
+155,
+88,
+67
+],
+"minecraft:copper_door": [
+127,
+75,
+59
+],
+"minecraft:copper_door_bottom": [
+128,
+76,
+59
+],
+"minecraft:copper_grate": [
+146,
+86,
+67
+],
+"minecraft:copper_lantern": [
+144,
+112,
+76
+],
+"minecraft:copper_lantern_e": [
+101,
+204,
+101
+],
+"minecraft:copper_ore": [
+127,
+111,
+103
+],
+"minecraft:copper_ore1": [
+126,
+112,
+105
+],
+"minecraft:copper_torch": [
+68,
+76,
+56
+],
+"minecraft:copper_torch_e": [
+76,
+204,
+56
+],
+"minecraft:copper_trapdoor": [
+130,
+77,
+60
+],
+"minecraft:cornflower": [
+67,
+73,
+100
+],
+"minecraft:cracked_deepslate_bricks": [
+58,
+53,
+53
+],
+"minecraft:cracked_deepslate_tiles": [
+55,
+51,
+48
+],
+"minecraft:cracked_nether_bricks": [
+40,
+27,
+43
+],
+"minecraft:cracked_polished_blackstone_bricks": [
+35,
+35,
+36
+],
+"minecraft:cracked_stone_bricks": [
+95,
+87,
+83
+],
+"minecraft:cracked_stone_bricks1": [
+93,
+85,
+81
+],
+"minecraft:cracked_stone_bricks2": [
+90,
+83,
+79
+],
+"minecraft:crafter": [
+117,
+97,
+93
+],
+"minecraft:crafter_bottom": [
+144,
+131,
+124
+],
+"minecraft:crafter_east": [
+103,
+95,
+92
+],
+"minecraft:crafter_east_crafting": [
+103,
+95,
+92
+],
+"minecraft:crafter_east_crafting_e": [
+122,
+30,
+30
+],
+"minecraft:crafter_east_triggered": [
+103,
+95,
+92
+],
+"minecraft:crafter_east_triggered_e": [
+122,
+30,
+30
+],
+"minecraft:crafter_north": [
+80,
+69,
+67
+],
+"minecraft:crafter_north_crafting": [
+79,
+69,
+67
+],
+"minecraft:crafter_north_crafting_e": [
+194,
+52,
+52
+],
+"minecraft:crafter_north_e": [
+201,
+57,
+57
+],
+"minecraft:crafter_south": [
+103,
+95,
+92
+],
+"minecraft:crafter_south_triggered": [
+103,
+95,
+92
+],
+"minecraft:crafter_south_triggered_e": [
+122,
+30,
+30
+],
+"minecraft:crafter_top_crafting": [
+134,
+93,
+90
+],
+"minecraft:crafter_top_crafting_e": [
+143,
+31,
+33
+],
+"minecraft:crafter_top_triggered": [
+120,
+96,
+93
+],
+"minecraft:crafter_top_triggered_e": [
+96,
+40,
+41
+],
+"minecraft:crafter_west": [
+103,
+95,
+92
+],
+"minecraft:crafter_west_crafting": [
+103,
+95,
+91
+],
+"minecraft:crafter_west_crafting_e": [
+122,
+30,
+30
+],
+"minecraft:crafter_west_triggered": [
+103,
+95,
+91
+],
+"minecraft:crafter_west_triggered_e": [
+122,
+30,
+30
+],
+"minecraft:crafting_table": [
+120,
+93,
+72
+],
+"minecraft:crafting_table_bottom": [
+112,
+87,
+67
+],
+"minecraft:crafting_table_inside": [
+106,
+82,
+63
+],
+"minecraft:creaking_heart": [
+72,
+58,
+59
+],
+"minecraft:creaking_heart_awake": [
+94,
+57,
+50
+],
+"minecraft:creaking_heart_awake_e": [
+135,
+57,
+27
+],
+"minecraft:creaking_heart_dormant": [
+75,
+54,
+51
+],
+"minecraft:creaking_heart_top_awake": [
+118,
+58,
+35
+],
+"minecraft:creaking_heart_top_awake_e": [
+142,
+61,
+26
+],
+"minecraft:creaking_heart_top_dormant": [
+85,
+51,
+39
+],
+"minecraft:crimson_door": [
+68,
+36,
+47
+],
+"minecraft:crimson_door_bottom": [
+68,
+36,
+47
+],
+"minecraft:crimson_fence": [
+82,
+49,
+60
+],
+"minecraft:crimson_fence_gate": [
+83,
+50,
+60
+],
+"minecraft:crimson_fungus": [
+118,
+34,
+40
+],
+"minecraft:crimson_fungus_body": [
+130,
+19,
+12
+],
+"minecraft:crimson_fungus_body_e": [
+176,
+111,
+58
+],
+"minecraft:crimson_nylium": [
+95,
+36,
+34
+],
+"minecraft:crimson_nylium1": [
+95,
+36,
+34
+],
+"minecraft:crimson_nylium2": [
+95,
+36,
+34
+],
+"minecraft:crimson_nylium3": [
+95,
+36,
+34
+],
+"minecraft:crimson_planks": [
+75,
+36,
+47
+],
+"minecraft:crimson_roots": [
+118,
+38,
+27
+],
+"minecraft:crimson_roots_pot": [
+120,
+40,
+28
+],
+"minecraft:crimson_shelf": [
+68,
+40,
+49
+],
+"minecraft:crimson_stem": [
+62,
+25,
+32
+],
+"minecraft:crimson_stem_e": [
+77,
+34,
+39
+],
+"minecraft:crimson_trapdoor": [
+60,
+35,
+44
+],
+"minecraft:crying_obsidian": [
+55,
+42,
+59
+],
+"minecraft:crying_obsidian_e": [
+81,
+51,
+131
+],
+"minecraft:cut_copper": [
+144,
+85,
+66
+],
+"minecraft:cut_red_sandstone": [
+178,
+101,
+82
+],
+"minecraft:cut_sandstone": [
+196,
+158,
+123
+],
+"minecraft:cyan_candle": [
+48,
+162,
+133
+],
+"minecraft:cyan_candle_lit": [
+109,
+160,
+116
+],
+"minecraft:cyan_concrete": [
+60,
+126,
+120
+],
+"minecraft:cyan_concrete_powder": [
+62,
+128,
+121
+],
+"minecraft:cyan_glass_pane": [
+40,
+40,
+40
+],
+"minecraft:cyan_glazed_terracotta": [
+49,
+121,
+123
+],
+"minecraft:cyan_stained_glass": [
+44,
+44,
+44
+],
+"minecraft:cyan_terracotta": [
+71,
+108,
+124
+],
+"minecraft:cyan_wool": [
+30,
+94,
+113
+],
+"minecraft:damaged_anvil": [
+46,
+46,
+46
+],
+"minecraft:dandelion": [
+112,
+112,
+56
+],
+"minecraft:dark_oak_door": [
+84,
+72,
+60
+],
+"minecraft:dark_oak_door_bottom": [
+84,
+72,
+59
+],
+"minecraft:dark_oak_fence": [
+84,
+72,
+59
+],
+"minecraft:dark_oak_fence_gate": [
+86,
+74,
+61
+],
+"minecraft:dark_oak_leaves": [
+70,
+118,
+98
+],
+"minecraft:dark_oak_leaves1": [
+68,
+112,
+87
+],
+"minecraft:dark_oak_log": [
+74,
+62,
+55
+],
+"minecraft:dark_oak_log1": [
+77,
+65,
+57
+],
+"minecraft:dark_oak_planks": [
+88,
+75,
+62
+],
+"minecraft:dark_oak_planks1": [
+89,
+76,
+64
+],
+"minecraft:dark_oak_planks2": [
+88,
+75,
+63
+],
+"minecraft:dark_oak_sapling": [
+69,
+92,
+81
+],
+"minecraft:dark_oak_shelf": [
+65,
+57,
+50
+],
+"minecraft:dark_oak_trapdoor": [
+83,
+70,
+58
+],
+"minecraft:dark_prismarine": [
+91,
+95,
+105
+],
+"minecraft:daylight_detector": [
+113,
+88,
+68
+],
+"minecraft:daylight_detector_inverted": [
+124,
+103,
+89
+],
+"minecraft:dead_brain_coral": [
+125,
+125,
+125
+],
+"minecraft:dead_brain_coral_block": [
+139,
+139,
+139
+],
+"minecraft:dead_brain_coral_fan": [
+117,
+116,
+116
+],
+"minecraft:dead_bubble_coral": [
+90,
+90,
+90
+],
+"minecraft:dead_bubble_coral_block": [
+82,
+82,
+82
+],
+"minecraft:dead_bubble_coral_fan": [
+76,
+76,
+76
+],
+"minecraft:dead_bush": [
+96,
+71,
+57
+],
+"minecraft:dead_fire_coral": [
+127,
+127,
+127
+],
+"minecraft:dead_fire_coral_block": [
+97,
+97,
+97
+],
+"minecraft:dead_fire_coral_fan": [
+140,
+140,
+140
+],
+"minecraft:dead_horn_coral": [
+151,
+151,
+151
+],
+"minecraft:dead_horn_coral_block": [
+137,
+137,
+137
+],
+"minecraft:dead_horn_coral_fan": [
+145,
+145,
+145
+],
+"minecraft:dead_tube_coral": [
+108,
+108,
+108
+],
+"minecraft:dead_tube_coral_block": [
+83,
+83,
+83
+],
+"minecraft:dead_tube_coral_fan": [
+101,
+101,
+101
+],
+"minecraft:deepslate": [
+63,
+58,
+55
+],
+"minecraft:deepslate_bricks": [
+63,
+57,
+57
+],
+"minecraft:deepslate_coal_ore": [
+58,
+54,
+52
+],
+"minecraft:deepslate_coal_ore1": [
+61,
+56,
+54
+],
+"minecraft:deepslate_copper_ore": [
+77,
+65,
+58
+],
+"minecraft:deepslate_copper_ore1": [
+74,
+64,
+58
+],
+"minecraft:deepslate_diamond_ore": [
+68,
+74,
+77
+],
+"minecraft:deepslate_diamond_ore1": [
+70,
+82,
+88
+],
+"minecraft:deepslate_emerald_ore": [
+58,
+66,
+59
+],
+"minecraft:deepslate_emerald_ore1": [
+58,
+66,
+59
+],
+"minecraft:deepslate_gold_ore": [
+78,
+68,
+53
+],
+"minecraft:deepslate_gold_ore1": [
+79,
+69,
+53
+],
+"minecraft:deepslate_iron_ore": [
+77,
+70,
+65
+],
+"minecraft:deepslate_iron_ore1": [
+78,
+70,
+65
+],
+"minecraft:deepslate_lapis_ore": [
+59,
+64,
+77
+],
+"minecraft:deepslate_lapis_ore1": [
+60,
+62,
+70
+],
+"minecraft:deepslate_redstone_ore": [
+78,
+46,
+44
+],
+"minecraft:deepslate_redstone_ore1": [
+75,
+48,
+46
+],
+"minecraft:deepslate_tiles": [
+62,
+57,
+53
+],
+"minecraft:deepslate_tiles1": [
+58,
+54,
+49
+],
+"minecraft:deepslate_tiles2": [
+59,
+54,
+50
+],
+"minecraft:deepslate_tiles3": [
+59,
+54,
+50
+],
+"minecraft:destroy_stage_0": [
+109,
+109,
+109
+],
+"minecraft:destroy_stage_1": [
+107,
+107,
+107
+],
+"minecraft:destroy_stage_2": [
+107,
+107,
+107
+],
+"minecraft:destroy_stage_3": [
+104,
+104,
+104
+],
+"minecraft:destroy_stage_4": [
+98,
+98,
+98
+],
+"minecraft:destroy_stage_5": [
+92,
+92,
+92
+],
+"minecraft:destroy_stage_6": [
+91,
+91,
+91
+],
+"minecraft:destroy_stage_7": [
+96,
+96,
+96
+],
+"minecraft:destroy_stage_8": [
+95,
+95,
+95
+],
+"minecraft:destroy_stage_9": [
+87,
+87,
+87
+],
+"minecraft:detector_rail": [
+86,
+75,
+68
+],
+"minecraft:detector_rail_on": [
+88,
+74,
+67
+],
+"minecraft:diamond_block": [
+93,
+161,
+200
+],
+"minecraft:diamond_ore": [
+127,
+128,
+129
+],
+"minecraft:diamond_ore1": [
+122,
+130,
+135
+],
+"minecraft:diorite": [
+154,
+151,
+148
+],
+"minecraft:diorite1": [
+153,
+150,
+147
+],
+"minecraft:dirt": [
+110,
+88,
+75
+],
+"minecraft:dirt1": [
+113,
+90,
+77
+],
+"minecraft:dirt2": [
+113,
+90,
+77
+],
+"minecraft:dirt3": [
+114,
+91,
+78
+],
+"minecraft:dirt4": [
+114,
+91,
+78
+],
+"minecraft:dispenser": [
+106,
+96,
+92
+],
+"minecraft:dispenser_front_vertical": [
+115,
+104,
+100
+],
+"minecraft:disspencer_transformed": [
+117,
+107,
+102
+],
+"minecraft:door_acacia": [
+133,
+79,
+52
+],
+"minecraft:door_jungle": [
+109,
+74,
+56
+],
+"minecraft:dragon_egg": [
+55,
+34,
+33
+],
+"minecraft:dried_ghast_hydration_0": [
+169,
+169,
+169
+],
+"minecraft:dried_ghast_hydration_0_bottom": [
+146,
+146,
+146
+],
+"minecraft:dried_ghast_hydration_0_east": [
+165,
+165,
+165
+],
+"minecraft:dried_ghast_hydration_0_north": [
+163,
+163,
+163
+],
+"minecraft:dried_ghast_hydration_0_south": [
+164,
+164,
+164
+],
+"minecraft:dried_ghast_hydration_0_tentacles": [
+126,
+126,
+126
+],
+"minecraft:dried_ghast_hydration_0_west": [
+165,
+165,
+165
+],
+"minecraft:dried_ghast_hydration_1": [
+169,
+167,
+167
+],
+"minecraft:dried_ghast_hydration_1_bottom": [
+146,
+144,
+144
+],
+"minecraft:dried_ghast_hydration_1_east": [
+165,
+164,
+164
+],
+"minecraft:dried_ghast_hydration_1_north": [
+164,
+162,
+162
+],
+"minecraft:dried_ghast_hydration_1_south": [
+163,
+161,
+161
+],
+"minecraft:dried_ghast_hydration_1_tentacles": [
+126,
+123,
+123
+],
+"minecraft:dried_ghast_hydration_1_west": [
+165,
+164,
+164
+],
+"minecraft:dried_ghast_hydration_2": [
+169,
+166,
+166
+],
+"minecraft:dried_ghast_hydration_2_bottom": [
+146,
+138,
+138
+],
+"minecraft:dried_ghast_hydration_2_east": [
+165,
+159,
+160
+],
+"minecraft:dried_ghast_hydration_2_north": [
+163,
+155,
+155
+],
+"minecraft:dried_ghast_hydration_2_south": [
+161,
+156,
+157
+],
+"minecraft:dried_ghast_hydration_2_tentacles": [
+126,
+114,
+115
+],
+"minecraft:dried_ghast_hydration_2_west": [
+165,
+157,
+157
+],
+"minecraft:dried_ghast_hydration_3": [
+169,
+142,
+143
+],
+"minecraft:dried_ghast_hydration_3_bottom": [
+145,
+119,
+121
+],
+"minecraft:dried_ghast_hydration_3_east": [
+165,
+138,
+138
+],
+"minecraft:dried_ghast_hydration_3_north": [
+162,
+135,
+136
+],
+"minecraft:dried_ghast_hydration_3_south": [
+160,
+134,
+135
+],
+"minecraft:dried_ghast_hydration_3_tentacles": [
+126,
+96,
+99
+],
+"minecraft:dried_ghast_hydration_3_west": [
+165,
+138,
+138
+],
+"minecraft:dried_kelp": [
+45,
+50,
+57
+],
+"minecraft:dried_kelp_bottom": [
+44,
+42,
+52
+],
+"minecraft:dripstone_block": [
+92,
+75,
+51
+],
+"minecraft:dropper": [
+110,
+101,
+97
+],
+"minecraft:dropper_front_vertical": [
+119,
+109,
+104
+],
+"minecraft:emerald_block": [
+46,
+132,
+103
+],
+"minecraft:emerald_ore": [
+119,
+123,
+114
+],
+"minecraft:emerald_ore1": [
+118,
+122,
+114
+],
+"minecraft:empty_armor_slot_boots": [
+0,
+0,
+0
+],
+"minecraft:empty_armor_slot_chestplate": [
+0,
+0,
+0
+],
+"minecraft:empty_armor_slot_helmet": [
+0,
+0,
+0
+],
+"minecraft:empty_armor_slot_leggings": [
+0,
+0,
+0
+],
+"minecraft:empty_armor_slot_shield": [
+0,
+0,
+0
+],
+"minecraft:enchanting_table": [
+67,
+58,
+56
+],
+"minecraft:enchanting_table_bottom": [
+58,
+52,
+52
+],
+"minecraft:enchanting_table_side_e": [
+116,
+142,
+160
+],
+"minecraft:enchanting_table_top_e": [
+126,
+131,
+127
+],
+"minecraft:end_crystal": [
+113,
+97,
+96
+],
+"minecraft:end_portal_frame": [
+110,
+100,
+87
+],
+"minecraft:end_portal_frame_eye": [
+135,
+37,
+18
+],
+"minecraft:end_portal_frame_eye_e": [
+135,
+37,
+18
+],
+"minecraft:end_rod": [
+203,
+158,
+150
+],
+"minecraft:end_rod_e": [
+250,
+208,
+181
+],
+"minecraft:end_stone": [
+107,
+96,
+84
+],
+"minecraft:end_stone_bricks": [
+106,
+95,
+82
+],
+"minecraft:end_stone_bricks1": [
+106,
+95,
+82
+],
+"minecraft:end_stone_bricks2": [
+105,
+94,
+82
+],
+"minecraft:exposed_chiseled_copper": [
+117,
+83,
+63
+],
+"minecraft:exposed_copper": [
+124,
+87,
+67
+],
+"minecraft:exposed_copper_bars": [
+128,
+81,
+62
+],
+"minecraft:exposed_copper_bulb": [
+116,
+80,
+62
+],
+"minecraft:exposed_copper_bulb_lit": [
+169,
+131,
+78
+],
+"minecraft:exposed_copper_bulb_lit_e": [
+205,
+173,
+83
+],
+"minecraft:exposed_copper_bulb_lit_powered": [
+170,
+126,
+74
+],
+"minecraft:exposed_copper_bulb_lit_powered_e": [
+205,
+173,
+83
+],
+"minecraft:exposed_copper_bulb_powered": [
+117,
+75,
+58
+],
+"minecraft:exposed_copper_chain": [
+132,
+93,
+72
+],
+"minecraft:exposed_copper_door": [
+117,
+83,
+64
+],
+"minecraft:exposed_copper_door_bottom": [
+118,
+84,
+64
+],
+"minecraft:exposed_copper_grate": [
+125,
+89,
+68
+],
+"minecraft:exposed_copper_lantern": [
+121,
+114,
+81
+],
+"minecraft:exposed_copper_lantern_e": [
+101,
+204,
+101
+],
+"minecraft:exposed_copper_trapdoor": [
+115,
+82,
+63
+],
+"minecraft:exposed_cut_copper": [
+123,
+87,
+67
+],
+"minecraft:exposed_lightning_rod": [
+136,
+99,
+74
+],
+"minecraft:farmland": [
+103,
+82,
+70
+],
+"minecraft:farmland_moist": [
+87,
+66,
+55
+],
+"minecraft:fence_wooden": [
+87,
+67,
+52
+],
+"minecraft:fern": [
+120,
+112,
+140
+],
+"minecraft:fern_potted": [
+50,
+84,
+46
+],
+"minecraft:fire_0": [
+208,
+100,
+36
+],
+"minecraft:fire_1": [
+208,
+100,
+36
+],
+"minecraft:fire_coral": [
+219,
+105,
+84
+],
+"minecraft:fire_coral_block": [
+226,
+116,
+83
+],
+"minecraft:fire_coral_fan": [
+231,
+119,
+86
+],
+"minecraft:firefly_bush": [
+74,
+72,
+19
+],
+"minecraft:firefly_bush_emissive": [
+241,
+168,
+69
+],
+"minecraft:fletching_table": [
+100,
+75,
+57
+],
+"minecraft:flower_pot": [
+122,
+55,
+46
+],
+"minecraft:flowering_azalea": [
+93,
+118,
+48
+],
+"minecraft:flowering_azalea_leaves": [
+92,
+117,
+47
+],
+"minecraft:frogspawn": [
+107,
+97,
+87
+],
+"minecraft:frosted_ice_0": [
+141,
+194,
+225
+],
+"minecraft:frosted_ice_1": [
+148,
+198,
+227
+],
+"minecraft:frosted_ice_2": [
+153,
+202,
+229
+],
+"minecraft:frosted_ice_3": [
+165,
+210,
+233
+],
+"minecraft:furnace": [
+103,
+96,
+92
+],
+"minecraft:furnace_bottom": [
+144,
+131,
+124
+],
+"minecraft:furnace_front_on": [
+117,
+96,
+87
+],
+"minecraft:furnace_front_on_e": [
+138,
+69,
+40
+],
+"minecraft:furnace_front_on_s": [
+0,
+0,
+0
+],
+"minecraft:gilded_blackstone": [
+88,
+72,
+46
+],
+"minecraft:glass": [
+100,
+86,
+75
+],
+"minecraft:glass_pane": [
+88,
+72,
+60
+],
+"minecraft:glow_item_frame": [
+104,
+78,
+37
+],
+"minecraft:glow_item_frame_border": [
+110,
+71,
+36
+],
+"minecraft:glow_item_frame_e": [
+104,
+78,
+37
+],
+"minecraft:glow_lichen": [
+145,
+149,
+145
+],
+"minecraft:glow_lichen_e": [
+162,
+162,
+159
+],
+"minecraft:glowstone": [
+203,
+154,
+97
+],
+"minecraft:glowstone_e": [
+244,
+215,
+144
+],
+"minecraft:gold_block": [
+187,
+142,
+48
+],
+"minecraft:gold_ore": [
+138,
+123,
+106
+],
+"minecraft:gold_ore1": [
+138,
+123,
+105
+],
+"minecraft:golden_dandelion": [
+178,
+134,
+50
+],
+"minecraft:granite": [
+144,
+106,
+92
+],
+"minecraft:granite1": [
+144,
+105,
+92
+],
+"minecraft:grass": [
+125,
+117,
+133
+],
+"minecraft:grass1": [
+125,
+117,
+133
+],
+"minecraft:grass2": [
+125,
+117,
+133
+],
+"minecraft:grass3": [
+125,
+117,
+133
+],
+"minecraft:grass4": [
+125,
+117,
+133
+],
+"minecraft:grass_block": [
+95,
+100,
+68
+],
+"minecraft:grass_block_side_overlay": [
+130,
+126,
+145
+],
+"minecraft:grass_block_snow": [
+116,
+115,
+102
+],
+"minecraft:grass_block_top1": [
+124,
+111,
+129
+],
+"minecraft:grass_block_top2": [
+125,
+113,
+130
+],
+"minecraft:grass_block_top3": [
+126,
+116,
+133
+],
+"minecraft:grass_block_top4": [
+124,
+112,
+130
+],
+"minecraft:grass_block_top5": [
+124,
+111,
+129
+],
+"minecraft:grass_block_top6": [
+125,
+113,
+130
+],
+"minecraft:grass_block_top7": [
+126,
+116,
+133
+],
+"minecraft:grass_block_top_extra": [
+198,
+150,
+70
+],
+"minecraft:grass_block_top_extra1": [
+46,
+123,
+184
+],
+"minecraft:grass_block_top_extra2": [
+195,
+66,
+70
+],
+"minecraft:grass_path": [
+113,
+90,
+76
+],
+"minecraft:grass_path_top1": [
+118,
+101,
+76
+],
+"minecraft:gravel": [
+111,
+97,
+87
+],
+"minecraft:gray_candle": [
+110,
+110,
+110
+],
+"minecraft:gray_candle_lit": [
+143,
+128,
+102
+],
+"minecraft:gray_concrete": [
+83,
+80,
+76
+],
+"minecraft:gray_concrete_powder": [
+85,
+82,
+78
+],
+"minecraft:gray_glass_pane": [
+40,
+40,
+40
+],
+"minecraft:gray_glazed_terracotta": [
+69,
+69,
+69
+],
+"minecraft:gray_stained_glass": [
+44,
+44,
+44
+],
+"minecraft:gray_terracotta": [
+110,
+92,
+85
+],
+"minecraft:gray_wool": [
+96,
+87,
+88
+],
+"minecraft:green_candle": [
+47,
+123,
+50
+],
+"minecraft:green_candle_lit": [
+109,
+136,
+70
+],
+"minecraft:green_concrete": [
+60,
+112,
+62
+],
+"minecraft:green_concrete_powder": [
+60,
+113,
+62
+],
+"minecraft:green_glass_pane": [
+40,
+40,
+40
+],
+"minecraft:green_glazed_terracotta": [
+58,
+112,
+55
+],
+"minecraft:green_stained_glass": [
+44,
+44,
+44
+],
+"minecraft:green_terracotta": [
+75,
+102,
+64
+],
+"minecraft:green_wool": [
+53,
+91,
+51
+],
+"minecraft:grindstone": [
+132,
+126,
+122
+],
+"minecraft:grindstone_pivot": [
+78,
+66,
+55
+],
+"minecraft:grindstone_round": [
+135,
+128,
+125
+],
+"minecraft:hanging_roots": [
+80,
+65,
+56
+],
+"minecraft:hay_block": [
+136,
+100,
+72
+],
+"minecraft:heavy_core": [
+120,
+144,
+141
+],
+"minecraft:honey_block": [
+222,
+160,
+46
+],
+"minecraft:honey_block_bottom": [
+222,
+160,
+46
+],
+"minecraft:honeycomb_block": [
+202,
+142,
+47
+],
+"minecraft:hopper": [
+43,
+43,
+43
+],
+"minecraft:hopper_inside": [
+50,
+50,
+50
+],
+"minecraft:hopper_outside": [
+44,
+44,
+43
+],
+"minecraft:horn_coral": [
+213,
+141,
+79
+],
+"minecraft:horn_coral_block": [
+201,
+128,
+47
+],
+"minecraft:horn_coral_fan": [
+213,
+134,
+56
+],
+"minecraft:ice": [
+168,
+214,
+233
+],
+"minecraft:iron_bars": [
+46,
+46,
+46
+],
+"minecraft:iron_bars_hor": [
+49,
+49,
+49
+],
+"minecraft:iron_block": [
+39,
+39,
+39
+],
+"minecraft:iron_chain": [
+43,
+43,
+43
+],
+"minecraft:iron_door": [
+49,
+49,
+49
+],
+"minecraft:iron_door_bottom": [
+49,
+49,
+49
+],
+"minecraft:iron_ore": [
+136,
+124,
+118
+],
+"minecraft:iron_ore1": [
+136,
+124,
+117
+],
+"minecraft:iron_trapdoor": [
+41,
+41,
+41
+],
+"minecraft:item_frame": [
+63,
+46,
+29
+],
+"minecraft:item_frame_border": [
+154,
+122,
+94
+],
+"minecraft:itemframe_border": [
+105,
+82,
+63
+],
+"minecraft:jack_o_lantern": [
+189,
+100,
+45
+],
+"minecraft:jack_o_lantern_e": [
+247,
+193,
+100
+],
+"minecraft:jukebox": [
+95,
+74,
+58
+],
+"minecraft:jungle_door": [
+117,
+82,
+62
+],
+"minecraft:jungle_door_bottom": [
+116,
+82,
+62
+],
+"minecraft:jungle_fence": [
+115,
+81,
+60
+],
+"minecraft:jungle_fence_gate": [
+117,
+83,
+62
+],
+"minecraft:jungle_leaves": [
+126,
+126,
+126
+],
+"minecraft:jungle_leaves1": [
+116,
+116,
+116
+],
+"minecraft:jungle_log": [
+87,
+58,
+45
+],
+"minecraft:jungle_log1": [
+87,
+58,
+45
+],
+"minecraft:jungle_planks": [
+113,
+79,
+59
+],
+"minecraft:jungle_planks1": [
+114,
+79,
+60
+],
+"minecraft:jungle_planks2": [
+115,
+81,
+61
+],
+"minecraft:jungle_sapling": [
+64,
+88,
+39
+],
+"minecraft:jungle_shelf": [
+101,
+70,
+53
+],
+"minecraft:jungle_trapdoor": [
+117,
+83,
+62
+],
+"minecraft:kelp": [
+62,
+75,
+36
+],
+"minecraft:kelp_plant": [
+56,
+70,
+32
+],
+"minecraft:ladder": [
+83,
+65,
+51
+],
+"minecraft:lantern": [
+71,
+62,
+51
+],
+"minecraft:lantern_e": [
+212,
+166,
+107
+],
+"minecraft:lapis_block": [
+51,
+93,
+163
+],
+"minecraft:lapis_ore": [
+113,
+114,
+125
+],
+"minecraft:lapis_ore1": [
+116,
+114,
+121
+],
+"minecraft:large_amethyst_bud": [
+123,
+119,
+191
+],
+"minecraft:large_amethyst_bud_e": [
+173,
+168,
+220
+],
+"minecraft:large_fern": [
+122,
+111,
+146
+],
+"minecraft:large_fern_bottom": [
+117,
+92,
+122
+],
+"minecraft:lava": [
+179,
+45,
+17
+],
+"minecraft:lava_flow": [
+177,
+42,
+16
+],
+"minecraft:lava_flow_e": [
+177,
+42,
+16
+],
+"minecraft:lava_still_e": [
+179,
+45,
+17
+],
+"minecraft:leaf_litter": [
+131,
+94,
+89
+],
+"minecraft:lectern": [
+107,
+85,
+65
+],
+"minecraft:lectern_base": [
+114,
+82,
+64
+],
+"minecraft:lectern_sides": [
+98,
+76,
+58
+],
+"minecraft:lever": [
+95,
+76,
+61
+],
+"minecraft:light_blue_candle": [
+82,
+147,
+177
+],
+"minecraft:light_blue_candle_lit": [
+130,
+152,
+143
+],
+"minecraft:light_blue_concrete": [
+110,
+130,
+176
+],
+"minecraft:light_blue_concrete_powder": [
+110,
+130,
+177
+],
+"minecraft:light_blue_glass_pane": [
+40,
+40,
+40
+],
+"minecraft:light_blue_glazed_terracotta": [
+129,
+165,
+189
+],
+"minecraft:light_blue_stained_glass": [
+44,
+44,
+44
+],
+"minecraft:light_blue_terracotta": [
+91,
+128,
+172
+],
+"minecraft:light_blue_wool": [
+92,
+131,
+181
+],
+"minecraft:light_gray_candle": [
+163,
+162,
+162
+],
+"minecraft:light_gray_candle_lit": [
+175,
+160,
+134
+],
+"minecraft:light_gray_concrete": [
+137,
+127,
+116
+],
+"minecraft:light_gray_concrete_powder": [
+139,
+129,
+118
+],
+"minecraft:light_gray_glass_pane": [
+40,
+40,
+40
+],
+"minecraft:light_gray_glazed_terracotta": [
+133,
+133,
+133
+],
+"minecraft:light_gray_stained_glass": [
+44,
+44,
+44
+],
+"minecraft:light_gray_terracotta": [
+150,
+129,
+117
+],
+"minecraft:light_gray_wool": [
+143,
+134,
+135
+],
+"minecraft:lightning_rod": [
+167,
+96,
+73
+],
+"minecraft:lightning_rod_on": [
+255,
+255,
+255
+],
+"minecraft:lilac": [
+95,
+91,
+99
+],
+"minecraft:lilac_bottom": [
+64,
+78,
+61
+],
+"minecraft:lily_of_the_valley": [
+116,
+132,
+90
+],
+"minecraft:lily_pad": [
+122,
+122,
+122
+],
+"minecraft:lily_pad_flowers": [
+231,
+182,
+158
+],
+"minecraft:lime_candle": [
+111,
+162,
+81
+],
+"minecraft:lime_candle_lit": [
+146,
+160,
+88
+],
+"minecraft:lime_concrete": [
+115,
+149,
+76
+],
+"minecraft:lime_concrete_powder": [
+117,
+151,
+78
+],
+"minecraft:lime_glass_pane": [
+40,
+40,
+40
+],
+"minecraft:lime_glazed_terracotta": [
+96,
+135,
+41
+],
+"minecraft:lime_stained_glass": [
+44,
+44,
+44
+],
+"minecraft:lime_terracotta": [
+106,
+135,
+74
+],
+"minecraft:lime_wool": [
+108,
+151,
+77
+],
+"minecraft:lodestone": [
+98,
+89,
+101
+],
+"minecraft:loom": [
+111,
+98,
+89
+],
+"minecraft:loom_bottom": [
+100,
+78,
+60
+],
+"minecraft:magenta_candle": [
+141,
+61,
+167
+],
+"minecraft:magenta_candle_lit": [
+161,
+101,
+136
+],
+"minecraft:magenta_concrete": [
+162,
+99,
+163
+],
+"minecraft:magenta_concrete_powder": [
+162,
+99,
+163
+],
+"minecraft:magenta_glass_pane": [
+40,
+40,
+40
+],
+"minecraft:magenta_glazed_terracotta": [
+136,
+64,
+135
+],
+"minecraft:magenta_stained_glass": [
+44,
+44,
+44
+],
+"minecraft:magenta_terracotta": [
+150,
+80,
+86
+],
+"minecraft:magenta_wool": [
+117,
+86,
+140
+],
+"minecraft:magma": [
+85,
+33,
+27
+],
+"minecraft:magma_e": [
+158,
+29,
+14
+],
+"minecraft:mangrove_door": [
+79,
+38,
+38
+],
+"minecraft:mangrove_door_bottom": [
+88,
+39,
+38
+],
+"minecraft:mangrove_fence": [
+109,
+45,
+41
+],
+"minecraft:mangrove_fence_gate": [
+101,
+42,
+39
+],
+"minecraft:mangrove_leaves": [
+93,
+93,
+93
+],
+"minecraft:mangrove_log": [
+88,
+78,
+60
+],
+"minecraft:mangrove_planks": [
+95,
+35,
+29
+],
+"minecraft:mangrove_propagule": [
+83,
+125,
+71
+],
+"minecraft:mangrove_propagule_hanging": [
+104,
+124,
+77
+],
+"minecraft:mangrove_roots": [
+85,
+65,
+46
+],
+"minecraft:mangrove_shelf": [
+82,
+35,
+33
+],
+"minecraft:mangrove_trapdoor": [
+76,
+38,
+37
+],
+"minecraft:medium_amethyst_bud": [
+133,
+129,
+200
+],
+"minecraft:medium_amethyst_bud_e": [
+174,
+169,
+220
+],
+"minecraft:melon": [
+72,
+81,
+15
+],
+"minecraft:melon_stem": [
+87,
+130,
+62
+],
+"minecraft:moss_block": [
+77,
+114,
+58
+],
+"minecraft:moss_block1": [
+77,
+114,
+58
+],
+"minecraft:moss_block2": [
+77,
+114,
+58
+],
+"minecraft:moss_block3": [
+77,
+114,
+58
+],
+"minecraft:moss_carpet": [
+77,
+114,
+58
+],
+"minecraft:mossy_cobblestone": [
+103,
+102,
+82
+],
+"minecraft:mossy_cobblestone1": [
+112,
+109,
+92
+],
+"minecraft:mossy_cobblestone2": [
+112,
+108,
+92
+],
+"minecraft:mossy_stone_bricks": [
+93,
+93,
+74
+],
+"minecraft:mossy_stone_bricks1": [
+96,
+94,
+78
+],
+"minecraft:mossy_stone_bricks2": [
+97,
+94,
+81
+],
+"minecraft:mossy_stone_bricks3": [
+96,
+95,
+80
+],
+"minecraft:mud": [
+58,
+44,
+36
+],
+"minecraft:mud_bricks": [
+100,
+75,
+62
+],
+"minecraft:mud_bricks1": [
+97,
+73,
+61
+],
+"minecraft:mud_bricks2": [
+98,
+74,
+62
+],
+"minecraft:muddy_mangrove_roots": [
+72,
+55,
+41
+],
+"minecraft:mushroom_block_inside": [
+218,
+175,
+136
+],
+"minecraft:mushroom_stem": [
+205,
+183,
+149
+],
+"minecraft:mycelium": [
+117,
+96,
+95
+],
+"minecraft:nether_brick_fence": [
+44,
+29,
+46
+],
+"minecraft:nether_bricks": [
+43,
+29,
+46
+],
+"minecraft:nether_bricks1": [
+43,
+29,
+46
+],
+"minecraft:nether_bricks2": [
+42,
+28,
+45
+],
+"minecraft:nether_bricks3": [
+41,
+28,
+45
+],
+"minecraft:nether_gold_ore": [
+118,
+56,
+39
+],
+"minecraft:nether_gold_ore1": [
+116,
+53,
+37
+],
+"minecraft:nether_quartz_ore": [
+117,
+60,
+51
+],
+"minecraft:nether_quartz_ore1": [
+117,
+63,
+54
+],
+"minecraft:nether_sprouts": [
+35,
+33,
+30
+],
+"minecraft:nether_wart_block": [
+143,
+51,
+49
+],
+"minecraft:nether_wart_block1": [
+143,
+51,
+49
+],
+"minecraft:nether_wart_block2": [
+143,
+51,
+49
+],
+"minecraft:nether_wart_block3": [
+143,
+51,
+49
+],
+"minecraft:nether_wart_stage0": [
+54,
+41,
+38
+],
+"minecraft:nether_wart_stage1": [
+86,
+55,
+51
+],
+"minecraft:nether_wart_stage2": [
+107,
+57,
+53
+],
+"minecraft:netherite_block": [
+44,
+38,
+59
+],
+"minecraft:netherrack": [
+110,
+46,
+36
+],
+"minecraft:note_block": [
+105,
+82,
+64
+],
+"minecraft:oak_door": [
+93,
+72,
+57
+],
+"minecraft:oak_door_bottom": [
+90,
+70,
+56
+],
+"minecraft:oak_fence": [
+108,
+83,
+65
+],
+"minecraft:oak_fence_gate": [
+111,
+86,
+66
+],
+"minecraft:oak_leaves": [
+136,
+136,
+136
+],
+"minecraft:oak_leaves1": [
+121,
+121,
+121
+],
+"minecraft:oak_log": [
+96,
+76,
+58
+],
+"minecraft:oak_log1": [
+96,
+76,
+57
+],
+"minecraft:oak_planks": [
+113,
+87,
+67
+],
+"minecraft:oak_planks1": [
+112,
+87,
+67
+],
+"minecraft:oak_planks2": [
+112,
+87,
+67
+],
+"minecraft:oak_sapling": [
+63,
+90,
+45
+],
+"minecraft:oak_shelf": [
+91,
+69,
+50
+],
+"minecraft:oak_trapdoor": [
+93,
+72,
+57
+],
+"minecraft:observer": [
+89,
+80,
+85
+],
+"minecraft:observer_back": [
+73,
+67,
+65
+],
+"minecraft:observer_back_on": [
+76,
+67,
+65
+],
+"minecraft:observer_back_on_e": [
+122,
+30,
+30
+],
+"minecraft:observer_front_e": [
+199,
+56,
+56
+],
+"minecraft:obsidian": [
+60,
+52,
+49
+],
+"minecraft:ochre_froglight": [
+251,
+229,
+174
+],
+"minecraft:ochre_froglight_side_e": [
+251,
+229,
+174
+],
+"minecraft:ochre_froglight_top_e": [
+251,
+229,
+174
+],
+"minecraft:open_eyeblossom": [
+154,
+146,
+139
+],
+"minecraft:open_eyeblossom_e": [
+179,
+107,
+71
+],
+"minecraft:orange_candle": [
+177,
+111,
+40
+],
+"minecraft:orange_candle_lit": [
+185,
+130,
+63
+],
+"minecraft:orange_concrete": [
+175,
+86,
+40
+],
+"minecraft:orange_concrete_powder": [
+177,
+87,
+41
+],
+"minecraft:orange_glass_pane": [
+40,
+40,
+40
+],
+"minecraft:orange_glazed_terracotta": [
+150,
+97,
+50
+],
+"minecraft:orange_stained_glass": [
+44,
+44,
+44
+],
+"minecraft:orange_terracotta": [
+157,
+95,
+70
+],
+"minecraft:orange_tulip": [
+106,
+85,
+51
+],
+"minecraft:orange_wool": [
+189,
+106,
+46
+],
+"minecraft:oxeye_daisy": [
+130,
+139,
+111
+],
+"minecraft:oxidized_chiseled_copper": [
+69,
+106,
+74
+],
+"minecraft:oxidized_copper": [
+72,
+110,
+79
+],
+"minecraft:oxidized_copper_bars": [
+63,
+107,
+73
+],
+"minecraft:oxidized_copper_bulb": [
+66,
+103,
+72
+],
+"minecraft:oxidized_copper_bulb_lit": [
+115,
+129,
+80
+],
+"minecraft:oxidized_copper_bulb_lit_e": [
+156,
+134,
+74
+],
+"minecraft:oxidized_copper_bulb_lit_powered": [
+121,
+121,
+76
+],
+"minecraft:oxidized_copper_bulb_lit_powered_e": [
+156,
+134,
+74
+],
+"minecraft:oxidized_copper_bulb_powered": [
+73,
+95,
+67
+],
+"minecraft:oxidized_copper_chain": [
+68,
+117,
+77
+],
+"minecraft:oxidized_copper_door": [
+63,
+96,
+69
+],
+"minecraft:oxidized_copper_door_bottom": [
+64,
+97,
+70
+],
+"minecraft:oxidized_copper_grate": [
+72,
+110,
+78
+],
+"minecraft:oxidized_copper_lantern": [
+78,
+128,
+84
+],
+"minecraft:oxidized_copper_lantern_e": [
+101,
+204,
+101
+],
+"minecraft:oxidized_copper_trapdoor": [
+65,
+100,
+72
+],
+"minecraft:oxidized_cut_copper": [
+72,
+110,
+78
+],
+"minecraft:oxidized_lightning_rod": [
+82,
+127,
+87
+],
+"minecraft:packed_ice": [
+166,
+212,
+232
+],
+"minecraft:packed_mud": [
+97,
+72,
+59
+],
+"minecraft:packed_mud1": [
+97,
+72,
+59
+],
+"minecraft:packed_mud2": [
+97,
+72,
+59
+],
+"minecraft:packed_mud3": [
+97,
+72,
+59
+],
+"minecraft:pale_hanging_moss": [
+84,
+88,
+86
+],
+"minecraft:pale_hanging_moss_tip": [
+83,
+87,
+85
+],
+"minecraft:pale_moss_block": [
+99,
+114,
+101
+],
+"minecraft:pale_moss_block1": [
+99,
+114,
+101
+],
+"minecraft:pale_moss_block2": [
+99,
+114,
+101
+],
+"minecraft:pale_moss_block3": [
+99,
+114,
+101
+],
+"minecraft:pale_moss_carpet": [
+99,
+114,
+101
+],
+"minecraft:pale_moss_carpet_side_short": [
+97,
+108,
+98
+],
+"minecraft:pale_moss_carpet_side_small": [
+97,
+108,
+98
+],
+"minecraft:pale_moss_carpet_side_tall": [
+99,
+110,
+101
+],
+"minecraft:pale_oak_door": [
+162,
+155,
+162
+],
+"minecraft:pale_oak_door_bottom": [
+161,
+155,
+161
+],
+"minecraft:pale_oak_fence": [
+169,
+162,
+168
+],
+"minecraft:pale_oak_fence_gate": [
+171,
+164,
+171
+],
+"minecraft:pale_oak_leaves": [
+83,
+83,
+83
+],
+"minecraft:pale_oak_log": [
+63,
+58,
+67
+],
+"minecraft:pale_oak_planks": [
+172,
+165,
+171
+],
+"minecraft:pale_oak_sapling": [
+112,
+114,
+117
+],
+"minecraft:pale_oak_shelf": [
+148,
+142,
+150
+],
+"minecraft:pale_oak_trapdoor": [
+163,
+156,
+163
+],
+"minecraft:pearlescent_froglight": [
+248,
+195,
+233
+],
+"minecraft:pearlescent_froglight_side_e": [
+248,
+195,
+233
+],
+"minecraft:pearlescent_froglight_top_e": [
+248,
+195,
+233
+],
+"minecraft:peony": [
+87,
+83,
+68
+],
+"minecraft:peony_bottom": [
+78,
+82,
+64
+],
+"minecraft:pink_candle": [
+179,
+110,
+113
+],
+"minecraft:pink_candle_lit": [
+186,
+131,
+108
+],
+"minecraft:pink_concrete": [
+198,
+114,
+124
+],
+"minecraft:pink_concrete_powder": [
+200,
+117,
+127
+],
+"minecraft:pink_glass_pane": [
+40,
+40,
+40
+],
+"minecraft:pink_glazed_terracotta": [
+153,
+97,
+120
+],
+"minecraft:pink_petals": [
+231,
+131,
+139
+],
+"minecraft:pink_stained_glass": [
+44,
+44,
+44
+],
+"minecraft:pink_terracotta": [
+165,
+80,
+77
+],
+"minecraft:pink_tulip": [
+100,
+100,
+90
+],
+"minecraft:pink_wool": [
+171,
+92,
+108
+],
+"minecraft:piston": [
+121,
+108,
+100
+],
+"minecraft:piston_bottom": [
+110,
+102,
+98
+],
+"minecraft:piston_inner": [
+112,
+102,
+99
+],
+"minecraft:piston_side_sticky": [
+114,
+107,
+98
+],
+"minecraft:piston_top_sticky": [
+68,
+74,
+58
+],
+"minecraft:pitcher_crop": [
+180,
+144,
+100
+],
+"minecraft:pitcher_crop_bottom": [
+109,
+82,
+56
+],
+"minecraft:pitcher_crop_bottom_stage_1": [
+96,
+124,
+74
+],
+"minecraft:pitcher_crop_bottom_stage_2": [
+90,
+122,
+78
+],
+"minecraft:pitcher_crop_bottom_stage_3": [
+67,
+92,
+48
+],
+"minecraft:pitcher_crop_bottom_stage_4": [
+59,
+92,
+48
+],
+"minecraft:pitcher_crop_top_stage_3": [
+58,
+116,
+125
+],
+"minecraft:pitcher_crop_top_stage_4": [
+2,
+85,
+83
+],
+"minecraft:podzol": [
+104,
+81,
+65
+],
+"minecraft:pointed_dripstone_down_base": [
+86,
+71,
+48
+],
+"minecraft:pointed_dripstone_down_frustum": [
+86,
+71,
+48
+],
+"minecraft:pointed_dripstone_down_middle": [
+87,
+71,
+48
+],
+"minecraft:pointed_dripstone_down_tip": [
+85,
+69,
+47
+],
+"minecraft:pointed_dripstone_down_tip_merge": [
+86,
+71,
+48
+],
+"minecraft:pointed_dripstone_up_base": [
+86,
+71,
+48
+],
+"minecraft:pointed_dripstone_up_frustum": [
+86,
+71,
+48
+],
+"minecraft:pointed_dripstone_up_middle": [
+87,
+71,
+48
+],
+"minecraft:pointed_dripstone_up_tip": [
+88,
+73,
+50
+],
+"minecraft:pointed_dripstone_up_tip_merge": [
+86,
+71,
+48
+],
+"minecraft:polished_andesite": [
+97,
+104,
+100
+],
+"minecraft:polished_basalt": [
+41,
+37,
+47
+],
+"minecraft:polished_blackstone": [
+38,
+38,
+39
+],
+"minecraft:polished_blackstone_bricks": [
+40,
+40,
+41
+],
+"minecraft:polished_deepslate": [
+62,
+59,
+56
+],
+"minecraft:polished_diorite": [
+159,
+156,
+154
+],
+"minecraft:polished_granite": [
+146,
+106,
+92
+],
+"minecraft:polished_tuff": [
+115,
+95,
+87
+],
+"minecraft:poppy": [
+97,
+60,
+43
+],
+"minecraft:portal": [
+89,
+12,
+192
+],
+"minecraft:potatoes_stage0": [
+75,
+112,
+61
+],
+"minecraft:potatoes_stage1": [
+72,
+109,
+58
+],
+"minecraft:potatoes_stage2": [
+71,
+108,
+58
+],
+"minecraft:potatoes_stage3": [
+81,
+96,
+51
+],
+"minecraft:potted_azalea_bush": [
+78,
+120,
+35
+],
+"minecraft:potted_azalea_bush_plant": [
+84,
+112,
+41
+],
+"minecraft:potted_flowering_azalea_bush": [
+97,
+115,
+52
+],
+"minecraft:potted_flowering_azalea_bush_plant": [
+98,
+108,
+54
+],
+"minecraft:potted_fungi": [
+56,
+51,
+53
+],
+"minecraft:powder_snow": [
+236,
+240,
+242
+],
+"minecraft:powered_rail": [
+93,
+78,
+61
+],
+"minecraft:powered_rail_on": [
+95,
+78,
+60
+],
+"minecraft:prismarine": [
+106,
+126,
+124
+],
+"minecraft:prismarine_bricks": [
+104,
+112,
+116
+],
+"minecraft:pumpkin": [
+182,
+95,
+41
+],
+"minecraft:pumpkin_stem": [
+139,
+147,
+75
+],
+"minecraft:purple_candle": [
+104,
+63,
+151
+],
+"minecraft:purple_candle_lit": [
+140,
+102,
+127
+],
+"minecraft:purple_concrete": [
+103,
+57,
+126
+],
+"minecraft:purple_concrete_powder": [
+104,
+58,
+128
+],
+"minecraft:purple_glass_pane": [
+40,
+40,
+40
+],
+"minecraft:purple_glazed_terracotta": [
+73,
+30,
+97
+],
+"minecraft:purple_stained_glass": [
+44,
+44,
+44
+],
+"minecraft:purple_terracotta": [
+82,
+72,
+124
+],
+"minecraft:purple_wool": [
+78,
+57,
+102
+],
+"minecraft:purpur_block": [
+132,
+75,
+86
+],
+"minecraft:purpur_pillar": [
+124,
+72,
+86
+],
+"minecraft:quartz_block": [
+160,
+148,
+142
+],
+"minecraft:quartz_block_bottom": [
+164,
+151,
+144
+],
+"minecraft:quartz_bricks": [
+156,
+144,
+139
+],
+"minecraft:quartz_pillar": [
+156,
+145,
+140
+],
+"minecraft:rail": [
+84,
+71,
+61
+],
+"minecraft:rail_corner": [
+76,
+67,
+61
+],
+"minecraft:raw_copper_block": [
+129,
+89,
+73
+],
+"minecraft:raw_gold_block": [
+201,
+156,
+60
+],
+"minecraft:raw_iron_block": [
+201,
+170,
+134
+],
+"minecraft:red_candle": [
+151,
+55,
+44
+],
+"minecraft:red_candle_lit": [
+167,
+97,
+66
+],
+"minecraft:red_concrete": [
+149,
+41,
+43
+],
+"minecraft:red_concrete_powder": [
+150,
+42,
+45
+],
+"minecraft:red_glass_pane": [
+40,
+40,
+40
+],
+"minecraft:red_glazed_terracotta": [
+124,
+53,
+43
+],
+"minecraft:red_mushroom": [
+142,
+74,
+55
+],
+"minecraft:red_mushroom_block": [
+138,
+40,
+26
+],
+"minecraft:red_mushroom_body": [
+145,
+49,
+33
+],
+"minecraft:red_mushroom_body_e": [
+212,
+164,
+125
+],
+"minecraft:red_nether_bricks": [
+80,
+36,
+26
+],
+"minecraft:red_sand": [
+198,
+116,
+86
+],
+"minecraft:red_sand1": [
+200,
+113,
+82
+],
+"minecraft:red_sand2": [
+198,
+115,
+84
+],
+"minecraft:red_sandstone": [
+173,
+95,
+78
+],
+"minecraft:red_sandstone1": [
+172,
+94,
+77
+],
+"minecraft:red_sandstone2": [
+171,
+93,
+77
+],
+"minecraft:red_sandstone_bottom": [
+177,
+100,
+82
+],
+"minecraft:red_stained_glass": [
+44,
+44,
+44
+],
+"minecraft:red_terracotta": [
+151,
+60,
+51
+],
+"minecraft:red_tulip": [
+83,
+58,
+44
+],
+"minecraft:red_wool": [
+132,
+42,
+46
+],
+"minecraft:redstone_block": [
+129,
+9,
+10
+],
+"minecraft:redstone_dust_cross_overlay": [
+0,
+0,
+0
+],
+"minecraft:redstone_dust_dot": [
+169,
+169,
+169
+],
+"minecraft:redstone_dust_line0": [
+168,
+168,
+168
+],
+"minecraft:redstone_dust_line0_e": [
+168,
+168,
+168
+],
+"minecraft:redstone_dust_line1": [
+173,
+173,
+173
+],
+"minecraft:redstone_dust_line1_e": [
+173,
+173,
+173
+],
+"minecraft:redstone_dust_line_overlay": [
+0,
+0,
+0
+],
+"minecraft:redstone_lamp": [
+65,
+49,
+43
+],
+"minecraft:redstone_lamp_on": [
+97,
+56,
+38
+],
+"minecraft:redstone_lamp_on_e": [
+183,
+81,
+37
+],
+"minecraft:redstone_ore": [
+131,
+93,
+89
+],
+"minecraft:redstone_ore1": [
+132,
+99,
+95
+],
+"minecraft:redstone_torch": [
+82,
+62,
+55
+],
+"minecraft:redstone_torch_e": [
+118,
+27,
+27
+],
+"minecraft:redstone_torch_off": [
+74,
+61,
+54
+],
+"minecraft:reinforced_deepslate": [
+95,
+79,
+66
+],
+"minecraft:reinforced_deepslate_bottom": [
+88,
+74,
+63
+],
+"minecraft:reinforced_deepslate_bottom_e": [
+191,
+140,
+95
+],
+"minecraft:reinforced_deepslate_side_e": [
+191,
+140,
+95
+],
+"minecraft:reinforced_deepslate_top_e": [
+191,
+140,
+95
+],
+"minecraft:repeater": [
+113,
+102,
+98
+],
+"minecraft:repeater_on": [
+116,
+102,
+98
+],
+"minecraft:repeater_on_e": [
+112,
+26,
+26
+],
+"minecraft:repeating_command_block": [
+94,
+96,
+106
+],
+"minecraft:repeating_command_block_back": [
+94,
+100,
+110
+],
+"minecraft:repeating_command_block_conditional": [
+94,
+97,
+107
+],
+"minecraft:resin_block": [
+155,
+58,
+17
+],
+"minecraft:resin_bricks": [
+130,
+61,
+30
+],
+"minecraft:resin_clump": [
+148,
+64,
+31
+],
+"minecraft:resin_clump_e": [
+148,
+64,
+31
+],
+"minecraft:respawn_anchor": [
+123,
+51,
+140
+],
+"minecraft:respawn_anchor_bottom": [
+56,
+43,
+61
+],
+"minecraft:respawn_anchor_bottom_e": [
+82,
+51,
+132
+],
+"minecraft:respawn_anchor_side0": [
+85,
+49,
+85
+],
+"minecraft:respawn_anchor_side0_e": [
+199,
+154,
+62
+],
+"minecraft:respawn_anchor_side1": [
+87,
+53,
+80
+],
+"minecraft:respawn_anchor_side1_e": [
+201,
+157,
+65
+],
+"minecraft:respawn_anchor_side2": [
+88,
+54,
+78
+],
+"minecraft:respawn_anchor_side2_e": [
+204,
+159,
+67
+],
+"minecraft:respawn_anchor_side3": [
+90,
+58,
+73
+],
+"minecraft:respawn_anchor_side3_e": [
+195,
+151,
+61
+],
+"minecraft:respawn_anchor_side4": [
+92,
+60,
+72
+],
+"minecraft:respawn_anchor_side4_e": [
+192,
+147,
+64
+],
+"minecraft:respawn_anchor_top_e": [
+204,
+160,
+63
+],
+"minecraft:respawn_anchor_top_off": [
+114,
+60,
+101
+],
+"minecraft:respawn_anchor_top_off_e": [
+204,
+160,
+63
+],
+"minecraft:rooted_dirt": [
+99,
+79,
+68
+],
+"minecraft:rose_bush": [
+81,
+69,
+46
+],
+"minecraft:rose_bush_bottom": [
+79,
+64,
+42
+],
+"minecraft:sand": [
+214,
+177,
+138
+],
+"minecraft:sand1": [
+216,
+175,
+135
+],
+"minecraft:sand2": [
+214,
+177,
+138
+],
+"minecraft:sand3": [
+216,
+175,
+135
+],
+"minecraft:sand4": [
+214,
+176,
+136
+],
+"minecraft:sandstone": [
+190,
+151,
+117
+],
+"minecraft:sandstone1": [
+187,
+148,
+114
+],
+"minecraft:sandstone2": [
+188,
+150,
+116
+],
+"minecraft:sandstone_bottom": [
+195,
+157,
+122
+],
+"minecraft:scaffolding": [
+113,
+104,
+41
+],
+"minecraft:scaffolding_bottom": [
+114,
+104,
+41
+],
+"minecraft:sculk": [
+29,
+14,
+28
+],
+"minecraft:sculk_catalyst": [
+90,
+58,
+97
+],
+"minecraft:sculk_catalyst_bottom": [
+118,
+78,
+128
+],
+"minecraft:sculk_catalyst_side_bloom": [
+97,
+59,
+104
+],
+"minecraft:sculk_catalyst_side_bloom_e": [
+138,
+26,
+143
+],
+"minecraft:sculk_catalyst_side_e": [
+96,
+36,
+120
+],
+"minecraft:sculk_catalyst_top_bloom": [
+33,
+15,
+32
+],
+"minecraft:sculk_catalyst_top_bloom_e": [
+116,
+49,
+132
+],
+"minecraft:sculk_catalyst_top_e": [
+93,
+36,
+113
+],
+"minecraft:sculk_e": [
+92,
+35,
+115
+],
+"minecraft:sculk_sensor": [
+44,
+21,
+43
+],
+"minecraft:sculk_sensor_bottom": [
+29,
+14,
+28
+],
+"minecraft:sculk_sensor_bottom_e": [
+95,
+36,
+119
+],
+"minecraft:sculk_sensor_side_e": [
+109,
+41,
+136
+],
+"minecraft:sculk_sensor_tendril_active": [
+82,
+35,
+99
+],
+"minecraft:sculk_sensor_tendril_active_e": [
+110,
+44,
+138
+],
+"minecraft:sculk_sensor_tendril_inactive": [
+41,
+20,
+47
+],
+"minecraft:sculk_sensor_top_e": [
+145,
+31,
+133
+],
+"minecraft:sculk_shrieker": [
+87,
+54,
+91
+],
+"minecraft:sculk_shrieker_bottom": [
+29,
+14,
+28
+],
+"minecraft:sculk_shrieker_can_summon_inner": [
+50,
+30,
+56
+],
+"minecraft:sculk_shrieker_inner": [
+40,
+23,
+44
+],
+"minecraft:sculk_shrieker_side_e": [
+184,
+101,
+173
+],
+"minecraft:sculk_vein": [
+27,
+16,
+29
+],
+"minecraft:sculk_vein_e": [
+94,
+35,
+116
+],
+"minecraft:sea_lantern": [
+135,
+145,
+147
+],
+"minecraft:sea_lantern_e": [
+184,
+195,
+192
+],
+"minecraft:sea_pickle": [
+61,
+78,
+38
+],
+"minecraft:seagrass": [
+42,
+93,
+64
+],
+"minecraft:short_dry_grass": [
+165,
+133,
+102
+],
+"minecraft:short_grass": [
+125,
+117,
+133
+],
+"minecraft:shroomlight": [
+225,
+136,
+87
+],
+"minecraft:shroomlight_e": [
+225,
+136,
+87
+],
+"minecraft:slime_block": [
+94,
+130,
+65
+],
+"minecraft:small_amethyst_bud": [
+116,
+113,
+194
+],
+"minecraft:small_amethyst_bud_e": [
+182,
+177,
+221
+],
+"minecraft:small_dripleaf": [
+58,
+106,
+30
+],
+"minecraft:small_dripleaf_stem": [
+74,
+93,
+42
+],
+"minecraft:small_dripleaf_stem_bottom": [
+72,
+91,
+42
+],
+"minecraft:smithing_table": [
+59,
+41,
+41
+],
+"minecraft:smithing_table_bottom": [
+38,
+32,
+33
+],
+"minecraft:smoker": [
+78,
+64,
+51
+],
+"minecraft:smoker_bottom": [
+144,
+131,
+124
+],
+"minecraft:smoker_front_on": [
+109,
+81,
+56
+],
+"minecraft:smoker_front_on_e": [
+212,
+117,
+46
+],
+"minecraft:smooth_basalt": [
+42,
+39,
+47
+],
+"minecraft:smooth_quartz": [
+162,
+149,
+143
+],
+"minecraft:smooth_red_sandstone": [
+180,
+103,
+83
+],
+"minecraft:smooth_sandstone": [
+198,
+161,
+124
+],
+"minecraft:smooth_stone": [
+109,
+101,
+97
+],
+"minecraft:smooth_stone1": [
+108,
+99,
+96
+],
+"minecraft:smooth_stone2": [
+108,
+100,
+96
+],
+"minecraft:smooth_stone_slab": [
+122,
+112,
+109
+],
+"minecraft:sniffer_egg_model": [
+94,
+119,
+70
+],
+"minecraft:sniffer_egg_model_slightly_cracked": [
+96,
+119,
+74
+],
+"minecraft:sniffer_egg_model_very_cracked": [
+99,
+117,
+79
+],
+"minecraft:snow": [
+221,
+230,
+235
+],
+"minecraft:soul_campfire_fire": [
+156,
+36,
+192
+],
+"minecraft:soul_campfire_fire_e": [
+156,
+36,
+192
+],
+"minecraft:soul_campfire_fire_e_s": [
+0,
+0,
+0
+],
+"minecraft:soul_campfire_fire_s": [
+0,
+0,
+0
+],
+"minecraft:soul_campfire_log_lit": [
+102,
+47,
+109
+],
+"minecraft:soul_fire_0": [
+147,
+34,
+186
+],
+"minecraft:soul_fire_1": [
+147,
+34,
+186
+],
+"minecraft:soul_lantern": [
+57,
+36,
+63
+],
+"minecraft:soul_lantern_e": [
+142,
+32,
+175
+],
+"minecraft:soul_sand": [
+91,
+70,
+51
+],
+"minecraft:soul_soil": [
+89,
+69,
+51
+],
+"minecraft:soul_torch": [
+78,
+60,
+72
+],
+"minecraft:soul_torch_e": [
+180,
+53,
+200
+],
+"minecraft:spawner": [
+40,
+40,
+40
+],
+"minecraft:sponge": [
+211,
+178,
+119
+],
+"minecraft:spore_blossom": [
+189,
+90,
+113
+],
+"minecraft:spore_blossom_base": [
+36,
+90,
+53
+],
+"minecraft:spruce_door": [
+71,
+58,
+48
+],
+"minecraft:spruce_door_bottom": [
+72,
+59,
+48
+],
+"minecraft:spruce_fence": [
+85,
+68,
+55
+],
+"minecraft:spruce_fence_gate": [
+86,
+69,
+56
+],
+"minecraft:spruce_leaves": [
+115,
+131,
+121
+],
+"minecraft:spruce_leaves1": [
+110,
+125,
+115
+],
+"minecraft:spruce_log": [
+67,
+51,
+44
+],
+"minecraft:spruce_log1": [
+67,
+51,
+44
+],
+"minecraft:spruce_planks": [
+81,
+66,
+54
+],
+"minecraft:spruce_planks1": [
+80,
+64,
+52
+],
+"minecraft:spruce_planks2": [
+79,
+64,
+51
+],
+"minecraft:spruce_sapling": [
+56,
+73,
+53
+],
+"minecraft:spruce_shelf": [
+77,
+54,
+43
+],
+"minecraft:spruce_trapdoor": [
+69,
+56,
+46
+],
+"minecraft:stone": [
+131,
+122,
+116
+],
+"minecraft:stone1": [
+131,
+122,
+117
+],
+"minecraft:stone10": [
+132,
+122,
+117
+],
+"minecraft:stone2": [
+132,
+122,
+117
+],
+"minecraft:stone3": [
+132,
+122,
+117
+],
+"minecraft:stone4": [
+132,
+122,
+117
+],
+"minecraft:stone5": [
+132,
+122,
+117
+],
+"minecraft:stone6": [
+132,
+122,
+117
+],
+"minecraft:stone7": [
+131,
+121,
+116
+],
+"minecraft:stone8": [
+132,
+122,
+117
+],
+"minecraft:stone9": [
+132,
+122,
+117
+],
+"minecraft:stone_bricks": [
+97,
+90,
+86
+],
+"minecraft:stone_bricks1": [
+96,
+89,
+85
+],
+"minecraft:stone_bricks2": [
+95,
+88,
+85
+],
+"minecraft:stone_bricks3": [
+96,
+88,
+84
+],
+"minecraft:stone_bricks4": [
+100,
+93,
+89
+],
+"minecraft:stone_bricks5": [
+99,
+91,
+88
+],
+"minecraft:stone_bricks6": [
+104,
+96,
+93
+],
+"minecraft:stonecutter": [
+116,
+111,
+108
+],
+"minecraft:stonecutter_bottom": [
+123,
+119,
+116
+],
+"minecraft:stonecutter_saw": [
+195,
+195,
+195
+],
+"minecraft:stripped_acacia_log": [
+153,
+100,
+69
+],
+"minecraft:stripped_bamboo_block": [
+114,
+103,
+50
+],
+"minecraft:stripped_birch_log": [
+149,
+117,
+91
+],
+"minecraft:stripped_cherry_log": [
+166,
+93,
+117
+],
+"minecraft:stripped_crimson_stem": [
+86,
+47,
+60
+],
+"minecraft:stripped_dark_oak_log": [
+92,
+81,
+69
+],
+"minecraft:stripped_jungle_log": [
+118,
+84,
+62
+],
+"minecraft:stripped_mangrove_log": [
+95,
+49,
+33
+],
+"minecraft:stripped_oak_log": [
+123,
+94,
+72
+],
+"minecraft:stripped_pale_oak_log": [
+175,
+167,
+179
+],
+"minecraft:stripped_spruce_log": [
+86,
+69,
+54
+],
+"minecraft:stripped_warped_stem": [
+47,
+86,
+73
+],
+"minecraft:structure_block": [
+89,
+74,
+90
+],
+"minecraft:structure_block_corner": [
+68,
+58,
+70
+],
+"minecraft:structure_block_data": [
+79,
+66,
+81
+],
+"minecraft:structure_block_load": [
+69,
+58,
+71
+],
+"minecraft:structure_block_save": [
+86,
+72,
+88
+],
+"minecraft:sugar_cane": [
+82,
+114,
+57
+],
+"minecraft:sugar_cane_extra": [
+88,
+119,
+59
+],
+"minecraft:sunflower": [
+204,
+158,
+62
+],
+"minecraft:sunflower_back": [
+174,
+146,
+57
+],
+"minecraft:sunflower_bottom": [
+46,
+76,
+40
+],
+"minecraft:suspicious_gravel_0": [
+94,
+81,
+72
+],
+"minecraft:suspicious_gravel_1": [
+89,
+76,
+67
+],
+"minecraft:suspicious_gravel_2": [
+85,
+73,
+64
+],
+"minecraft:suspicious_gravel_3": [
+79,
+68,
+60
+],
+"minecraft:suspicious_sand_0": [
+196,
+160,
+123
+],
+"minecraft:suspicious_sand_1": [
+190,
+155,
+119
+],
+"minecraft:suspicious_sand_2": [
+179,
+146,
+112
+],
+"minecraft:suspicious_sand_3": [
+156,
+127,
+98
+],
+"minecraft:sweet_berry_bush_stage0": [
+40,
+72,
+51
+],
+"minecraft:sweet_berry_bush_stage1": [
+42,
+72,
+51
+],
+"minecraft:sweet_berry_bush_stage2": [
+49,
+72,
+52
+],
+"minecraft:sweet_berry_bush_stage3": [
+59,
+72,
+53
+],
+"minecraft:sweet_berry_bush_stage3_e": [
+163,
+70,
+62
+],
+"minecraft:tall_dry_grass": [
+194,
+157,
+117
+],
+"minecraft:tall_grass": [
+138,
+128,
+142
+],
+"minecraft:tall_grass_bottom": [
+129,
+112,
+126
+],
+"minecraft:tall_seagrass": [
+27,
+102,
+66
+],
+"minecraft:tall_seagrass_bottom": [
+32,
+84,
+58
+],
+"minecraft:target": [
+158,
+91,
+69
+],
+"minecraft:target_side_e": [
+145,
+11,
+12
+],
+"minecraft:target_top_e": [
+145,
+11,
+12
+],
+"minecraft:terracotta": [
+144,
+104,
+88
+],
+"minecraft:tinted_glass": [
+45,
+39,
+45
+],
+"minecraft:tnt": [
+162,
+84,
+84
+],
+"minecraft:tnt_bottom": [
+147,
+49,
+56
+],
+"minecraft:torch": [
+81,
+66,
+56
+],
+"minecraft:torch_e": [
+204,
+114,
+53
+],
+"minecraft:torchflower": [
+102,
+70,
+38
+],
+"minecraft:torchflower_crop_stage0": [
+50,
+83,
+46
+],
+"minecraft:torchflower_crop_stage1": [
+81,
+92,
+47
+],
+"minecraft:torchflower_crop_stage2": [
+102,
+70,
+38
+],
+"minecraft:torchflower_e": [
+153,
+60,
+32
+],
+"minecraft:trial_spawner_bottom": [
+80,
+51,
+38
+],
+"minecraft:trial_spawner_bottom_ominous": [
+45,
+64,
+51
+],
+"minecraft:trial_spawner_side_active": [
+97,
+62,
+48
+],
+"minecraft:trial_spawner_side_active_e": [
+232,
+194,
+83
+],
+"minecraft:trial_spawner_side_active_ominous": [
+56,
+75,
+59
+],
+"minecraft:trial_spawner_side_active_ominous_e": [
+210,
+46,
+50
+],
+"minecraft:trial_spawner_side_inactive": [
+94,
+59,
+47
+],
+"minecraft:trial_spawner_side_inactive_ominous": [
+52,
+76,
+60
+],
+"minecraft:trial_spawner_top_active": [
+83,
+53,
+39
+],
+"minecraft:trial_spawner_top_active_e": [
+232,
+194,
+83
+],
+"minecraft:trial_spawner_top_active_ominous": [
+47,
+64,
+51
+],
+"minecraft:trial_spawner_top_active_ominous_e": [
+210,
+46,
+50
+],
+"minecraft:trial_spawner_top_ejecting_reward": [
+78,
+50,
+36
+],
+"minecraft:trial_spawner_top_ejecting_reward_ominous": [
+44,
+62,
+50
+],
+"minecraft:trial_spawner_top_inactive": [
+80,
+50,
+38
+],
+"minecraft:trial_spawner_top_inactive_ominous": [
+45,
+64,
+51
+],
+"minecraft:tripwire": [
+129,
+129,
+129
+],
+"minecraft:tripwire_hook": [
+64,
+57,
+52
+],
+"minecraft:tube_coral": [
+55,
+116,
+184
+],
+"minecraft:tube_coral_block": [
+45,
+85,
+179
+],
+"minecraft:tube_coral_fan": [
+52,
+108,
+176
+],
+"minecraft:tuff": [
+111,
+90,
+83
+],
+"minecraft:tuff_bricks": [
+109,
+90,
+83
+],
+"minecraft:tuff_bricks1": [
+105,
+86,
+79
+],
+"minecraft:tuff_bricks2": [
+104,
+85,
+78
+],
+"minecraft:turtle_egg": [
+198,
+178,
+154
+],
+"minecraft:turtle_egg_slightly_cracked": [
+184,
+165,
+143
+],
+"minecraft:turtle_egg_very_cracked": [
+170,
+152,
+132
+],
+"minecraft:twisting_vines": [
+17,
+90,
+64
+],
+"minecraft:twisting_vines_plant": [
+18,
+93,
+65
+],
+"minecraft:vault": [
+46,
+44,
+44
+],
+"minecraft:vault_bottom": [
+46,
+44,
+44
+],
+"minecraft:vault_bottom_ominous": [
+42,
+43,
+41
+],
+"minecraft:vault_front_ejecting": [
+84,
+71,
+52
+],
+"minecraft:vault_front_ejecting_e": [
+144,
+130,
+73
+],
+"minecraft:vault_front_ejecting_ominous": [
+67,
+37,
+36
+],
+"minecraft:vault_front_ejecting_ominous_e": [
+118,
+1,
+11
+],
+"minecraft:vault_front_off": [
+61,
+51,
+49
+],
+"minecraft:vault_front_off_ominous": [
+51,
+57,
+51
+],
+"minecraft:vault_front_on": [
+76,
+64,
+49
+],
+"minecraft:vault_front_on_e": [
+146,
+130,
+74
+],
+"minecraft:vault_front_on_ominous": [
+60,
+40,
+38
+],
+"minecraft:vault_front_on_ominous_e": [
+120,
+0,
+12
+],
+"minecraft:vault_side_off": [
+61,
+51,
+49
+],
+"minecraft:vault_side_off_ominous": [
+51,
+57,
+51
+],
+"minecraft:vault_side_on": [
+78,
+66,
+51
+],
+"minecraft:vault_side_on_e": [
+146,
+130,
+74
+],
+"minecraft:vault_side_on_ominous": [
+62,
+42,
+40
+],
+"minecraft:vault_side_on_ominous_e": [
+120,
+0,
+12
+],
+"minecraft:vault_top_ejecting": [
+40,
+39,
+38
+],
+"minecraft:vault_top_ejecting_ominous": [
+36,
+37,
+36
+],
+"minecraft:vault_top_ominous": [
+42,
+43,
+41
+],
+"minecraft:verdant_froglight": [
+211,
+233,
+184
+],
+"minecraft:verdant_froglight_side_e": [
+211,
+233,
+184
+],
+"minecraft:verdant_froglight_top_e": [
+211,
+233,
+184
+],
+"minecraft:vine": [
+93,
+93,
+93
+],
+"minecraft:warped_door": [
+27,
+61,
+49
+],
+"minecraft:warped_door_bottom": [
+23,
+61,
+49
+],
+"minecraft:warped_fence": [
+54,
+90,
+78
+],
+"minecraft:warped_fence_gate": [
+38,
+75,
+63
+],
+"minecraft:warped_fungus": [
+50,
+79,
+77
+],
+"minecraft:warped_fungus_body": [
+49,
+95,
+95
+],
+"minecraft:warped_fungus_body_e": [
+182,
+82,
+119
+],
+"minecraft:warped_nylium": [
+23,
+81,
+66
+],
+"minecraft:warped_nylium1": [
+23,
+81,
+66
+],
+"minecraft:warped_nylium2": [
+23,
+81,
+66
+],
+"minecraft:warped_nylium3": [
+23,
+81,
+66
+],
+"minecraft:warped_planks": [
+36,
+69,
+58
+],
+"minecraft:warped_roots": [
+26,
+102,
+74
+],
+"minecraft:warped_roots_pot": [
+26,
+101,
+72
+],
+"minecraft:warped_shelf": [
+40,
+68,
+58
+],
+"minecraft:warped_stem": [
+17,
+40,
+42
+],
+"minecraft:warped_stem_e": [
+25,
+53,
+57
+],
+"minecraft:warped_trapdoor": [
+28,
+53,
+44
+],
+"minecraft:warped_wart_block": [
+30,
+107,
+81
+],
+"minecraft:warped_wart_block1": [
+30,
+107,
+81
+],
+"minecraft:warped_wart_block2": [
+30,
+107,
+81
+],
+"minecraft:warped_wart_block3": [
+30,
+107,
+81
+],
+"minecraft:water": [
+38,
+99,
+129
+],
+"minecraft:water_flow": [
+39,
+101,
+130
+],
+"minecraft:water_overlay": [
+38,
+99,
+129
+],
+"minecraft:weathered_chiseled_copper": [
+108,
+90,
+59
+],
+"minecraft:weathered_copper": [
+112,
+92,
+62
+],
+"minecraft:weathered_copper_bars": [
+127,
+101,
+62
+],
+"minecraft:weathered_copper_bulb": [
+114,
+96,
+62
+],
+"minecraft:weathered_copper_bulb_lit": [
+155,
+131,
+76
+],
+"minecraft:weathered_copper_bulb_lit_e": [
+178,
+151,
+78
+],
+"minecraft:weathered_copper_bulb_lit_powered": [
+156,
+124,
+72
+],
+"minecraft:weathered_copper_bulb_lit_powered_e": [
+178,
+151,
+78
+],
+"minecraft:weathered_copper_bulb_powered": [
+115,
+89,
+58
+],
+"minecraft:weathered_copper_chain": [
+130,
+111,
+71
+],
+"minecraft:weathered_copper_door": [
+115,
+98,
+64
+],
+"minecraft:weathered_copper_door_bottom": [
+116,
+99,
+64
+],
+"minecraft:weathered_copper_grate": [
+112,
+92,
+62
+],
+"minecraft:weathered_copper_lantern": [
+120,
+126,
+81
+],
+"minecraft:weathered_copper_lantern_e": [
+101,
+204,
+101
+],
+"minecraft:weathered_copper_trapdoor": [
+113,
+97,
+63
+],
+"minecraft:weathered_cut_copper": [
+114,
+94,
+63
+],
+"minecraft:weathered_lightning_rod": [
+133,
+117,
+74
+],
+"minecraft:weeping_vines": [
+90,
+28,
+21
+],
+"minecraft:weeping_vines_plant": [
+94,
+28,
+21
+],
+"minecraft:wet_sponge": [
+157,
+135,
+93
+],
+"minecraft:wheat_stage0": [
+53,
+102,
+47
+],
+"minecraft:wheat_stage1": [
+50,
+98,
+45
+],
+"minecraft:wheat_stage2": [
+50,
+97,
+45
+],
+"minecraft:wheat_stage3": [
+65,
+114,
+52
+],
+"minecraft:wheat_stage4": [
+86,
+129,
+65
+],
+"minecraft:wheat_stage5": [
+101,
+143,
+66
+],
+"minecraft:wheat_stage6": [
+146,
+146,
+69
+],
+"minecraft:wheat_stage7": [
+165,
+117,
+76
+],
+"minecraft:white_candle": [
+203,
+203,
+203
+],
+"minecraft:white_candle_lit": [
+206,
+191,
+165
+],
+"minecraft:white_concrete": [
+205,
+197,
+186
+],
+"minecraft:white_concrete_powder": [
+207,
+199,
+189
+],
+"minecraft:white_glazed_terracotta": [
+223,
+218,
+215
+],
+"minecraft:white_stained_glass": [
+44,
+44,
+44
+],
+"minecraft:white_terracotta": [
+213,
+197,
+184
+],
+"minecraft:white_tulip": [
+107,
+123,
+96
+],
+"minecraft:white_wool": [
+213,
+199,
+183
+],
+"minecraft:wildflowers": [
+149,
+129,
+105
+],
+"minecraft:wither_rose": [
+53,
+51,
+36
+],
+"minecraft:yellow_candle": [
+177,
+161,
+58
+],
+"minecraft:yellow_candle_lit": [
+184,
+159,
+75
+],
+"minecraft:yellow_concrete": [
+211,
+169,
+96
+],
+"minecraft:yellow_concrete_powder": [
+213,
+172,
+98
+],
+"minecraft:yellow_glass_pane": [
+40,
+40,
+40
+],
+"minecraft:yellow_glazed_terracotta": [
+201,
+164,
+52
+],
+"minecraft:yellow_stained_glass": [
+44,
+44,
+44
+],
+"minecraft:yellow_terracotta": [
+177,
+128,
+52
+],
+"minecraft:yellow_wool": [
+202,
+163,
+70
+]
+}

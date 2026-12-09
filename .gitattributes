@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.schem binary
+*.litematic binary
+*.nbt binary

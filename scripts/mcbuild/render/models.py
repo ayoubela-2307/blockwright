@@ -1,0 +1,363 @@
+"""Simplified block models: a list of textured boxes in 0..16 block units.
+
+model_for(state, chain) returns
+  []          for air (nothing to draw),
+  [Box, ...]  for blocks we know how to draw,
+  None        for blocks with no usable texture: draw a flat-coloured cube.
+"""
+from typing import Dict, List, Optional, Tuple
+
+from ..blockstate import parse_state
+from .textures import TextureChain
+
+FACES = ("up", "down", "north", "south", "east", "west")
+SIDES = ("north", "south", "east", "west")
+CCW = {"north": "west", "west": "south", "south": "east", "east": "north"}
+AIRS = {"air", "cave_air", "void_air", "structure_void", "barrier", "light"}
+
+# Hand-written texture choices that the generic rules get wrong.
+TEXTURE_OVERRIDES: Dict[str, Dict[str, str]] = {
+    "grass_block": {"up": "grass_block_top", "down": "dirt", "side": "grass_block_side"},
+    "podzol": {"up": "podzol_top", "down": "dirt", "side": "podzol_side"},
+    "mycelium": {"up": "mycelium_top", "down": "dirt", "side": "mycelium_side"},
+    "dirt_path": {"up": "dirt_path_top", "down": "dirt", "side": "dirt_path_side"},
+    "crafting_table": {"up": "crafting_table_top", "down": "oak_planks", "side": "crafting_table_side"},
+    "quartz_block": {"up": "quartz_block_top", "down": "quartz_block_bottom", "side": "quartz_block_side"},
+    "smooth_quartz": {"all": "quartz_block_bottom"},
+    "smooth_sandstone": {"all": "sandstone_top"},
+    "smooth_red_sandstone": {"all": "red_sandstone_top"},
+    "snow_block": {"all": "snow"},
+    "water": {"all": "water_still"},
+    "lava": {"all": "lava_still"},
+}
+# Stairs/slab/wall/fence material name -> texture, when not found by rules.
+MATERIAL_OVERRIDES = {
+    "quartz": "quartz_block_side", "smooth_quartz": "quartz_block_bottom",
+    "smooth_sandstone": "sandstone_top", "smooth_red_sandstone": "red_sandstone_top",
+    "petrified_oak": "oak_planks", "smooth_stone": "smooth_stone",
+    "purpur": "purpur_block", "nether_brick": "nether_bricks",
+    "red_nether_brick": "red_nether_bricks", "end_stone_brick": "end_stone_bricks",
+    "bamboo_mosaic": "bamboo_mosaic", "sandstone": "sandstone", "red_sandstone": "red_sandstone",
+}
+PILLARS = ("_log", "_stem", "_pillar", "basalt", "hay_block", "bone_block", "_bamboo_block",
+           "muddy_mangrove_roots", "deepslate", "chain")
+CROSS_PLANTS = ("sapling", "_flower", "short_grass", "tall_grass", "fern", "dandelion", "poppy",
+                "orchid", "allium", "azure_bluet", "_tulip", "oxeye_daisy", "cornflower",
+                "lily_of_the_valley", "wither_rose", "sunflower", "lilac", "rose_bush", "peony",
+                "dead_bush", "_mushroom", "sweet_berry_bush", "torchflower", "pitcher",
+                "_roots", "_fungus", "sugar_cane", "seagrass", "kelp", "bush", "eyeblossom")
+NOT_CROSS = {"mangrove_roots", "muddy_mangrove_roots", "chorus_flower", "mushroom_stem"}
+GRASS_TINT = (145, 189, 89)
+FOLIAGE_TINT = (119, 171, 47)
+TINTS = {"spruce_leaves": (97, 153, 97), "birch_leaves": (128, 167, 85)}
+TINTABLE = ("leaves", "grass_block_top", "short_grass", "tall_grass", "fern", "vine", "lily_pad",
+            "sugar_cane")
+
+
+class Box:
+    def __init__(self, frm, to, faces: Dict[str, str], tint: Optional[Dict[str, tuple]] = None,
+                 rot: Optional[Dict[str, int]] = None):
+        self.frm: Tuple[float, float, float] = tuple(frm)
+        self.to: Tuple[float, float, float] = tuple(to)
+        self.faces = faces
+        self.tint = tint or None
+        self.rot: Dict[str, int] = rot or {}       # face -> quarter turns of the texture
+
+    def __repr__(self):
+        return f"Box({self.frm}->{self.to}, {self.faces})"
+
+
+# --------------------------------------------------------------------------
+# texture helpers
+# --------------------------------------------------------------------------
+def _has(chain: TextureChain, name: str) -> bool:
+    return chain.get("block/" + name) is not None
+
+
+def _first(chain: TextureChain, names) -> Optional[str]:
+    for n in names:
+        if n and _has(chain, n):
+            return n
+    return None
+
+
+def _tint_for(tex_name: str, chain: TextureChain) -> Optional[tuple]:
+    """Biome tint for grey foliage textures; None for already coloured ones."""
+    if not any(t in tex_name for t in TINTABLE):
+        return None
+    tex = chain.get("block/" + tex_name)
+    if tex is None:
+        return None
+    r, g, b, _ = tex.average()
+    if max(r, g, b) - min(r, g, b) >= 40:          # pack already coloured it
+        return None
+    if tex_name in TINTS:
+        return TINTS[tex_name]
+    return FOLIAGE_TINT if "leaves" in tex_name or "vine" in tex_name else GRASS_TINT
+
+
+def _material(short: str, chain: TextureChain) -> Optional[str]:
+    base = short
+    for suffix in ("_stairs", "_slab", "_wall", "_fence_gate", "_fence", "_pressure_plate",
+                   "_button", "_trapdoor"):
+        if base.endswith(suffix):
+            base = base[: -len(suffix)]
+            break
+    if base.startswith("waxed_"):
+        base = base[len("waxed_"):]
+    if base in MATERIAL_OVERRIDES and _has(chain, MATERIAL_OVERRIDES[base]):
+        return MATERIAL_OVERRIDES[base]
+    candidates = [base, base + "s", base + "_planks", base + "_block",
+                  base.replace("_brick", "_bricks"), base.replace("_tile", "_tiles"),
+                  base.replace("brick", "bricks"), base + "_top"]
+    if base.startswith("smooth_"):
+        candidates.append(base[len("smooth_"):] + "_top")
+    return _first(chain, candidates)
+
+
+def _faces_all(name: str) -> Dict[str, str]:
+    return {f: "block/" + name for f in FACES}
+
+
+def _orient_axis(side: str, end: str, axis: str) -> Dict[str, str]:
+    ends = {"y": ("up", "down"), "x": ("east", "west"), "z": ("north", "south")}[axis]
+    return {f: "block/" + (end if f in ends else side) for f in FACES}
+
+
+# Faces whose side texture must turn 90 degrees so the grain follows the axis.
+AXIS_ROT = {"y": (), "x": ("north", "south", "up", "down"), "z": ("east", "west")}
+
+
+def _cube_faces(short: str, props: dict, chain: TextureChain) -> Optional[Dict[str, str]]:
+    if short in TEXTURE_OVERRIDES:
+        o = TEXTURE_OVERRIDES[short]
+        if "all" in o:
+            return (_faces_all(o["all"]), {}) if _has(chain, o["all"]) else None
+        if _has(chain, o["side"]):
+            return {"up": "block/" + o["up"], "down": "block/" + o["down"],
+                    **{s: "block/" + o["side"] for s in SIDES}}, {}
+    if short.endswith(("_wood", "_hyphae")):
+        log = short.replace("_wood", "_log").replace("_hyphae", "_stem")
+        if _has(chain, log):
+            return _faces_all(log), {}
+    axis = props.get("axis")
+    if axis in ("x", "y", "z") or short.endswith(PILLARS):
+        end = _first(chain, [short + "_top", short + "_end"])
+        side = _first(chain, [short, short + "_side"])
+        if side and end:
+            ax = axis if axis in ("x", "y", "z") else "y"
+            return _orient_axis(side, end, ax), {f: 1 for f in AXIS_ROT[ax]}
+    facing = props.get("facing")
+    front_name = short + ("_front_on" if props.get("lit") == "true" else "_front")
+    front = _first(chain, [front_name, short + "_front"])
+    if front and facing in SIDES:
+        side = _first(chain, [short + "_side", short]) or front
+        top = _first(chain, [short + "_top"]) or side
+        bottom = _first(chain, [short + "_bottom"]) or top
+        faces = {"up": "block/" + top, "down": "block/" + bottom,
+                 **{s: "block/" + side for s in SIDES}}
+        faces[facing] = "block/" + front
+        return faces, {}
+    top = _first(chain, [short + "_top"])
+    side = _first(chain, [short, short + "_side"])
+    if top or side:
+        side = side or top
+        top = top or side
+        bottom = _first(chain, [short + "_bottom"]) or top
+        return {"up": "block/" + top, "down": "block/" + bottom,
+                **{s: "block/" + side for s in SIDES}}, {}
+    return None
+
+
+def _tints(faces: Dict[str, str], chain: TextureChain) -> Optional[Dict[str, tuple]]:
+    out = {}
+    for f, tex in faces.items():
+        t = _tint_for(tex.split("/", 1)[1], chain)
+        if t:
+            out[f] = t
+    return out or None
+
+
+def _box(frm, to, tex: str, chain: TextureChain) -> Box:
+    faces = _faces_all(tex)
+    return Box(frm, to, faces, _tints(faces, chain))
+
+
+# --------------------------------------------------------------------------
+# shapes
+# --------------------------------------------------------------------------
+_HALF = {"north": ((0, 16), (0, 8)), "south": ((0, 16), (8, 16)),
+         "east": ((8, 16), (0, 16)), "west": ((0, 8), (0, 16))}
+
+
+def _region(*dirs):
+    (x0, x1), (z0, z1) = (0, 16), (0, 16)
+    for d in dirs:
+        (a0, a1), (b0, b1) = _HALF[d]
+        x0, x1, z0, z1 = max(x0, a0), min(x1, a1), max(z0, b0), min(z1, b1)
+    return x0, x1, z0, z1
+
+
+def _stairs(props, tex, chain):
+    facing = props.get("facing", "north")
+    top = props.get("half", "bottom") == "top"
+    shape = props.get("shape", "straight")
+    base_y, step_y = ((8, 16), (0, 8)) if top else ((0, 8), (8, 16))
+    boxes = [_box((0, base_y[0], 0), (16, base_y[1], 16), tex, chain)]
+    left = CCW[facing]
+    right = CCW[CCW[CCW[facing]]]
+    back = CCW[CCW[facing]]
+    parts = {
+        "straight": [(facing,)],
+        "outer_left": [(facing, left)],
+        "outer_right": [(facing, right)],
+        "inner_left": [(facing,), (back, left)],
+        "inner_right": [(facing,), (back, right)],
+    }.get(shape, [(facing,)])
+    for dirs in parts:
+        x0, x1, z0, z1 = _region(*dirs)
+        boxes.append(_box((x0, step_y[0], z0), (x1, step_y[1], z1), tex, chain))
+    return boxes
+
+
+def _post_and_arms(props, tex, chain, post, arm, arm_heights, side_value_on=("true",),
+                   tall_value=None, to_centre=False):
+    p0, p1, top = post
+    if to_centre:                      # walls: arms meet in the middle even without a post
+        p0 = p1 = 8
+    boxes = []
+    if top:
+        boxes.append(_box((p0, 0, p0), (p1, top, p1), tex, chain))
+    a0, a1 = arm
+    for side in SIDES:
+        value = props.get(side, "false")
+        if value not in side_value_on and value != tall_value:
+            continue
+        heights = [(0, 16)] if value == tall_value and tall_value else arm_heights
+        for y0, y1 in heights:
+            if side == "north":
+                boxes.append(_box((a0, y0, 0), (a1, y1, p0), tex, chain))
+            elif side == "south":
+                boxes.append(_box((a0, y0, p1), (a1, y1, 16), tex, chain))
+            elif side == "west":
+                boxes.append(_box((0, y0, a0), (p0, y1, a1), tex, chain))
+            else:
+                boxes.append(_box((p1, y0, a0), (16, y1, a1), tex, chain))
+    return boxes
+
+
+def _thin_by_side(side: str, thickness: float):
+    t = thickness
+    return {"north": ((0, 0, 0), (16, 16, t)), "south": ((0, 0, 16 - t), (16, 16, 16)),
+            "west": ((0, 0, 0), (t, 16, 16)), "east": ((16 - t, 0, 0), (16, 16, 16))}[side]
+
+
+OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
+
+
+def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
+    name, props = parse_state(state)
+    namespace, _, short = name.partition(":")
+    if short in AIRS:
+        return []
+    if namespace != "minecraft":
+        return None
+
+    if short.endswith("_stairs"):
+        tex = _material(short, chain)
+        return _stairs(props, tex, chain) if tex else None
+    if short.endswith("_slab"):
+        tex = _material(short, chain)
+        if not tex:
+            return None
+        y0, y1 = {"top": (8, 16), "double": (0, 16)}.get(props.get("type", "bottom"), (0, 8))
+        return [_box((0, y0, 0), (16, y1, 16), tex, chain)]
+    if short.endswith("_pane") or short == "iron_bars":
+        tex = _first(chain, [short[: -len("_pane")]] if short.endswith("_pane") else []) \
+            or _first(chain, [short, short + "_top"])
+        if not tex:
+            return None
+        return _post_and_arms(props, tex, chain, (7, 9, 16), (7, 9), [(0, 16)])
+    if short.endswith("_fence_gate"):
+        tex = _material(short, chain)
+        if not tex:
+            return None
+        facing = props.get("facing", "north")
+        if props.get("open") == "true":
+            if facing in ("north", "south"):
+                return [_box((0, 5, 0), (2, 16, 8), tex, chain), _box((14, 5, 0), (16, 16, 8), tex, chain)] \
+                    if facing == "north" else \
+                    [_box((0, 5, 8), (2, 16, 16), tex, chain), _box((14, 5, 8), (16, 16, 16), tex, chain)]
+            x0, x1 = (8, 16) if facing == "east" else (0, 8)
+            return [_box((x0, 5, 0), (x1, 16, 2), tex, chain), _box((x0, 5, 14), (x1, 16, 16), tex, chain)]
+        if facing in ("north", "south"):
+            return [_box((0, 5, 7), (16, 16, 9), tex, chain)]
+        return [_box((7, 5, 0), (9, 16, 16), tex, chain)]
+    if short.endswith("_fence"):
+        tex = _material(short, chain)
+        return _post_and_arms(props, tex, chain, (6, 10, 16), (7, 9), [(6, 9), (12, 15)]) if tex else None
+    if short.endswith("_wall") and "wall_" not in short and not short.endswith(("_sign", "_banner")):
+        tex = _material(short, chain)
+        if not tex:
+            return None
+        post_top = 16 if props.get("up", "true") == "true" else 0
+        boxes = _post_and_arms(props, tex, chain, (4, 12, 0), (5, 11), [(0, 14)],
+                               side_value_on=("low", "true"), tall_value="tall", to_centre=True)
+        if post_top:
+            boxes.insert(0, _box((4, 0, 4), (12, 16, 12), tex, chain))
+        return boxes
+    if short.endswith("_door"):
+        half = "top" if props.get("half") == "upper" else "bottom"
+        tex = _first(chain, [f"{short}_{half}", short])
+        if not tex:
+            return None
+        facing = props.get("facing", "north")
+        side = OPPOSITE[facing]
+        if props.get("open") == "true":
+            side = CCW[facing] if props.get("hinge") == "right" else CCW[CCW[CCW[facing]]]
+            side = OPPOSITE[side]
+        frm, to = _thin_by_side(side, 3)
+        return [_box(frm, to, tex, chain)]
+    if short.endswith("_trapdoor"):
+        tex = _first(chain, [short]) or _material(short, chain)
+        if not tex:
+            return None
+        if props.get("open") == "true":
+            frm, to = _thin_by_side(OPPOSITE[props.get("facing", "north")], 3)
+            return [_box(frm, to, tex, chain)]
+        y0 = 13 if props.get("half") == "top" else 0
+        return [_box((0, y0, 0), (16, y0 + 3, 16), tex, chain)]
+    if short.endswith("_carpet"):
+        tex = _first(chain, [short.replace("_carpet", "_wool"), short, "moss_block"])
+        return [_box((0, 0, 0), (16, 1, 16), tex, chain)] if tex else None
+    if short.endswith("_pressure_plate"):
+        tex = _material(short, chain)
+        return [_box((1, 0, 1), (15, 1, 15), tex, chain)] if tex else None
+    if short.endswith("_bed"):
+        tex = _first(chain, [short.replace("_bed", "_wool")])
+        return [_box((0, 0, 0), (16, 9, 16), tex, chain)] if tex else None
+    if short in ("lantern", "soul_lantern"):
+        tex = _first(chain, [short])
+        y0 = 1 if props.get("hanging") == "true" else 0
+        return [_box((5, y0, 5), (11, y0 + 8, 11), tex, chain)] if tex else None
+    if short.endswith("torch") or short == "end_rod":
+        tex = _first(chain, [short.replace("wall_", ""), short])
+        return [_box((7, 0, 7), (9, 10, 9), tex, chain)] if tex else None
+    if short == "chain":
+        tex = _first(chain, ["chain"])
+        return [_box((7, 0, 7), (9, 16, 9), tex, chain)] if tex else None
+    if any(p in short for p in CROSS_PLANTS) and not short.endswith(("_block", "_planks")) \
+            and short not in NOT_CROSS:
+        half = props.get("half")
+        tex = _first(chain, [f"{short}_{'top' if half == 'upper' else 'bottom'}" if half else None,
+                             short, short + "_front"])
+        if not tex:
+            return None
+        return [_box((0, 0, 7.5), (16, 16, 8.5), tex, chain),
+                _box((7.5, 0, 0), (8.5, 16, 16), tex, chain)]
+
+    found = _cube_faces(short, props, chain)
+    if found is None:
+        return None
+    faces, rot = found
+    return [Box((0, 0, 0), (16, 16, 16), faces, _tints(faces, chain), rot)]
