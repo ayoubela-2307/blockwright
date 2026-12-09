@@ -53,6 +53,40 @@ class Build:
         b.blocks = dict(self.blocks)
         return b
 
+    # --- transforms --------------------------------------------------------
+    def rotated(self, quarter_turns: int) -> "Build":
+        """Copy turned clockwise (seen from above); min corner kept in place."""
+        from .transform import rotate_state
+        q = quarter_turns % 4
+        (x0, _, z0), (w, _, l) = self.bounds()
+        out = Build(self.name, self.author)
+        for (x, y, z), s in self.blocks.items():
+            dx, dz = x - x0, z - z0
+            for _ in range(q):
+                dx, dz = -dz, dx
+            if q == 1:
+                dx += l - 1
+            elif q == 2:
+                dx += w - 1
+                dz += l - 1
+            elif q == 3:
+                dz += w - 1
+            out.blocks[(x0 + dx, y, z0 + dz)] = rotate_state(s, q)
+        return out
+
+    def mirrored(self, axis: str) -> "Build":
+        """Copy mirrored along 'x' (east<->west) or 'z' (north<->south)."""
+        from .transform import mirror_state
+        (x0, _, z0), (w, _, l) = self.bounds()
+        out = Build(self.name, self.author)
+        for (x, y, z), s in self.blocks.items():
+            if axis == "x":
+                pos = (x0 + (w - 1 - (x - x0)), y, z)
+            else:
+                pos = (x, y, z0 + (l - 1 - (z - z0)))
+            out.blocks[pos] = mirror_state(s, axis)
+        return out
+
     # --- inspection --------------------------------------------------------
     def __iter__(self) -> Iterator[Tuple[Pos, str]]:
         for pos, s in self.blocks.items():
