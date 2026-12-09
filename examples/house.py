@@ -60,6 +60,10 @@ def make_house() -> Build:
 
 if __name__ == "__main__":
     from mcbuild.formats import save_all
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "out", "house")
-    for p in save_all(make_house(), out):
+    from mcbuild.render import render_set
+    out_dir = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "out"))
+    house = make_house()
+    for p in save_all(house, os.path.join(out_dir, "house")):
+        print(p)
+    for p in render_set(house, out_dir, views=("sw", "ne"), scale=16):
         print(p)
