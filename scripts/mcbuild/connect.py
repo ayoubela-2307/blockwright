@@ -18,17 +18,21 @@ OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
 # Ids containing one of these markers are not full solid cubes.
 NOT_FULL_MARKERS = (
     "_slab", "_stairs", "_pane", "_fence", "_wall", "door", "trapdoor", "leaves",
-    "torch", "lantern", "carpet", "button", "sign", "bars", "chain", "pressure_plate",
+    "torch", "carpet", "button", "sign", "bars", "pressure_plate",
     "rail", "ladder", "vine", "banner", "_bed", "chest", "candle", "_head", "_skull",
-    "flower", "sapling", "pot", "lever", "fern", "bush", "_grass", "seagrass", "kelp",
-    "scaffolding", "snow", "cake", "anvil", "bell", "campfire", "lectern", "hopper",
-    "_rod", "_plate", "mushroom", "coral", "dripleaf", "cobweb", "string", "repeater",
+    "flower", "sapling", "pot", "lever", "fern", "bush", "_grass", "seagrass",
+    "scaffolding", "cake", "anvil", "bell", "campfire", "lectern", "hopper",
+    "_rod", "_plate", "dripleaf", "cobweb", "string", "repeater",
     "comparator", "redstone_wire", "farmland", "dirt_path", "cauldron", "_glass_pane",
 )
 NOT_FULL_IDS = {"minecraft:air", "minecraft:cave_air", "minecraft:void_air",
                 "minecraft:water", "minecraft:lava", "minecraft:short_grass",
                 "minecraft:tall_grass", "minecraft:grass", "minecraft:dandelion",
-                "minecraft:poppy", "minecraft:glass_pane", "minecraft:iron_bars"}
+                "minecraft:poppy", "minecraft:glass_pane", "minecraft:iron_bars",
+                "minecraft:snow", "minecraft:lantern", "minecraft:soul_lantern",
+                "minecraft:chain", "minecraft:kelp", "minecraft:kelp_plant",
+                "minecraft:red_mushroom", "minecraft:brown_mushroom"}
+FULL_SUFFIXES = ("_block", "mushroom_stem", "sea_lantern")
 TALL_PLANTS = {"tall_grass", "large_fern", "sunflower", "lilac", "rose_bush", "peony",
                "pitcher_plant", "tall_seagrass", "small_dripleaf"}
 WALL_EXCLUDE = ("wall_torch", "_wall_sign", "_wall_banner", "_wall_head", "wall_skull",
@@ -44,6 +48,10 @@ def is_full(state: str) -> bool:
     if bid in NOT_FULL_IDS:
         return False
     short = _short(bid)
+    if short.endswith(("_coral", "_coral_fan", "_coral_wall_fan")):
+        return False
+    if short.endswith(FULL_SUFFIXES) and not short.endswith(("_fence_gate",)):
+        return True
     return not any(m in short for m in NOT_FULL_MARKERS)
 
 

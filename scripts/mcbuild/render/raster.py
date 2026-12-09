@@ -27,6 +27,7 @@ NEIGHBOUR = {"up": (0, 1, 0), "down": (0, -1, 0), "north": (0, 0, -1), "south": 
              "east": (1, 0, 0), "west": (-1, 0, 0)}
 TRANSLUCENT = ("glass", "water", "ice", "slime", "honey_block")
 
+MAX_SCALE = 64
 COS30 = math.cos(math.radians(30))
 SIN30 = math.sin(math.radians(30))
 INV_SQRT2 = 1 / math.sqrt(2)
@@ -96,6 +97,8 @@ def render(build: Build, path: str, view: str = "sw", scale: int = 8, pack: Opti
     """Render `build` to a PNG at `path` and return the path."""
     if view not in VIEWS:
         raise ValueError(f"unknown view {view!r} (use one of {', '.join(VIEWS)})")
+    if not 1 <= scale <= MAX_SCALE:
+        raise ValueError(f"scale must be between 1 and {MAX_SCALE} pixels per block")
     build.bounds()                                   # raises on an empty build
     camera, turns = VIEWS[view]
     chain = chain or TextureChain(pack)
@@ -106,23 +109,7 @@ def render(build: Build, path: str, view: str = "sw", scale: int = 8, pack: Opti
         world = world.rotated(turns)
     project = _projector(camera)
 
-    blocks = {p: s for p, s in world.blocks.items() if s != AIR}
-    models: Dict[str, Optional[List[Box]]] = {}
-    for s in set(blocks.values()):
-        models[s] = model_for(s, chain)
-
-    def opaque_full(state: Optional[str]) -> bool:
-        if state is None:
-            return False
-        boxes = models[state]
-        if not _is_full(boxes):
-            return False
-        if boxes is None:
-            return True
-        return not any(t in tex for tex in boxes[0].faces.values() for t in TRANSLUCENT) and \
-            all((chain.get(t) is None or chain.get(t).average()[3] >= 250) for t in boxes[0].faces.values())
-
-    opaque = {s: opaque_full(s) for s in models}
+    jobs = collect_faces(world, camera, chain)
 
     # Image bounds from the corners of the occupied box.
     (x0, y0, z0), (sx, sy, sz) = world.bounds()
@@ -143,30 +130,11 @@ def render(build: Build, path: str, view: str = "sw", scale: int = 8, pack: Opti
         return (u - umin) * scale, (vmax - v) * scale, d
 
     deferred = []
-    for (bx, by, bz), state in blocks.items():
-        boxes = models[state]
-        if boxes is None:
-            r, g, b = chain.color_for_block(state.partition("[")[0])
-            boxes = [Box((0, 0, 0), (16, 16, 16), {f: "" for f in SHADE})]
-            flat = (r, g, b, 255)
+    for job in jobs:
+        if job[7]:
+            deferred.append(job)
         else:
-            flat = None
-        full = _is_full(models[state])
-        for box in boxes:
-            for face in VISIBLE[camera]:
-                if face not in box.faces:
-                    continue
-                if full:
-                    nx, ny, nz = NEIGHBOUR[face]
-                    if opaque.get(blocks.get((bx + nx, by + ny, bz + nz))):
-                        continue
-                tex_name = box.faces[face]
-                translucent = any(t in tex_name for t in TRANSLUCENT)
-                job = (bx, by, bz, box, face, tex_name, flat)
-                if translucent:
-                    deferred.append(job)
-                else:
-                    _draw_face(canvas, chain, to_screen, scale, job, blend=False)
+            _draw_face(canvas, chain, to_screen, scale, job, blend=False)
     for job in deferred:
         _draw_face(canvas, chain, to_screen, scale, job, blend=True)
 
@@ -174,8 +142,54 @@ def render(build: Build, path: str, view: str = "sw", scale: int = 8, pack: Opti
     return path
 
 
+def collect_faces(world: Build, camera: str, chain: TextureChain) -> list:
+    """Faces to draw: (x, y, z, box, face, texture, flat colour or None, translucent)."""
+    blocks = {p: s for p, s in world.blocks.items() if s != AIR}
+    models: Dict[str, Optional[List[Box]]] = {s: model_for(s, chain) for s in set(blocks.values())}
+
+    def translucent_tex(name: str) -> bool:
+        return any(t in name for t in TRANSLUCENT)
+
+    def opaque_full(state: str) -> bool:
+        boxes = models[state]
+        if not _is_full(boxes):
+            return False
+        if boxes is None:
+            return True
+        return not any(translucent_tex(t) for t in boxes[0].faces.values()) and             all((chain.get(t) is None or chain.get(t).average()[3] >= 250) for t in boxes[0].faces.values())
+
+    opaque = {s: opaque_full(s) for s in models}
+    jobs = []
+    for (bx, by, bz), state in blocks.items():
+        boxes = models[state]
+        flat = None
+        if boxes is None:
+            r, g, b = chain.color_for_block(state.partition("[")[0])
+            boxes = [Box((0, 0, 0), (16, 16, 16), {f: "" for f in SHADE})]
+            flat = (r, g, b, 255)
+        full = _is_full(models[state])
+        bid = state.partition("[")[0]
+        for box in boxes:
+            for face in VISIBLE[camera]:
+                if face not in box.faces:
+                    continue
+                tex_name = box.faces[face]
+                translucent = translucent_tex(tex_name)
+                if full:
+                    nx, ny, nz = NEIGHBOUR[face]
+                    other = blocks.get((bx + nx, by + ny, bz + nz))
+                    if other is not None:
+                        if opaque[other]:
+                            continue
+                        if translucent and other.partition("[")[0] == bid and _is_full(models[other]):
+                            continue                     # glass-to-glass, water-to-water
+                jobs.append((bx, by, bz, box, face, tex_name, flat, translucent))
+    return jobs
+
+
 def _draw_face(canvas: _Canvas, chain: TextureChain, to_screen, scale, job, blend: bool):
-    bx, by, bz, box, face, tex_name, flat = job
+    bx, by, bz, box, face, tex_name, flat, _ = job
+    rot = box.rot.get(face, 0) % 4
     origin, ea, eb, (u0, v0, u1, v1) = _face_geometry(box, face)
     ox, oy, oz = bx + origin[0] / 16, by + origin[1] / 16, bz + origin[2] / 16
     sx0, sy0, d0 = to_screen(ox, oy, oz)
@@ -225,7 +239,13 @@ def _draw_face(canvas: _Canvas, chain: TextureChain, to_screen, scale, job, blen
             if flat is not None:
                 r, g, b, a = flat
             else:
-                r, g, b, a = tex.sample(bu + s * du, bv + t * dv)
+                if rot:
+                    ss, tt = s, t
+                    for _ in range(rot):
+                        ss, tt = tt, 1 - ss
+                    r, g, b, a = tex.sample(bu + ss * du, bv + tt * dv)
+                else:
+                    r, g, b, a = tex.sample(bu + s * du, bv + t * dv)
                 if a < 128 and not blend:
                     continue
                 if a == 0:

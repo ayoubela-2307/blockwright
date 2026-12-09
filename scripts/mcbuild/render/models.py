@@ -46,6 +46,7 @@ CROSS_PLANTS = ("sapling", "_flower", "short_grass", "tall_grass", "fern", "dand
                 "lily_of_the_valley", "wither_rose", "sunflower", "lilac", "rose_bush", "peony",
                 "dead_bush", "_mushroom", "sweet_berry_bush", "torchflower", "pitcher",
                 "_roots", "_fungus", "sugar_cane", "seagrass", "kelp", "bush", "eyeblossom")
+NOT_CROSS = {"mangrove_roots", "muddy_mangrove_roots", "chorus_flower", "mushroom_stem"}
 GRASS_TINT = (145, 189, 89)
 FOLIAGE_TINT = (119, 171, 47)
 TINTS = {"spruce_leaves": (97, 153, 97), "birch_leaves": (128, 167, 85)}
@@ -54,11 +55,13 @@ TINTABLE = ("leaves", "grass_block_top", "short_grass", "tall_grass", "fern", "v
 
 
 class Box:
-    def __init__(self, frm, to, faces: Dict[str, str], tint: Optional[Dict[str, tuple]] = None):
+    def __init__(self, frm, to, faces: Dict[str, str], tint: Optional[Dict[str, tuple]] = None,
+                 rot: Optional[Dict[str, int]] = None):
         self.frm: Tuple[float, float, float] = tuple(frm)
         self.to: Tuple[float, float, float] = tuple(to)
         self.faces = faces
         self.tint = tint or None
+        self.rot: Dict[str, int] = rot or {}       # face -> quarter turns of the texture
 
     def __repr__(self):
         return f"Box({self.frm}->{self.to}, {self.faces})"
@@ -121,24 +124,29 @@ def _orient_axis(side: str, end: str, axis: str) -> Dict[str, str]:
     return {f: "block/" + (end if f in ends else side) for f in FACES}
 
 
+# Faces whose side texture must turn 90 degrees so the grain follows the axis.
+AXIS_ROT = {"y": (), "x": ("north", "south", "up", "down"), "z": ("east", "west")}
+
+
 def _cube_faces(short: str, props: dict, chain: TextureChain) -> Optional[Dict[str, str]]:
     if short in TEXTURE_OVERRIDES:
         o = TEXTURE_OVERRIDES[short]
         if "all" in o:
-            return _faces_all(o["all"]) if _has(chain, o["all"]) else None
+            return (_faces_all(o["all"]), {}) if _has(chain, o["all"]) else None
         if _has(chain, o["side"]):
             return {"up": "block/" + o["up"], "down": "block/" + o["down"],
-                    **{s: "block/" + o["side"] for s in SIDES}}
+                    **{s: "block/" + o["side"] for s in SIDES}}, {}
     if short.endswith(("_wood", "_hyphae")):
         log = short.replace("_wood", "_log").replace("_hyphae", "_stem")
         if _has(chain, log):
-            return _faces_all(log)
+            return _faces_all(log), {}
     axis = props.get("axis")
     if axis in ("x", "y", "z") or short.endswith(PILLARS):
         end = _first(chain, [short + "_top", short + "_end"])
         side = _first(chain, [short, short + "_side"])
         if side and end:
-            return _orient_axis(side, end, axis if axis in ("x", "y", "z") else "y")
+            ax = axis if axis in ("x", "y", "z") else "y"
+            return _orient_axis(side, end, ax), {f: 1 for f in AXIS_ROT[ax]}
     facing = props.get("facing")
     front_name = short + ("_front_on" if props.get("lit") == "true" else "_front")
     front = _first(chain, [front_name, short + "_front"])
@@ -149,7 +157,7 @@ def _cube_faces(short: str, props: dict, chain: TextureChain) -> Optional[Dict[s
         faces = {"up": "block/" + top, "down": "block/" + bottom,
                  **{s: "block/" + side for s in SIDES}}
         faces[facing] = "block/" + front
-        return faces
+        return faces, {}
     top = _first(chain, [short + "_top"])
     side = _first(chain, [short, short + "_side"])
     if top or side:
@@ -157,7 +165,7 @@ def _cube_faces(short: str, props: dict, chain: TextureChain) -> Optional[Dict[s
         top = top or side
         bottom = _first(chain, [short + "_bottom"]) or top
         return {"up": "block/" + top, "down": "block/" + bottom,
-                **{s: "block/" + side for s in SIDES}}
+                **{s: "block/" + side for s in SIDES}}, {}
     return None
 
 
@@ -213,8 +221,10 @@ def _stairs(props, tex, chain):
 
 
 def _post_and_arms(props, tex, chain, post, arm, arm_heights, side_value_on=("true",),
-                   tall_value=None):
+                   tall_value=None, to_centre=False):
     p0, p1, top = post
+    if to_centre:                      # walls: arms meet in the middle even without a post
+        p0 = p1 = 8
     boxes = []
     if top:
         boxes.append(_box((p0, 0, p0), (p1, top, p1), tex, chain))
@@ -274,8 +284,12 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
             return None
         facing = props.get("facing", "north")
         if props.get("open") == "true":
-            return [_box((0, 5, 0), (2, 16, 16), tex, chain) if facing in ("north", "south")
-                    else _box((0, 5, 0), (16, 16, 2), tex, chain)]
+            if facing in ("north", "south"):
+                return [_box((0, 5, 0), (2, 16, 8), tex, chain), _box((14, 5, 0), (16, 16, 8), tex, chain)] \
+                    if facing == "north" else \
+                    [_box((0, 5, 8), (2, 16, 16), tex, chain), _box((14, 5, 8), (16, 16, 16), tex, chain)]
+            x0, x1 = (8, 16) if facing == "east" else (0, 8)
+            return [_box((x0, 5, 0), (x1, 16, 2), tex, chain), _box((x0, 5, 14), (x1, 16, 16), tex, chain)]
         if facing in ("north", "south"):
             return [_box((0, 5, 7), (16, 16, 9), tex, chain)]
         return [_box((7, 5, 0), (9, 16, 16), tex, chain)]
@@ -287,8 +301,11 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
         if not tex:
             return None
         post_top = 16 if props.get("up", "true") == "true" else 0
-        return _post_and_arms(props, tex, chain, (4, 12, post_top), (5, 11), [(0, 14)],
-                              side_value_on=("low", "true"), tall_value="tall")
+        boxes = _post_and_arms(props, tex, chain, (4, 12, 0), (5, 11), [(0, 14)],
+                               side_value_on=("low", "true"), tall_value="tall", to_centre=True)
+        if post_top:
+            boxes.insert(0, _box((4, 0, 4), (12, 16, 12), tex, chain))
+        return boxes
     if short.endswith("_door"):
         half = "top" if props.get("half") == "upper" else "bottom"
         tex = _first(chain, [f"{short}_{half}", short])
@@ -329,7 +346,8 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
     if short == "chain":
         tex = _first(chain, ["chain"])
         return [_box((7, 0, 7), (9, 16, 9), tex, chain)] if tex else None
-    if any(p in short for p in CROSS_PLANTS) and not short.endswith(("_block", "_planks")):
+    if any(p in short for p in CROSS_PLANTS) and not short.endswith(("_block", "_planks")) \
+            and short not in NOT_CROSS:
         half = props.get("half")
         tex = _first(chain, [f"{short}_{'top' if half == 'upper' else 'bottom'}" if half else None,
                              short, short + "_front"])
@@ -338,7 +356,8 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
         return [_box((0, 0, 7.5), (16, 16, 8.5), tex, chain),
                 _box((7.5, 0, 0), (8.5, 16, 16), tex, chain)]
 
-    faces = _cube_faces(short, props, chain)
-    if faces is None:
+    found = _cube_faces(short, props, chain)
+    if found is None:
         return None
-    return [Box((0, 0, 0), (16, 16, 16), faces, _tints(faces, chain))]
+    faces, rot = found
+    return [Box((0, 0, 0), (16, 16, 16), faces, _tints(faces, chain), rot)]
