@@ -96,3 +96,68 @@ def write_nbt(path: str, root: dict, root_name: str = "") -> None:
     os.makedirs(folder, exist_ok=True)
     with gzip.open(path, "wb") as f:
         f.write(buf.getvalue())
+
+
+# ---------------------------------------------------------------------------
+# Reader
+# ---------------------------------------------------------------------------
+class _Reader:
+    def __init__(self, data: bytes):
+        self.data = data
+        self.pos = 0
+
+    def take(self, n: int) -> bytes:
+        chunk = self.data[self.pos:self.pos + n]
+        if len(chunk) != n:
+            raise ValueError("truncated NBT data")
+        self.pos += n
+        return chunk
+
+    def unpack(self, fmt: str):
+        size = struct.calcsize(fmt)
+        return struct.unpack(fmt, self.take(size))
+
+    def string(self) -> str:
+        (n,) = self.unpack(">H")
+        return self.take(n).decode("utf-8", errors="replace")
+
+    def payload(self, tag: int):
+        if tag == TAG_BYTE: return Byte(self.unpack(">b")[0])
+        if tag == TAG_SHORT: return Short(self.unpack(">h")[0])
+        if tag == TAG_INT: return Int(self.unpack(">i")[0])
+        if tag == TAG_LONG: return Long(self.unpack(">q")[0])
+        if tag == TAG_FLOAT: return Float(self.unpack(">f")[0])
+        if tag == TAG_DOUBLE: return Double(self.unpack(">d")[0])
+        if tag == TAG_STRING: return self.string()
+        if tag in (TAG_BYTE_ARRAY, TAG_INT_ARRAY, TAG_LONG_ARRAY):
+            (n,) = self.unpack(">i")
+            code, cls = {TAG_BYTE_ARRAY: ("b", ByteArray),
+                         TAG_INT_ARRAY: ("i", IntArray),
+                         TAG_LONG_ARRAY: ("q", LongArray)}[tag]
+            return cls(self.unpack(f">{n}{code}"))
+        if tag == TAG_LIST:
+            elem, n = self.unpack(">bi")
+            return List(elem, [self.payload(elem) for _ in range(max(n, 0))])
+        if tag == TAG_COMPOUND:
+            out = {}
+            while True:
+                (t,) = self.unpack(">b")
+                if t == TAG_END:
+                    return out
+                key = self.string()
+                out[key] = self.payload(t)
+        raise ValueError(f"bad NBT tag {tag}")
+
+
+def read_nbt(path: str) -> Tuple[str, dict]:
+    """Read an NBT file (gzip or uncompressed). Returns (root name, root)."""
+    with open(path, "rb") as f:
+        data = f.read()
+    if data[:2] == b"\x1f\x8b":
+        data = gzip.decompress(data)
+    r = _Reader(data)
+    (tag,) = r.unpack(">b")
+    if tag != TAG_COMPOUND:
+        raise ValueError("NBT root is not a compound")
+    name = r.string()
+    return name, r.payload(TAG_COMPOUND)
