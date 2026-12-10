@@ -1,0 +1,140 @@
+# Toolkit API sheet
+
+Every function the skill offers, with its exact signature. Read the conventions and the
+argument-order traps first: most mistakes come from them.
+
+```python
+import os, sys
+sys.path.insert(0, os.path.join("<skill dir>", "scripts"))   # once, at the top of a build script
+```
+
+## Conventions
+
+- **Axes:** +x is east, +z is south, +y is up. Positions are integers; centres and radii may be floats (`0.5` centres a shape between cells, for even widths).
+- **Block specs:** wherever a function takes a block, it accepts a state string (`"oak_log[axis=x]"`; `minecraft:` is optional), a `Material`, or any function `(x, y, z) -> state`.
+- **Ranges are inclusive:** `fill(0, 0, 0, 4, 0, 0, ...)` sets 5 blocks.
+- **Overwrite:** every function replaces what is in its way, like `/fill`, except leaves and branches of `nature`, which only grow into air.
+- **Return value:** placing functions return how many cells they set.
+- **Walls and `facing`:** elements on a wall (`window`, `door`, `balcony`) take the wall cell and `facing`, the direction the **outside** of the wall faces.
+- **Roofs** take the wall footprint and `y` = the first layer above the wall tops; they never place anything below `y`.
+- **Determinism:** the same call with the same `seed` gives the same blocks on every machine.
+- **Finalize:** `finish()` (and every save and render) runs `finalize`, which sets stair corner shapes, connects panes, fences, walls and bars, and completes doors, beds and tall plants. Set `facing`, `half` and `axis` yourself.
+
+## Argument order traps
+
+Pass these with keywords when in doubt.
+
+| Function | Order |
+|---|---|
+| `shapes.cylinder` | `cx, cz, y0, y1, r` — centre is **x, z**, then the **y range**, then radius |
+| `shapes.cone` | `cx, cz, y0, height, r` — **height**, not top y |
+| `shapes.ellipsoid` / `sphere` / `dome` | `cx, cy, cz, ...` — centre is **x, y, z** |
+| `elements.column` | `x, y, z, height` |
+| `elements.chimney` | `x, z, y0, y1` — no y in the position |
+
+## Build (`from mcbuild import Build`)
+
+`Build.set(x, y, z, state)` — one block.
+`Build.get(x, y, z)` — the state at a position (`minecraft:air` if empty).
+`Build.fill(x1, y1, z1, x2, y2, z2, state)` — a box.
+`Build.walls(x1, y1, z1, x2, y2, z2, state)` — the four walls of a box, no floor or ceiling.
+`Build.hollow(x1, y1, z1, x2, y2, z2, state)` — a box shell (walls, floor and ceiling).
+`Build.clear(x1, y1, z1, x2, y2, z2)` — set a box to air.
+`Build.paste(other, dx=0, dy=0, dz=0)` — copy another build in, shifted.
+`Build.copy()` — an independent copy.
+`Build.rotated(quarter_turns)` — a copy turned clockwise seen from above, states updated; min corner kept.
+`Build.mirrored(axis)` — a copy mirrored along `"x"` or `"z"`, states updated.
+`Build.bounds()` — `((min_x, min_y, min_z), (width, height, length))` of non-air blocks.
+`Build.palette()` — the states used, air first.
+
+## Materials (`from mcbuild import Material`)
+
+`Material.Material(blocks, scale=3.0, seed=0, gradient=None)` — a textured mix. `blocks`: `["stone", "andesite"]` or `[("stone", 3), ("andesite", 1)]`; `scale`: clump size in blocks; `gradient=(y_bottom, y_top, bottom_blocks)`: below `y_top` the mix shifts towards `bottom_blocks`, fully at `y_bottom` (moss at the foot of a wall).
+`material.resolve(spec)` — turn any block spec into a function `(x, y, z) -> state`.
+
+```python
+from mcbuild import Build, Material
+wall = Material([("stone_bricks", 6), ("cracked_stone_bricks", 1), ("andesite", 1)], seed=2,
+                gradient=(0, 4, [("mossy_stone_bricks", 1)]))
+b = Build("demo")
+b.walls(0, 0, 0, 8, 6, 6, wall)
+```
+
+## Shapes (`from mcbuild import shapes`)
+
+`shapes.line(b, p0, p1, spec, radius=0.0)` — straight line between two `(x, y, z)` points; `radius > 0` makes it thick.
+`shapes.line_cells(p0, p1)` — the cells of that line, without placing them.
+`shapes.bezier(b, points, spec, radius=0.0, steps=None)` — smooth curve through control points (roots, branches, bridges).
+`shapes.cylinder(b, cx, cz, y0, y1, r, spec, hollow=False)` — vertical; `hollow=True` gives walls only (open top and bottom).
+`shapes.cone(b, cx, cz, y0, height, r, spec, hollow=False)` — radius `r` at `y0` to a point.
+`shapes.ellipsoid(b, cx, cy, cz, rx, ry, rz, spec, hollow=False, part='all')` — `part`: `"all"`, `"upper"` or `"lower"`.
+`shapes.sphere(b, cx, cy, cz, r, spec, hollow=False)`
+`shapes.dome(b, cx, cy, cz, r, spec, hollow=True)` — upper half sphere sitting on `y = cy`.
+`shapes.torus(b, cx, cy, cz, R, r, spec)` — horizontal ring, major radius `R`, tube radius `r`.
+`shapes.arch(b, x0, z0, x1, z1, y, height, thickness, spec, depth=1)` — arch between two feet aligned on x or z, extruded `depth` towards +z (span along x) or +x (span along z).
+`shapes.prism(b, points_xz, y0, y1, spec, hollow=False)` — extruded polygon of `(x, z)` points, edges included.
+
+## Block families (`from mcbuild.families import family`)
+
+`families.family(name)` — `family("spruce").stairs` → `"minecraft:spruce_stairs"`. Variants: `block, stairs, slab, wall, fence, fence_gate, door, trapdoor, button, pressure_plate, log, stripped_log, wood, planks`; a missing one is `None`, and `family(...).get("stairs")` raises a clear error instead. Names: every wood (`oak` … `cherry`, `pale_oak`, `bamboo`, `crimson`, `warped`) and the stone families (`stone_brick`, `deepslate_tile`, `cobblestone`, `sandstone`, `brick`, `mud_brick`, `tuff_brick`, `blackstone`, `quartz`, `purpur`, `prismarine`, copper...). Typos get a "did you mean".
+`families.all_families()` — every family.
+
+## Roofs (`from mcbuild import roofs`)
+
+`roofs.gable(b, x0, z0, x1, z1, y, material, ridge='x', overhang=1, gable_fill=None)` — two slopes, ridge along `"x"` or `"z"`; `material` is a family name (`"spruce"`, `"deepslate_tile"`); odd spans end in a slab ridge; `gable_fill` fills the end triangles.
+`roofs.hip(b, x0, z0, x1, z1, y, material, overhang=1)` — four slopes.
+`roofs.mansard(b, x0, z0, x1, z1, y, material, steep_height=3, top='hip')` — steep lower part, then `"hip"` or `"flat"`.
+`roofs.cone_roof(b, cx, cz, y, r, spec, overhang=1, tip=None, rise=1)` — round tower roof; `rise=2` or `3` makes a steep spire; `tip` is a block placed on top.
+
+## Architectural elements (`from mcbuild import elements`)
+
+`elements.column(b, x, y, z, height, spec, base=None, capital=None)`
+`elements.beam(b, p0, p1, wood)` — axis-aligned log beam with the right `axis`; `wood`: `"oak"`, `"stripped_spruce"`...
+`elements.window(b, x, y, z, facing, width=1, height=2, glass='glass_pane', sill=None, shutters=None, lintel=None, recess=1)` — opening in an existing wall; the pane is recessed only as deep as the wall is thick; `sill` and `shutters` accept a family name (`"spruce"`).
+`elements.door(b, x, y, z, facing, wood='oak', hinge='left')` — two-block door in the wall cell.
+`elements.balcony(b, x, y, z, facing, width, depth, floor, railing)`
+`elements.chimney(b, x, z, y0, y1, spec, cap='cobblestone_wall', smoke=False)` — `smoke=True` hides a signal campfire under the cap.
+`elements.trim(b, x0, z0, x1, z1, y, spec, outward=1)` — cornice ring; a family name gives upside-down stairs facing inward.
+`elements.battlements(b, x0, z0, x1, z1, y, spec, merlon=1, gap=1)` — crenellations on a rectangle ring; corners always solid.
+`elements.battlements_ring(b, cx, cz, y, r, spec, merlon=1, gap=1)` — crenellations on a round tower.
+`elements.spiral_stairs(b, cx, cz, y0, y1, r, material, core=None, clockwise=True)` — one step per layer around a centre column; put it in a hollow tower of radius `r + 1` so steps rest on the wall.
+
+## Nature (`from mcbuild import nature`)
+
+`nature.tree(b, x, y, z, kind='oak', height=None, seed=0, size='medium')` — kinds: `oak, birch, spruce, dark_oak, cherry, jungle, acacia, pale_oak, mangrove`; sizes: `small, medium, large, huge` (2×2 trunk for large, huge and dark oak); stands on `(x, y - 1, z)`.
+`nature.bush(b, x, y, z, size=1, seed=0, kind='oak')` — kind: a tree kind, `azalea` or `flowering_azalea`.
+`nature.rock(b, cx, cy, cz, size, seed=0, palette=None)`
+`nature.terrain(b, x0, z0, x1, z1, base_y, amplitude, scale=24.0, seed=0, surface='grass_block', under='dirt', depth=3, fill='stone', heightmap=None)` — returns `ground`, a dict `{(x, z): surface_y}` that `path`, `pond` and `place_along` use.
+`nature.path(b, points_xz, width, spec=None, ground=None, y=None)` — replaces the ground surface along a polyline.
+`nature.pond(b, cx, cz, r, ground, depth=2, seed=0)` — carves and fills a pond; updates `ground`.
+
+## Composition (`from mcbuild import compose`)
+
+`compose.repeat(b, part, count, dx=0, dy=0, dz=0, origin=(0, 0, 0))`
+`compose.place_along(b, part, points_xz, spacing, y=None, face_path=True, ground=None)` — draw `part` around `(0, 0, 0)` as if the path ran east; copies turn to follow it.
+`compose.symmetric(b, part, axis, centre)` — the part and its mirror across `axis = centre` (half-integers allowed).
+
+## Finishing and checking
+
+`workflow.finish(build, base, views=('sw', 'ne'), scale=None, version=None, cut=None, pack=None)` — finalize, save `<base>.schem`, `.litematic` and (≤ 48 per side) `.nbt`, render `<base>_<view>.png`, lint, print a summary; returns `{"files", "images", "issues", "notes", "size", "blocks"}`. `cut="y:12"` keeps layers up to 12 above the bottom (also `x:` and `z:`).
+`lint.lint(build)` — list of `Issue(kind, message, where)`; kinds `flat_wall`, `flat_roof`, `floating`, `unknown_block`.
+`connect.finalize(build)` — the copy with connections and shapes fixed (done for you by `finish`).
+
+```python
+from mcbuild import Build, finish
+b = Build("hut")
+b.fill(0, 0, 0, 6, 0, 6, "cobblestone")
+b.walls(0, 1, 0, 6, 3, 6, "oak_planks")
+result = finish(b, "out/hut", scale=4)
+assert result["files"]
+```
+
+## Rendering and files
+
+`render.render(build, path, view='sw', scale=8, pack=None, cut=None, background=(0, 0, 0, 0), chain=None)` — one PNG. Views: `sw, se, ne, nw` (3/4), `south, east, north, west`, `top`.
+`render.render_set(build, out_dir, views=('sw', 'ne'), scale=8, pack=None, cut=None)`
+`formats.save(build, path, version=None, finalize=True)` — format from the extension.
+`formats.load(path)` — read `.schem` (v2/v3), `.litematic` or `.nbt` to edit an existing build.
+`formats.save_all(build, base_path, version=None)`
+
+`pack=` takes the user's resource pack: a folder, a `.zip` or a Minecraft client `.jar`.
