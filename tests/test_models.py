@@ -27,6 +27,18 @@ class ModelTests(unittest.TestCase):
             self.assertLessEqual(x1 - x0, 4, state)
             self.assertLessEqual(z1 - z0, 4, state)
 
+    def test_dried_kelp_block(self):
+        f = model_for("minecraft:dried_kelp_block", CHAIN)[0].faces
+        self.assertEqual((f["up"], f["north"], f["down"]),
+                         ("block/dried_kelp_top", "block/dried_kelp_side", "block/dried_kelp_bottom"))
+
+    def test_banners(self):
+        wall = model_for("minecraft:blue_wall_banner[facing=south]", CHAIN)
+        self.assertEqual(wall[0].faces["south"], "block/blue_wool")
+        self.assertEqual((wall[0].frm[2], wall[0].to[2]), (0, 2))      # hangs on the north wall
+        stand = model_for("minecraft:red_banner[rotation=0]", CHAIN)
+        self.assertEqual(len(stand), 2)                                # pole + cloth
+
     def test_log_axis(self):
         up = model_for("minecraft:oak_log[axis=y]", CHAIN)[0].faces
         self.assertEqual((up["up"], up["north"]), ("block/oak_log_top", "block/oak_log"))
