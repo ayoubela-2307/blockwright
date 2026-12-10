@@ -320,6 +320,14 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
             side = OPPOSITE[side]
         frm, to = _thin_by_side(side, 3)
         return [_box(frm, to, tex, chain)]
+    if short.startswith("potted_"):
+        plant = short[len("potted_"):]
+        pot = _first(chain, ["flower_pot"])
+        leaf = _first(chain, [short + "_plant", plant + "_potted", plant, plant + "_top",
+                              plant.replace("_bush", "") + "_top"])
+        if not pot or not leaf:
+            return None
+        return [_box((5, 0, 5), (11, 6, 11), pot, chain), _box((6, 6, 6), (10, 13, 10), leaf, chain)]
     if short.endswith("_wall_banner") or short.endswith("_banner"):
         wool = _first(chain, [short.replace("_wall_banner", "_wool").replace("_banner", "_wool"), "white_wool"])
         if not wool:
@@ -375,6 +383,14 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
     if short.endswith("lightning_rod"):
         tex = _first(chain, [short, "lightning_rod"])
         return [_box((6, 0, 6), (10, 16, 10), tex, chain)] if tex else None
+    if short in ("wheat", "carrots", "potatoes", "beetroots"):
+        age = int(props.get("age", "7" if short != "beetroots" else "3"))
+        stage = age if short in ("wheat", "beetroots") else (0, 0, 1, 1, 2, 2, 2, 3)[min(age, 7)]
+        tex = _first(chain, [f"{short}_stage{stage}"])
+        if not tex:
+            return None
+        return [_box((0, 0, 4), (16, 16, 4.5), tex, chain), _box((0, 0, 11.5), (16, 16, 12), tex, chain),
+                _box((4, 0, 0), (4.5, 16, 16), tex, chain), _box((11.5, 0, 0), (12, 16, 16), tex, chain)]
     if any(p in short for p in CROSS_PLANTS) and not short.endswith(("_block", "_planks")) \
             and short not in NOT_CROSS:
         half = props.get("half")

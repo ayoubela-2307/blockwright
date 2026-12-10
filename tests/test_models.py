@@ -39,6 +39,18 @@ class ModelTests(unittest.TestCase):
         stand = model_for("minecraft:red_banner[rotation=0]", CHAIN)
         self.assertEqual(len(stand), 2)                                # pole + cloth
 
+    def test_potted_plants(self):
+        for state in ("potted_poppy", "potted_azalea_bush", "potted_fern"):
+            m = model_for("minecraft:" + state, CHAIN)
+            self.assertEqual(len(m or []), 2, state)
+            self.assertEqual(m[0].faces["north"], "block/flower_pot")
+
+    def test_crops(self):
+        for state, tex in (("wheat[age=7]", "block/wheat_stage7"), ("carrots[age=7]", "block/carrots_stage3"),
+                           ("potatoes[age=4]", "block/potatoes_stage2"), ("beetroots[age=3]", "block/beetroots_stage3")):
+            m = model_for("minecraft:" + state, CHAIN)
+            self.assertEqual(m[0].faces["north"], tex, state)
+
     def test_log_axis(self):
         up = model_for("minecraft:oak_log[axis=y]", CHAIN)[0].faces
         self.assertEqual((up["up"], up["north"]), ("block/oak_log_top", "block/oak_log"))
