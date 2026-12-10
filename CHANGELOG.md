@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-10)
 
 - `elements.timber_frame`: closed timber frames (posts over the full height, beams top and bottom, infill in the panels).
 - `elements.door(..., step=, frame=)`: a stair in front of raised floors, log posts and a lintel around the door.
