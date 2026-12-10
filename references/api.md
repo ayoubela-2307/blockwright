@@ -118,7 +118,7 @@ b.walls(0, 0, 0, 8, 6, 6, wall)
 ## Finishing and checking
 
 `workflow.finish(build, base, views=('sw', 'ne'), scale=None, version=None, cut=None, pack=None)` — finalize, save `<base>.schem`, `.litematic` and (≤ 48 per side) `.nbt`, render `<base>_<view>.png`, lint, print a summary; returns `{"files", "images", "issues", "notes", "size", "blocks"}`. `cut="y:12"` keeps layers up to 12 above the bottom (also `x:` and `z:`).
-`lint.lint(build)` — list of `Issue(kind, message, where)`; kinds `flat_wall`, `flat_roof`, `floating`, `unknown_block`.
+`lint.lint(build, pack=None)` — list of `Issue(kind, message, where)`; kinds `flat_wall`, `flat_roof`, `floating`, `unknown_block`. Blocks newer than the bundled pack (e.g. poplar, 26.x) count as unknown unless `pack=` is the user's pack or client jar; `finish(pack=...)` passes it on.
 `connect.finalize(build)` — the copy with connections and shapes fixed (done for you by `finish`).
 
 ```python

@@ -86,6 +86,20 @@ class LintTests(unittest.TestCase):
         b.set(1, 1, 1, "iron_chain[axis=y]")
         self.assertEqual([i.kind for i in lint(b)], [])
 
+    def test_pack_makes_blocks_known(self):
+        import os, tempfile, zipfile
+        b = Build()
+        b.fill(0, 0, 0, 2, 0, 2, "stone")
+        b.set(1, 1, 1, "poplar_planks")
+        self.assertIn("unknown_block", [i.kind for i in lint(b)])
+        with tempfile.TemporaryDirectory() as d:
+            pack = os.path.join(d, "p.zip")
+            with zipfile.ZipFile(pack, "w") as z:
+                z.writestr("assets/minecraft/textures/block/poplar_planks.png",
+                           open(os.path.join(os.path.dirname(__file__), "..", "textures", "default", "assets",
+                                             "minecraft", "textures", "block", "oak_planks.png"), "rb").read())
+            self.assertEqual([i.kind for i in lint(b, pack=pack)], [])
+
     def test_built_walls_are_checked(self):
         for block in ("sandstone", "mud_bricks", "mossy_stone_bricks", "cut_red_sandstone", "end_stone_bricks"):
             b = Build()

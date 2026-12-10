@@ -6,10 +6,18 @@ from mcbuild.render.models import model_for
 from mcbuild.render.textures import TextureChain
 
 # Ids the bundled pack (Pixel Perfection Fidelity, MC <= 1.21.11) cannot draw.
-MISSING_IN_DEFAULT_PACK = set()
+# Woods newer than the bundled pack (Fidelity covers up to 1.21.11).
+MISSING_IN_DEFAULT_PACK = {"minecraft:poplar_" + v for v in (
+    "planks", "stairs", "slab", "fence", "fence_gate", "door", "trapdoor", "button",
+    "pressure_plate", "log", "wood")} | {"minecraft:stripped_poplar_log"}
 
 
 class FamilyTests(unittest.TestCase):
+    def test_poplar_family(self):
+        f = family("poplar")
+        self.assertEqual((f.stairs, f.log, f.wood), ("minecraft:poplar_stairs", "minecraft:poplar_log",
+                                                     "minecraft:poplar_wood"))
+
     def test_wood_family(self):
         f = family("spruce")
         self.assertEqual(f.stairs, "minecraft:spruce_stairs")

@@ -59,7 +59,7 @@ def cmd_render(args):
 
 def cmd_lint(args):
     from mcbuild.lint import lint
-    issues = lint(load(args.file))
+    issues = lint(load(args.file), pack=args.pack)
     for i in issues:
         print(f"{i.kind}: {i.message}")
     print(f"{len(issues)} issue(s)" if issues else "no issues")
@@ -91,6 +91,7 @@ def main(argv=None):
 
     li = sub.add_parser("lint", help="automatic critique: flat walls and roofs, floating blocks, typos")
     li.add_argument("file")
+    li.add_argument("--pack", help="your resource pack or client .jar: its blocks count as known")
     li.set_defaults(func=cmd_lint)
 
     args = p.parse_args(argv)

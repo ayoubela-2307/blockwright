@@ -43,7 +43,7 @@ def finish(build: Build, base: str, views: Sequence[str] = ("sw", "ne"), scale: 
     scale = scale or auto_scale(size)
     for view in views:
         images.append(render(final, f"{base}_{view}.png", view=view, scale=scale, pack=pack, cut=cut))
-    issues = lint(final)
+    issues = lint(final, pack=pack)
     blocks = sum(1 for _ in final)
     result = {"files": files, "images": images, "issues": issues, "notes": notes,
               "size": (w, h, l), "blocks": blocks}

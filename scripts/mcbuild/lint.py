@@ -164,10 +164,10 @@ def _floating(blocks, min_y) -> List[Issue]:
     return issues
 
 
-def _unknown(blocks) -> List[Issue]:
+def _unknown(blocks, pack=None) -> List[Issue]:
     from .render.models import model_for
     from .render.textures import TextureChain
-    chain = TextureChain()
+    chain = TextureChain(pack)
     seen = {}
     for p, s in sorted(blocks.items()):
         bid = block_id(s)
@@ -183,13 +183,14 @@ def _unknown(blocks) -> List[Issue]:
     return issues
 
 
-def lint(build: Build) -> List[Issue]:
-    """All issues, sorted by kind then position."""
+def lint(build: Build, pack=None) -> List[Issue]:
+    """All issues, sorted by kind then position. `pack` (a resource pack folder, zip or
+    client jar) also counts its blocks as known: blocks newer than the bundled pack."""
     blocks = {p: s for p, s in build.blocks.items() if s != AIR}
     if not blocks:
         return []
     kind = _Kind()
     min_y = min(p[1] for p in blocks)
     issues = (_flat_walls(blocks, kind) + _flat_roofs(blocks, kind, min_y)
-              + _floating(blocks, min_y) + _unknown(blocks))
+              + _floating(blocks, min_y) + _unknown(blocks, pack))
     return sorted(issues, key=lambda i: (i.kind, i.where))

@@ -11,7 +11,7 @@ VARIANTS = ("block", "stairs", "slab", "wall", "fence", "fence_gate", "door", "t
             "button", "pressure_plate", "log", "stripped_log", "wood", "planks")
 
 WOODS = ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry",
-         "pale_oak", "bamboo", "crimson", "warped")
+         "pale_oak", "bamboo", "crimson", "warped", "poplar")
 
 # name -> (block id, variants present). "s"=stairs, "l"=slab, "w"=wall
 STONES: Dict[str, tuple] = {
