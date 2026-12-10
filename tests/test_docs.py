@@ -162,5 +162,35 @@ class DocsTests(unittest.TestCase):
             self.assertRegex(text, r"(?m)^## .*" + title)
 
 
+    def test_styles_complete(self):
+        from mcbuild.material import resolve
+        for style in ("medieval", "fantasy", "japanese", "modern"):
+            path = os.path.join(REFS, "styles", style + ".md")
+            with self.subTest(style=style):
+                with open(path, encoding="utf-8") as f:
+                    text = f.read()
+                for section in ("## Palette", "## Shapes and roofs", "## Proportions",
+                                "## Signature details", "## Avoid"):
+                    self.assertIn(section, text)
+                blocks = [c for _, c in python_blocks(path) if "def palette():" in c]
+                self.assertEqual(len(blocks), 1)
+                ns = {}
+                exec(blocks[0], ns)
+                pal = ns["palette"]()
+                self.assertEqual(set(pal) >= {"wall", "frame", "roof", "foundation", "accent"}, True, sorted(pal))
+                from mcbuild import Build
+                from mcbuild.families import family
+                from mcbuild.lint import lint
+                b = Build()
+                for i, (key, spec) in enumerate(sorted(pal.items())):
+                    if key.endswith("_family"):
+                        family(spec)                     # a real family name
+                        continue
+                    fn = resolve(spec)
+                    for j in range(6):
+                        b.set(i, 0, j, fn(i, 0, j))
+                self.assertEqual([x.message for x in lint(b) if x.kind == "unknown_block"], [])
+
+
 if __name__ == "__main__":
     unittest.main()
