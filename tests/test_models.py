@@ -51,6 +51,9 @@ class ModelTests(unittest.TestCase):
             m = model_for("minecraft:" + state, CHAIN)
             self.assertEqual(m[0].faces["north"], tex, state)
 
+    def test_magma_block(self):
+        self.assertEqual(model_for("minecraft:magma_block", CHAIN)[0].faces["up"], "block/magma")
+
     def test_log_axis(self):
         up = model_for("minecraft:oak_log[axis=y]", CHAIN)[0].faces
         self.assertEqual((up["up"], up["north"]), ("block/oak_log_top", "block/oak_log"))

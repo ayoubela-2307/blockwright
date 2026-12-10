@@ -28,6 +28,7 @@ TEXTURE_OVERRIDES: Dict[str, Dict[str, str]] = {
     "smooth_sandstone": {"all": "sandstone_top"},
     "smooth_red_sandstone": {"all": "red_sandstone_top"},
     "snow_block": {"all": "snow"},
+    "magma_block": {"all": "magma"},
     "water": {"all": "water_still"},
     "lava": {"all": "lava_still"},
 }
