@@ -1,10 +1,18 @@
+import contextlib
+import io
 import os
 import struct
 import tempfile
 import unittest
 
 import _paths  # noqa: F401
-from mcbuild import Build, finish
+from mcbuild import Build
+from mcbuild import finish as _finish
+
+
+def finish(*a, **k):
+    with contextlib.redirect_stdout(io.StringIO()):
+        return _finish(*a, **k)
 
 
 def png_size(path):

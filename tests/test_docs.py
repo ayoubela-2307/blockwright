@@ -147,5 +147,20 @@ class DocsTests(unittest.TestCase):
                 self.assertIsNotNone(model_for(normalize(s), chain))
 
 
+    def test_checklist_matches_lint(self):
+        with open(os.path.join(REFS, "critique-checklist.md"), encoding="utf-8") as f:
+            text = f.read()
+        for kind in ("flat_wall", "flat_roof", "floating", "unknown_block"):
+            self.assertIn(kind, text)
+        items = re.findall(r"^\d+\. ", text, flags=re.M)
+        self.assertTrue(8 <= len(items) <= 15, len(items))
+
+    def test_principles_sections(self):
+        with open(os.path.join(REFS, "principles.md"), encoding="utf-8") as f:
+            text = f.read()
+        for title in ("Depth", "Texture", "Proportions", "Silhouette", "Detail", "Contrast", "Terrain"):
+            self.assertRegex(text, r"(?m)^## .*" + title)
+
+
 if __name__ == "__main__":
     unittest.main()
