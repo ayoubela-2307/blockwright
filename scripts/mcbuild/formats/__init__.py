@@ -19,11 +19,24 @@ def _ext(path: str) -> str:
 
 
 def save(build: Build, path: str, version=None, finalize: bool = True) -> None:
-    _SAVERS[_ext(path)](build, path, version=version, finalize=finalize)
+    """Save by extension. For an older `version`, renamed blocks get the id it knows."""
+    from ..connect import finalize as _finalize
+    from ..versions import for_version
+    ext = _ext(path)
+    if finalize:
+        build = _finalize(build)
+    _SAVERS[ext](for_version(build, version), path, version=version, finalize=False)
 
 
 def load(path: str) -> Build:
-    return _LOADERS[_ext(path)](path)
+    """Load by extension; ids renamed since the file was made are updated."""
+    from ..versions import upgrade_state
+    b = _LOADERS[_ext(path)](path)
+    for pos, state in list(b.blocks.items()):
+        new = upgrade_state(state)
+        if new != state:
+            b.blocks[pos] = new
+    return b
 
 
 def save_all(build: Build, base_path: str, version=None) -> List[str]:

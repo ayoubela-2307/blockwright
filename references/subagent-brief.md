@@ -5,7 +5,7 @@ every brief, so the parts look like one place.
 
 ```text
 You are building one part of a larger Minecraft scene with the mcbuild toolkit
-(skill folder: <skill dir>; read SKILL.md, references/principles.md and
+(skill folder: {skill_dir}; read SKILL.md, references/principles.md and
 references/api.md first, then the style and recipe files named below).
 
 Part: {part}
@@ -29,7 +29,8 @@ Deliver:
    agent must know (door position, where the path should arrive).
 ```
 
-Example of the deliverable's shape:
+Example of the deliverable's shape (the part file starts by putting `{skill_dir}/scripts` on
+`sys.path`, as in SKILL.md):
 
 ```python
 from mcbuild import Build

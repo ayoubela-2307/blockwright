@@ -71,6 +71,14 @@ class MoreElementTests(unittest.TestCase):
 
 
 
+class SpiralCentreTests(unittest.TestCase):
+    def test_half_integer_centre_is_a_clear_error(self):
+        from mcbuild import Build
+        from mcbuild.elements import spiral_stairs
+        with self.assertRaisesRegex(ValueError, "integer centre"):
+            spiral_stairs(Build(), 5.5, 5.5, 0, 6, 3, "oak")
+
+
 class CutSpecTests(unittest.TestCase):
     def test_render_accepts_cut_string(self):
         import os

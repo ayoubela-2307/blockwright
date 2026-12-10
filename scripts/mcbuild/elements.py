@@ -269,6 +269,9 @@ def spiral_stairs(b: Build, cx: int, cz: int, y0: int, y1: int, r: int, material
     tower of radius r + 1 so the steps rest on the wall."""
     if r < 1:
         raise ValueError("spiral stairs need r >= 1")
+    if cx != int(cx) or cz != int(cz):
+        raise ValueError("spiral stairs need an integer centre (cx, cz); use an odd-width tower")
+    cx, cz = int(cx), int(cz)
     fam = family(material)
     stairs = fam.get("stairs")
     path = _walk_path(_ring_cells(cx, cz, r, clockwise), cx, cz)

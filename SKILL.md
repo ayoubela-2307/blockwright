@@ -6,8 +6,9 @@ description: Design and build beautiful Minecraft structures (houses, towers, ca
 # Blockwright: Minecraft builds that look good
 
 You write a short Python script with the `mcbuild` toolkit in `scripts/`, run it, look at the
-renders, fix what the critique finds, and hand over the files. Python 3.9+ only, no packages
-to install.
+renders, fix what the critique finds, and hand over the files. Python 3.8+ only, no packages
+to install. Below, `<skill dir>` means the folder that contains this SKILL.md: use its
+absolute path.
 
 ## Before building
 
@@ -18,7 +19,8 @@ to install.
    resource pack if they want renders in their own textures. Otherwise choose sensible defaults.
 3. **Offer both modes** for anything larger than one building (a castle with its town, a
    village, a big scene): explain the two modes in two lines, recommend one; the user chooses,
-   and you wait for the choice. For a single building, go straight to direct mode and mention that subagent mode
+   and you wait for the choice. Subagent mode needs a tool to start subagents (Claude Code
+   has one); without it, say so in one line and use direct mode. For a single building, go straight to direct mode and mention that subagent mode
    exists for bigger scenes.
 
 ## Direct mode
@@ -54,7 +56,7 @@ result = finish(b, "out/cabin")          # saves .schem .litematic (.nbt) + rend
 6. **Hand over:** the file paths, the renders, size and block count, which file to use
    for which mod (`.schem` for WorldEdit/FAWE `//schem load`, `.litematic` for Litematica,
    `.nbt` for a structure block; `.nbt` is skipped above 48 blocks per side), and one or two
-   variations they could ask for.
+   variations they could ask for. Offer a cut view (`cut="y:N"`) if the build has interiors.
 
 ## Subagent mode
 
@@ -69,10 +71,13 @@ about 60 blocks wide: more detail per part, slower and costlier.
    so each subagent knows its zone, its size, the shared palette and what it must not touch.
 3. **Dispatch** the subagents in parallel (one per part, 3–8 parts). Each returns a script
    with `make_part() -> Build` built at its own local origin, plus its renders.
-4. **Assemble:** build the shared terrain and paths, `paste` each part at its origin, fix
-   the seams (paths meeting doors, terrain under foundations), then `finish()` the whole scene.
-5. **Critique the whole** with the checklist; send a part back with precise notes if it
-   clashes, or fix the seam yourself.
+4. **Assemble:** build the shared terrain and paths, load each part file (add its folder to
+   `sys.path` or use `importlib`), `paste` its `make_part()` at its origin, fix the seams
+   (paths meeting doors, terrain under foundations), then `finish()` the whole scene.
+5. **Critique the whole:** give the assembled renders and
+   [references/critique-checklist.md](references/critique-checklist.md) to one more,
+   independent critic subagent that did not build anything, and ask for a numbered list of
+   problems; check them yourself, then send a part back with precise notes or fix the seam.
 6. **Hand over** as in direct mode, plus a render of each part.
 
 ## Knowledge files
@@ -104,10 +109,10 @@ something with no recipe, combine the closest ones.
 
 ```bash
 # no-run
-python scripts/mcbuild render  build.schem --out out/ --views sw,ne [--pack MyPack.zip]
-python scripts/mcbuild convert build.schem build.litematic
-python scripts/mcbuild info    build.litematic
-python scripts/mcbuild lint    build.nbt
+python "<skill dir>/scripts/mcbuild" render  build.schem --out out/ --views sw,ne [--pack MyPack.zip]
+python "<skill dir>/scripts/mcbuild" convert build.schem build.litematic
+python "<skill dir>/scripts/mcbuild" info    build.litematic
+python "<skill dir>/scripts/mcbuild" lint    build.nbt
 ```
 
 Use `formats.load(path)` to open a user's existing file, change it with the toolkit, and save it again.
@@ -119,5 +124,6 @@ Use `formats.load(path)` to open a user's existing file, change it with the tool
 - **Real block ids only**: use `family("spruce").stairs` and the cheat sheet rather than guessing.
 - **Textures:** renders use the bundled free pack; pass `pack=` (folder, zip or client jar)
   when the user gives their own. Never download a pack without asking.
-- **Version:** default to the latest Java; pass `version="1.20.4"` (etc.) to `finish` for older worlds.
+- **Version:** default to the latest Java (26.4); pass `version="1.20.4"` (any release from 1.20.1)
+  to `finish` for older worlds; renamed blocks are converted for you.
 - Keep the build script; the user may want changes later.

@@ -97,7 +97,7 @@ b.walls(0, 0, 0, 8, 6, 6, wall)
 `elements.trim(b, x0, z0, x1, z1, y, spec, outward=1)` — cornice ring; a family name gives upside-down stairs facing inward.
 `elements.battlements(b, x0, z0, x1, z1, y, spec, merlon=1, gap=1)` — crenellations on a rectangle ring; corners always solid.
 `elements.battlements_ring(b, cx, cz, y, r, spec, merlon=1, gap=1)` — crenellations on a round tower.
-`elements.spiral_stairs(b, cx, cz, y0, y1, r, material, core=None, clockwise=True)` — one step per layer around a centre column; put it in a hollow tower of radius `r + 1` so steps rest on the wall.
+`elements.spiral_stairs(b, cx, cz, y0, y1, r, material, core=None, clockwise=True)` — one step per layer around a centre column (integer centre only); put it in a hollow tower of radius `r + 1` so steps rest on the wall.
 
 ## Nature (`from mcbuild import nature`)
 

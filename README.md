@@ -6,7 +6,7 @@ block by block with a small Python toolkit, renders previews, critiques them aga
 builder's checklist, fixes what looks wrong, and hands you `.schem` (WorldEdit),
 `.litematic` (Litematica) and `.nbt` (structure block) files.
 
-No Minecraft, mod or Python package needed to generate them: only Python 3.9+.
+No Minecraft, mod or Python package needed to generate them: only Python 3.8+.
 
 ## Gallery
 

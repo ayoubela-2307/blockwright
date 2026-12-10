@@ -23,14 +23,16 @@ NOT_FULL_MARKERS = (
     "flower", "sapling", "pot", "lever", "fern", "bush", "_grass", "seagrass",
     "scaffolding", "cake", "anvil", "bell", "campfire", "lectern", "hopper",
     "_rod", "_plate", "dripleaf", "cobweb", "string", "repeater",
-    "comparator", "redstone_wire", "farmland", "dirt_path", "cauldron", "_glass_pane",
+    "comparator", "redstone_wire", "farmland", "dirt_path", "cauldron", "_glass_pane", "_chain",
 )
 NOT_FULL_IDS = {"minecraft:air", "minecraft:cave_air", "minecraft:void_air",
                 "minecraft:water", "minecraft:lava", "minecraft:short_grass",
                 "minecraft:tall_grass", "minecraft:grass", "minecraft:dandelion",
                 "minecraft:poppy", "minecraft:glass_pane", "minecraft:iron_bars",
                 "minecraft:snow", "minecraft:lantern", "minecraft:soul_lantern",
-                "minecraft:iron_chain", "minecraft:kelp", "minecraft:kelp_plant",
+                "minecraft:iron_chain", "minecraft:chain", "minecraft:copper_chain",
+                "minecraft:wheat", "minecraft:carrots", "minecraft:potatoes", "minecraft:beetroots",
+                "minecraft:sweet_berry_bush", "minecraft:melon_stem", "minecraft:pumpkin_stem", "minecraft:kelp", "minecraft:kelp_plant",
                 "minecraft:red_mushroom", "minecraft:brown_mushroom"}
 FULL_SUFFIXES = ("_block", "mushroom_stem", "sea_lantern")
 TALL_PLANTS = {"tall_grass", "large_fern", "sunflower", "lilac", "rose_bush", "peony",

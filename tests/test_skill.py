@@ -52,9 +52,21 @@ class SkillTests(unittest.TestCase):
             rel = os.path.relpath(path, REPO).replace(os.sep, "/")
             self.assertIn(rel, body)
 
+    def test_cli_from_another_folder(self):
+        import subprocess, sys, tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            r = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "mcbuild"), "--help"],
+                               cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_subagent_fallback_and_critic(self):
+        _, body = split()
+        self.assertIn("without it, say so in one line and use direct mode", body)
+        self.assertIn("independent critic subagent", body)
+
     def test_brief_placeholders(self):
         text = read(os.path.join(REPO, "references", "subagent-brief.md"))
-        for ph in ("{zone}", "{origin}", "{size}", "{style}", "{palette}", "{part}"):
+        for ph in ("{skill_dir}", "{zone}", "{origin}", "{size}", "{style}", "{palette}", "{part}"):
             self.assertIn(ph, text)
         self.assertIn("make_part() -> Build", text)
 
