@@ -180,3 +180,110 @@ def trim(b: Build, x0, z0, x1, z1, y, spec, outward: int = 1) -> int:
                 b.blocks[(xx, y, zz)] = fn(xx, y, zz)
             count += 1
     return count
+
+
+# --------------------------------------------------------------------------
+def _side_cells(x0, z0, x1, z1):
+    """Rectangle ring as four sides, each listed from its starting corner."""
+    xa, xb, za, zb = min(x0, x1), max(x0, x1), min(z0, z1), max(z0, z1)
+    return [[(x, za) for x in range(xa, xb + 1)], [(xb, z) for z in range(za, zb + 1)],
+            [(x, zb) for x in range(xb, xa - 1, -1)], [(xa, z) for z in range(zb, za - 1, -1)]]
+
+
+def _solid(i: int, merlon: int, gap: int) -> bool:
+    return i % (merlon + gap) < merlon
+
+
+def battlements(b: Build, x0, z0, x1, z1, y, spec, merlon: int = 1, gap: int = 1) -> int:
+    """Merlons on the rectangle ring at height y: `merlon` solid then `gap` empty cells
+    along each side; corners are always solid."""
+    if merlon < 1 or gap < 0:
+        raise ValueError("merlon must be >= 1 and gap >= 0")
+    fn = resolve(spec)
+    cells = set()
+    for side in _side_cells(x0, z0, x1, z1):
+        for i, (x, z) in enumerate(side):
+            if i == 0 or i == len(side) - 1 or _solid(i, merlon, gap):
+                cells.add((x, z))
+    for x, z in cells:
+        b.blocks[(x, y, z)] = fn(x, y, z)
+    return len(cells)
+
+
+def _ring_cells(cx: float, cz: float, r: float, clockwise: bool = True):
+    """Outer ring of a disc (same rule as shapes.cylinder), ordered by angle clockwise
+    seen from above (east -> south -> west -> north), starting east. Consecutive cells
+    touch by a side or a corner."""
+    import math
+    from .shapes import _disc
+    disc = set(_disc(cx, cz, r))
+    ring = [(x, z) for x, z in disc
+            if any((x + dx, z + dz) not in disc for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    sign = 1 if clockwise else -1
+
+    def key(c):
+        a = math.atan2((c[1] - cz) * sign, c[0] - cx)
+        return (a if a >= -1e-9 else a + 2 * math.pi, math.hypot(c[0] - cx, c[1] - cz))
+    return sorted(ring, key=key)
+
+
+def _walk_path(cells, cx, cz):
+    """Close the ordered ring into a loop where consecutive cells share a side, by adding
+    the inner cell between two diagonal neighbours."""
+    import math
+    out = []
+    used = set(cells)
+    n = len(cells)
+    for i, c in enumerate(cells):
+        out.append(c)
+        d = cells[(i + 1) % n]
+        if abs(d[0] - c[0]) == 1 and abs(d[1] - c[1]) == 1:
+            options = sorted([(d[0], c[1]), (c[0], d[1])], key=lambda p: math.hypot(p[0] - cx, p[1] - cz))
+            free = [p for p in options if p not in used]
+            if free:
+                out.append(free[0])
+                used.add(free[0])
+    return out
+
+
+def battlements_ring(b: Build, cx, cz, y, r, spec, merlon: int = 1, gap: int = 1) -> int:
+    """Merlons on the outer ring of a disc (same inclusion rule as shapes.cylinder)."""
+    if merlon < 1 or gap < 0:
+        raise ValueError("merlon must be >= 1 and gap >= 0")
+    fn = resolve(spec)
+    count = 0
+    for i, (x, z) in enumerate(_ring_cells(cx, cz, r)):
+        if _solid(i, merlon, gap):
+            b.blocks[(x, y, z)] = fn(x, y, z)
+            count += 1
+    return count
+
+
+_STEP_FACING = {(1, 0): "east", (-1, 0): "west", (0, 1): "south", (0, -1): "north"}
+
+
+def spiral_stairs(b: Build, cx: int, cz: int, y0: int, y1: int, r: int, material: str,
+                  core=None, clockwise: bool = True) -> int:
+    """Spiral staircase around a centre column: one step per layer from y0 to y1 on the
+    ring of radius r, each step facing the next one (the climb). Put it inside a hollow
+    tower of radius r + 1 so the steps rest on the wall."""
+    if r < 1:
+        raise ValueError("spiral stairs need r >= 1")
+    fam = family(material)
+    stairs = fam.get("stairs")
+    path = _walk_path(_ring_cells(cx, cz, r, clockwise), cx, cz)
+    n = len(path)
+    if n < 4 or any(abs(path[i][0] - path[(i + 1) % n][0]) + abs(path[i][1] - path[(i + 1) % n][1]) != 1
+                    for i in range(n)):
+        raise ValueError(f"cannot lay a spiral of radius {r} here")
+    count = 0
+    b.fill(cx, y0, cz, cx, y1, cz, core if core is not None else fam.block)
+    count += y1 - y0 + 1
+    n = len(path)
+    for k in range(y1 - y0 + 1):
+        x, z = path[k % n]
+        nx, nz = path[(k + 1) % n]
+        facing = _STEP_FACING[(nx - x, nz - z)]
+        b.set(x, y0 + k, z, f"{stairs}[facing={facing},half=bottom,shape=straight]")
+        count += 1
+    return count

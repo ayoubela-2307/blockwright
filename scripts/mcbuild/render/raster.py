@@ -83,6 +83,11 @@ class _Canvas:
 def _cut(build: Build, cut) -> Build:
     if not cut:
         return build
+    if isinstance(cut, str):
+        axis, _, num = cut.partition(":")
+        if axis not in ("x", "y", "z") or not num.lstrip("-").isdigit():
+            raise ValueError(f"cut must look like 'y:3' or ('y', 3), got {cut!r}")
+        cut = (axis, int(num))
     axis, limit = cut
     index = "xyz".index(axis)
     lo = build.bounds()[0][index]
@@ -92,7 +97,7 @@ def _cut(build: Build, cut) -> Build:
 
 
 def render(build: Build, path: str, view: str = "sw", scale: int = 8, pack: Optional[str] = None,
-           cut: Optional[Tuple[str, int]] = None, background=(0, 0, 0, 0),
+           cut=None, background=(0, 0, 0, 0),
            chain: Optional[TextureChain] = None) -> str:
     """Render `build` to a PNG at `path` and return the path."""
     if view not in VIEWS:
