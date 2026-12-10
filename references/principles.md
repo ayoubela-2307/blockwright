@@ -109,3 +109,49 @@ nature.tree(b, 14, ground[(14, 12)] + 1, 12, kind="birch", seed=2)
 - Floors one block thick with a different material than walls; ceilings with beams.
 - Furniture with stairs, slabs, trapdoors, barrels, lanterns; leave walkways 2 wide.
 - Render a cut (`cut="y:4"`) to check rooms.
+
+## 9. Wood buildings: logs frame, they don't fill
+
+What players notice first when they walk around a timber build:
+
+- **Bark logs only for the frame:** posts, beams, corners, lintels, ridge beams. A whole panel
+  of horizontal logs looks dull and unfinished (lint `log_infill`). Fill the panels with
+  planks, a `Material` of planks and stripped wood for grain, or plaster.
+- **Closed frames:** every post runs from the bottom beam to the top beam, corners
+  included, in the same log. No light post standing on a dark beam, no corner block in
+  another wood, no post stopping a block short. Use the same post grid on every storey and
+  put each window in the middle of its panel. `elements.timber_frame` does all this.
+- **The material the user asked for:** "mostly poplar" means walls, frame and details in
+  poplar. Stone only where it belongs (a chimney, a low plinth if the style wants it);
+  never a cobblestone and mossy cobblestone mix by default on a wooden building or its tower.
+- **Every part gets the same care:** a tower or an annex gets frame, windows and texture
+  like the main body. No blank panel bigger than about 4×4, gable ends included: a beam at
+  the base of the gable, planks or plaster, a window.
+
+```python
+from mcbuild import Build, Material, elements
+b = Build()
+infill = Material([("spruce_planks", 4), ("stripped_spruce_wood", 1)], scale=2.0)
+elements.timber_frame(b, 0, 0, 12, 8, 1, 5, "dark_oak", infill, step=4)   # ground storey
+elements.timber_frame(b, 0, 0, 12, 8, 5, 9, "dark_oak", infill, step=4)   # upper storey shares y=5
+```
+
+## 10. Doors, steps and walkways
+
+- A floor above the ground needs a **step in front of every door**: `elements.door(...,
+  step="spruce")` (lint `door_step`; lint `door_blocked` when a block stands in the way).
+- Give doors a frame (`frame="dark_oak"`: posts and a lintel) so the wood around them is not
+  the same flat panel.
+- Porch roofs, arches and walkways: **2 blocks of headroom** wherever people walk in or out;
+  the lowest eave row must not close the way out.
+
+## 11. Editing a user's world
+
+- Save under a new name with the same origin and size, so it overlays the original exactly.
+- Remove only what was asked. Chests and shulker boxes lose their contents in a schematic:
+  ask whether to keep, remove or replace the user's own things.
+- When clearing plants, never use a test that also matches building blocks (`"log"` matches
+  the walls).
+- **Look as a player would:** besides the 3/4 views, render the elevations
+  (`views=("south", "north", "east", "west")`) at scale 12 or more and check each door and
+  frame up close. 3/4 views hide unfinished frames, holes and missing steps.

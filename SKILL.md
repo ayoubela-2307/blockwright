@@ -51,7 +51,8 @@ result = finish(b, "out/cabin")          # saves .schem .litematic (.nbt) + rend
 4. **Run it, then critique the renders.** Open both PNGs (`out/<name>_sw.png`,
    `out/<name>_ne.png`), read the lint lines, and go through
    [references/critique-checklist.md](references/critique-checklist.md). Use
-   `cut="y:N"` or a side view (`views=("south",)`) to check interiors and arches.
+   `cut="y:N"` or a side view (`views=("south",)`) to check interiors and arches, and
+   render the four elevations at scale 12+ to see doors and frames as a player would.
 5. **Fix and re-run** at least once. Stop when the checklist passes, not when the script runs.
 6. **Hand over:** the file paths, the renders, size and block count, which file to use
    for which mod (`.schem` for WorldEdit/FAWE `//schem load`, `.litematic` for Litematica,
@@ -126,4 +127,9 @@ Use `formats.load(path)` to open a user's existing file, change it with the tool
   when the user gives their own. Never download a pack without asking.
 - **Version:** default to the latest Java (26.4); pass `version="1.20.4"` (any release from 1.20.1)
   to `finish` for older worlds; renamed blocks are converted for you.
+- **Wood:** bark logs only as frame (posts, beams, corners), never as whole panels; closed
+  frames with `elements.timber_frame`; a stair in front of raised doors (`door(..., step=)`).
+  See principles §9–11.
+- **Respect the asked material:** if the user names a main wood or stone, use it everywhere
+  it fits; no default cobblestone mix on wooden builds.
 - Keep the build script; the user may want changes later.

@@ -16,7 +16,9 @@ question honestly; every "no" is a fix.
 10. **Is the palette 2–3 materials + 1 accent, with light/dark contrast?** → frame darker or lighter than infill, roof darker than walls.
 11. **Is the terrain alive?** → relief, a path, plants and rocks at the foot of walls, trees framing (not hiding) the facade.
 12. **Is there detail where the eye goes?** → entrance, corners, roof edges, window frames; scale of detail fits the size of the build.
-13. **Does it match the request?** → precise requests: check every number (size, height, count, materials); vague requests: the style and scale announced at the start.
+13. **Are logs only in the frame, is every frame closed, and does every part get the same care?** (lint `log_infill`) → panels in planks or a `Material`; posts from bottom beam to top beam, corners in the same log, same grid on every storey (`elements.timber_frame`); towers, annexes and gable ends get frame, windows and texture, no blank panel bigger than about 4×4; stone only where the style or the user wants it.
+14. **Can you walk through every door, seen up close?** (lint `door_step`, `door_blocked`) → render `views=("south", "north", "east", "west")` at scale 12+; a stair in front of a raised floor (`step=`), a frame around the door (`frame=`), 2 blocks of headroom under porch eaves.
+15. **Does it match the request?** → precise requests: check every number (size, height, count, materials); vague requests: the style and scale announced at the start.
 
 Then: **fix every "no", call `finish()` again and look again.** Do at least one correction pass
 before delivery, even if the first render looks fine: there is always something to improve.

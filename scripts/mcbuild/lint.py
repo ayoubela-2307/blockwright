@@ -3,7 +3,7 @@ in game, found without looking at a picture.
 
     for issue in lint(build): print(issue.kind, issue.message)
 
-Kinds: flat_wall, flat_roof, floating, unknown_block. Issues are advice: a modern
+Kinds: flat_wall, flat_roof, floating, unknown_block, log_infill, door_step, door_blocked. Issues are advice: a modern
 house may have a flat roof on purpose.
 """
 from collections import deque
@@ -120,6 +120,78 @@ def _flat_walls(blocks, kind) -> List[Issue]:
     return issues
 
 
+LOG_INFILL_MIN = 12
+
+
+def _bark_log(state: str) -> bool:
+    bid = block_id(state)
+    if "stripped_" in bid or not bid.endswith(("_log", "_stem")):
+        return False
+    return "axis=x" in state or "axis=z" in state
+
+
+def _log_infill(blocks) -> List[Issue]:
+    """Walls made of horizontal bark logs: logs read well as a frame (posts and beams),
+    never as a whole panel. A region of exposed horizontal logs with a solid interior."""
+    issues = []
+    for axis in (0, 2):
+        for side in (-1, 1):
+            cells = set()
+            for p, s in blocks.items():
+                if not _bark_log(s):
+                    continue
+                q = (p[0] + side, p[1], p[2]) if axis == 0 else (p[0], p[1], p[2] + side)
+                if q not in blocks:
+                    cells.add(p)
+            other = 2 - axis
+
+            def nb(c, other=other):
+                for dy, do in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    q = list(c)
+                    q[1] += dy
+                    q[other] += do
+                    yield tuple(q)
+            for region in _regions(cells, nb):
+                if len(region) < LOG_INFILL_MIN:
+                    continue
+                rs = set(region)
+                inner = sum(1 for c in region if all(n in rs for n in nb(c)))
+                if inner >= 4:
+                    where = min(region)
+                    issues.append(Issue("log_infill", f"{len(region)} horizontal {block_id(blocks[where])} cells "
+                                        f"fill a wall panel at {where}: use logs only for the frame (posts, "
+                                        f"beams) and planks or a Material as infill", where))
+    return issues
+
+
+_DOOR_DIRS = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
+
+
+def _doors(blocks, kind) -> List[Issue]:
+    """Doors you cannot walk through: blocked at head or foot height, or a one-block jump."""
+    issues = []
+    for (x, y, z), s in blocks.items():
+        bid = block_id(s)
+        if not bid.endswith("_door") or "half=lower" not in s:
+            continue
+        facing = next((f for f in _DOOR_DIRS if f"facing={f}" in s), None)
+        if facing is None:
+            continue
+        fx, fz = _DOOR_DIRS[facing]
+        for sign, side in ((-1, "outside"), (1, "inside")):
+            cx, cz = x + sign * fx, z + sign * fz
+            here, head = blocks.get((cx, y, cz)), blocks.get((cx, y + 1, cz))
+            if any(c is not None and kind(c)[1] or (c is not None and _natural(block_id(c))
+                                                     and block_id(c) not in ("minecraft:short_grass",
+                                                                             "minecraft:tall_grass"))
+                   for c in (here, head)):
+                issues.append(Issue("door_blocked", f"door at {(x, y, z)} is blocked on the {side}", (x, y, z)))
+            elif (cx, y - 1, cz) not in blocks and (cx, y - 2, cz) in blocks:
+                issues.append(Issue("door_step", f"door at {(x, y, z)} is a block above the ground on the "
+                                    f"{side}: add a stair (elements.door(..., step=...))", (x, y, z)))
+    return issues
+
+
 def _flat_roofs(blocks, kind, min_y) -> List[Issue]:
     """Flat tops open to the sky (nothing above them in their column)."""
     top = {}
@@ -192,5 +264,6 @@ def lint(build: Build, pack=None) -> List[Issue]:
     kind = _Kind()
     min_y = min(p[1] for p in blocks)
     issues = (_flat_walls(blocks, kind) + _flat_roofs(blocks, kind, min_y)
-              + _floating(blocks, min_y) + _unknown(blocks, pack))
+              + _floating(blocks, min_y) + _unknown(blocks, pack)
+              + _log_infill(blocks) + _doors(blocks, kind))
     return sorted(issues, key=lambda i: (i.kind, i.where))

@@ -91,7 +91,8 @@ b.walls(0, 0, 0, 8, 6, 6, wall)
 `elements.column(b, x, y, z, height, spec, base=None, capital=None)`
 `elements.beam(b, p0, p1, wood)` — axis-aligned log beam with the right `axis`; `wood`: `"oak"`, `"stripped_spruce"`...
 `elements.window(b, x, y, z, facing, width=1, height=2, glass='glass_pane', sill=None, shutters=None, lintel=None, recess=1)` — opening in an existing wall; the pane is recessed only as deep as the wall is thick; `sill` and `shutters` accept a family name (`"spruce"`).
-`elements.door(b, x, y, z, facing, wood='oak', hinge='left')` — two-block door in the wall cell.
+`elements.door(b, x, y, z, facing, wood='oak', hinge='left', step=None, frame=None)` — two-block door in the wall cell; `step="spruce"` puts a stair outside at `y - 1` when the floor is above the ground (always pass it when the floor is raised); `frame="spruce"` adds log posts on both sides and a lintel.
+`elements.timber_frame(b, x0, z0, x1, z1, y0, y1, frame, infill, step=4)` — the four walls of one storey as a closed timber frame: log posts at the corners and every `step` blocks over the full height, log beams at `y0` and `y1`, `infill` (planks, a `Material`, plaster) in the panels. Stack storeys by sharing the beam row (`y1` of one = `y0` of the next). Put windows in the middle of the panels.
 `elements.balcony(b, x, y, z, facing, width, depth, floor, railing)`
 `elements.chimney(b, x, z, y0, y1, spec, cap='cobblestone_wall', smoke=False)` — `smoke=True` hides a signal campfire under the cap.
 `elements.trim(b, x0, z0, x1, z1, y, spec, outward=1)` — cornice ring; a family name gives upside-down stairs facing inward.
@@ -118,7 +119,7 @@ b.walls(0, 0, 0, 8, 6, 6, wall)
 ## Finishing and checking
 
 `workflow.finish(build, base, views=('sw', 'ne'), scale=None, version=None, cut=None, pack=None)` — finalize, save `<base>.schem`, `.litematic` and (≤ 48 per side) `.nbt`, render `<base>_<view>.png`, lint, print a summary; returns `{"files", "images", "issues", "notes", "size", "blocks"}`. `cut="y:12"` keeps layers up to 12 above the bottom (also `x:` and `z:`).
-`lint.lint(build, pack=None)` — list of `Issue(kind, message, where)`; kinds `flat_wall`, `flat_roof`, `floating`, `unknown_block`. Blocks newer than the bundled pack (e.g. poplar, 26.x) count as unknown unless `pack=` is the user's pack or client jar; `finish(pack=...)` passes it on.
+`lint.lint(build, pack=None)` — list of `Issue(kind, message, where)`; kinds `flat_wall`, `flat_roof`, `floating`, `unknown_block`, `log_infill` (a panel of horizontal bark logs), `door_step` (a door a block above the ground: add a stair), `door_blocked`. Blocks newer than the bundled pack (e.g. poplar, 26.x) count as unknown unless `pack=` is the user's pack or client jar; `finish(pack=...)` passes it on.
 `connect.finalize(build)` — the copy with connections and shapes fixed (done for you by `finish`).
 
 ```python

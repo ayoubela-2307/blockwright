@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `elements.timber_frame`: closed timber frames (posts over the full height, beams top and bottom, infill in the panels).
+- `elements.door(..., step=, frame=)`: a stair in front of raised floors, log posts and a lintel around the door.
+- lint: `log_infill` (wall panels of horizontal bark logs), `door_step`, `door_blocked`.
+- Knowledge from an in-game review: logs only as frame, closed frames, the asked material everywhere, the same care on towers and gables, steps and headroom at doors, editing a user's world, checking elevations up close.
+- Poplar wood family; lint knows the blocks of the user's pack or client jar; magma block renders.
+- Fishing village: the net cottage's floor no longer blocks its door.
+
 ## 0.1.0 (2026-12-10)
 
 First version.

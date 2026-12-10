@@ -122,14 +122,64 @@ def window(b: Build, x, y, z, facing: str, width: int = 1, height: int = 2,
     return count
 
 
-def door(b: Build, x, y, z, facing: str, wood: str = "oak", hinge: str = "left") -> int:
-    """Two-block door in the wall cell (x, y, z); `facing` is the wall's outside."""
-    _dir(facing)
+def door(b: Build, x, y, z, facing: str, wood: str = "oak", hinge: str = "left",
+         step=None, frame=None) -> int:
+    """Two-block door in the wall cell (x, y, z); `facing` is the wall's outside.
+    `step`: a family name; puts a stair outside at y - 1 when that cell is empty (the floor
+    is above the ground), so nobody has to jump. `frame`: a wood family; log posts on both
+    sides and a lintel above, so the door sits in a finished frame."""
+    fx, fz = _dir(facing)
     d = family(wood).get("door")
     inward = OPPOSITE[facing]
+    count = 0
+    if frame is not None:
+        log = family(frame).get("log")
+        ax, az = _along(facing)
+        for side in (-1, 1):
+            b.fill(x + ax * side, y, z + az * side, x + ax * side, y + 2, z + az * side, f"{log}[axis=y]")
+            count += 3
+        b.set(x, y + 2, z, f"{log}[axis={'x' if ax else 'z'}]")
+        count += 1
     for half, yy in (("lower", y), ("upper", y + 1)):
         b.set(x, yy, z, f"{d}[facing={inward},half={half},hinge={hinge},open=false,powered=false]")
-    return 2
+        count += 1
+    if step is not None and b.get(x + fx, y - 1, z + fz) == "minecraft:air":
+        b.set(x + fx, y - 1, z + fz, f"{family(step).get('stairs')}[facing={inward},half=bottom]")
+        count += 1
+    return count
+
+
+def timber_frame(b: Build, x0, z0, x1, z1, y0, y1, frame: str, infill, step: int = 4) -> int:
+    """The four walls of a storey as a closed timber frame: log posts at the corners and
+    every `step` blocks running the full height y0..y1, log beams along the bottom (y0)
+    and top (y1), and `infill` in the panels. Logs only for the frame, never as infill.
+    A post that would leave a one-block bay next to a corner is skipped."""
+    log = family(frame).get("log") if _family_or_none(frame) is not None else frame
+    fill = resolve(infill)
+
+    def posts(a, c):
+        ps = [p for p in range(a, c, step) if c - p >= 2]
+        return set(ps) | {a, c}
+    px, pz = posts(x0, x1), posts(z0, z1)
+    count = 0
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if x not in (x0, x1) and z not in (z0, z1):
+                    continue
+                on_x_wall = z in (z0, z1)
+                post = (x in px) if on_x_wall else (z in pz)
+                if x in (x0, x1) and z in (z0, z1):
+                    post = True
+                if post:
+                    state = f"{log}[axis=y]"
+                elif y in (y0, y1):
+                    state = f"{log}[axis={'x' if on_x_wall else 'z'}]"
+                else:
+                    state = fill(x, y, z)
+                b.set(x, y, z, state)
+                count += 1
+    return count
 
 
 def balcony(b: Build, x, y, z, facing: str, width: int, depth: int, floor, railing) -> int:

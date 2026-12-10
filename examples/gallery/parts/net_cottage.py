@@ -51,6 +51,7 @@ def make_part() -> Build:
 
     # --- openings --------------------------------------------------------------------------
     elements.door(b, DOOR_X, FLOOR, Z1 - 1, "south", wood="spruce")
+    b.set(DOOR_X, FLOOR, Z1 - 2, "spruce_stairs[facing=north,half=bottom]")   # step up inside, not a wall
     b.set(DOOR_X, 1, Z1, "air")                                             # open threshold in the frame plane
     b.set(DOOR_X, 0, Z1, "stone")                                           # threshold stone, level with the ground
     for x in (3, 7):
