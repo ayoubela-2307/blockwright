@@ -48,6 +48,51 @@ class LintTests(unittest.TestCase):
             roofs.cone_roof(b, 0, 0, 7, 4, "spruce_planks", overhang=1, rise=rise, tip="lightning_rod")
             self.assertNotIn("floating", kinds(b), rise)
 
+    def test_hip_and_open_gable_not_floating(self):
+        from mcbuild import roofs
+        b = Build()
+        b.fill(0, 0, 0, 9, 0, 7, "grass_block")
+        b.walls(0, 1, 0, 9, 4, 7, Material(["spruce_planks", "oak_planks"]))
+        roofs.hip(b, 0, 0, 9, 7, 5, "dark_oak")
+        self.assertNotIn("floating", kinds(b))
+        c = Build()
+        c.fill(0, 0, 0, 11, 0, 11, "grass_block")
+        c.walls(0, 1, 0, 11, 4, 11, Material(["spruce_planks", "oak_planks"]))
+        roofs.gable(c, 0, 0, 11, 11, 5, "spruce")
+        self.assertNotIn("floating", kinds(c))
+
+    def test_inside_floors_are_not_roofs(self):
+        b = Build()
+        b.fill(0, 0, 0, 11, 0, 11, "grass_block")
+        b.walls(0, 1, 0, 11, 9, 11, Material(["stone_bricks", "andesite"]))
+        b.fill(1, 5, 1, 10, 5, 10, "spruce_planks")                 # upper floor
+        b.fill(0, 10, 0, 11, 10, 11, Material(["stone_bricks", "andesite"]))
+        self.assertNotIn("flat_roof", kinds(b))
+
+    def test_real_blocks_are_known(self):
+        b = Build()
+        for i, s in enumerate(["chest[facing=north]", "oak_sign", "oak_wall_hanging_sign[facing=north]",
+                               "red_banner", "skeleton_skull", "player_head", "shulker_box",
+                               "blue_shulker_box", "decorated_pot", "fire", "pointed_dripstone",
+                               "trial_spawner", "chain[axis=y]", "ender_chest", "bell"]):
+            b.set(i, 0, 0, s)
+        self.assertEqual([i.message for i in lint(b) if i.kind == "unknown_block"], [])
+
+    def test_built_walls_are_checked(self):
+        for block in ("sandstone", "mud_bricks", "mossy_stone_bricks", "cut_red_sandstone", "end_stone_bricks"):
+            b = Build()
+            b.fill(0, 0, 0, 9, 0, 9, "grass_block")
+            b.fill(0, 1, 0, 9, 7, 0, block)
+            self.assertIn("flat_wall", kinds(b), block)
+
+    def test_lint_speed(self):
+        import time
+        b = Build()
+        b.hollow(0, 0, 0, 99, 59, 99, Material(["stone_bricks", "andesite"]))
+        t = time.perf_counter()
+        lint(b)
+        self.assertLess(time.perf_counter() - t, 8.0)
+
     def test_lint_flat_roof(self):
         b = Build()
         b.fill(0, 0, 0, 9, 0, 9, "grass_block")

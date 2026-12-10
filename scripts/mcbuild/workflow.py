@@ -20,6 +20,12 @@ def finish(build: Build, base: str, views: Sequence[str] = ("sw", "ne"), scale: 
     """Write <base>.schem, .litematic and (if it fits a structure block) .nbt, render
     <base>_<view>.png for each view, lint, print a short summary and return
     {"files", "images", "issues", "notes", "size", "blocks"}."""
+    from .render import VIEWS
+    if isinstance(views, str):
+        views = (views,)
+    bad = [v for v in views if v not in VIEWS]
+    if bad:
+        raise ValueError(f"unknown view(s) {', '.join(map(repr, bad))}; use {', '.join(VIEWS)}")
     final = finalize(build)
     (_, size) = final.bounds()
     w, h, l = size

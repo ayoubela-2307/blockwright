@@ -55,5 +55,16 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(len(r["images"]), 1)
 
 
+    def test_finish_checks_views_first(self):
+        b = Build("box")
+        b.fill(0, 0, 0, 2, 2, 2, "stone")
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaisesRegex(ValueError, "nee"):
+                finish(b, os.path.join(d, "box"), views=("sw", "nee"))
+            self.assertEqual(os.listdir(d), [])
+            r = finish(b, os.path.join(d, "box"), views="top", scale=2)
+            self.assertEqual(len(r["images"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
