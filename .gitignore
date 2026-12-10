@@ -3,3 +3,4 @@ sortie/
 out/
 .superpowers/
 *.pyc
+dist/
