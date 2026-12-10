@@ -157,6 +157,15 @@ def bush(b: Build, x: int, y: int, z: int, size: int = 1, seed: int = 0, kind: s
     return _blob(b, x, y, z, r, max(size, 1) * 0.8, r, _leaf(kind), seed, y)
 
 
+def canopy(b: Build, cx: float, cy: float, cz: float, r: float, kind: str = "oak", seed: int = 0,
+           flat: float = 0.7) -> int:
+    """A noisy blob of leaves centred on (cx, cy, cz), `r` blocks in radius and `flat`
+    times as tall: crowns of big custom trees. Grows only into air."""
+    if kind not in KINDS and kind not in ("azalea", "flowering_azalea"):
+        raise ValueError(f"unknown leaves kind {kind!r} (use a tree kind, azalea or flowering_azalea)")
+    return _blob(b, cx, cy, cz, r, r * flat, r, _leaf(kind), seed, math.floor(cy - r - 2))
+
+
 def _default_rock(seed: int, cy: float, ry: float):
     base = Material([("stone", 3), ("andesite", 2), ("cobblestone", 1), ("tuff", 1)], seed=seed)
 

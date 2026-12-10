@@ -6,7 +6,7 @@ question honestly; every "no" is a fix.
 
 1. **Is any wall a single flat material?** (lint `flat_wall`) → use a `Material` with variants and a gradient, or add a frame, trims or recesses.
 2. **Does every facade have at least two depths?** → frame proud of the wall, recessed windows with sills, a trim under the roof.
-3. **Is the roof pitched, with an overhang, and are its stairs facing up the slope?** (lint `flat_roof` outside the modern style) → use `roofs.*` with `overhang=1`; check that no stair looks upside down or sideways at the ridge and the corners.
+3. **Is the roof pitched, with an overhang, and are its stairs facing up the slope?** (lint `flat_roof` outside the modern style; a walkway behind battlements is fine) → use `roofs.*` with `overhang=1`; check that no stair looks upside down or sideways at the ridge and the corners.
 4. **Is the roof big enough?** → roof height about ½ to 1× the wall height.
 5. **Does the silhouette have more than one volume or height?** → add an annex, a chimney, a dormer, a tower; break long ridges.
 6. **Do proportions match the style file?** → storey 4–5 blocks, windows about a third of a bay, towers 3–5× as tall as wide.

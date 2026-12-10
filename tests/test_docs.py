@@ -192,5 +192,26 @@ class DocsTests(unittest.TestCase):
                 self.assertEqual([x.message for x in lint(b) if x.kind == "unknown_block"], [])
 
 
+    def test_recipes_build(self):
+        from mcbuild.connect import finalize
+        from mcbuild.lint import lint
+        for recipe in ("house", "tower", "castle", "bridge", "giant-tree"):
+            path = os.path.join(REFS, "recipes", recipe + ".md")
+            with self.subTest(recipe=recipe):
+                with open(path, encoding="utf-8") as f:
+                    text = f.read()
+                for section in ("## Steps", "## Variations", "## Common mistakes"):
+                    self.assertIn(section, text)
+                blocks = [c for _, c in python_blocks(path) if "def build(" in c]
+                self.assertEqual(len(blocks), 1)
+                ns = {}
+                exec(blocks[0], ns)
+                b = finalize(ns["build"]())
+                ids = {s.partition("[")[0] for _, s in b}
+                self.assertGreaterEqual(len(ids), 10)
+                bad = [i.message for i in lint(b) if i.kind in ("floating", "unknown_block")]
+                self.assertEqual(bad, [])
+
+
 if __name__ == "__main__":
     unittest.main()

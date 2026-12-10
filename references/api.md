@@ -103,6 +103,7 @@ b.walls(0, 0, 0, 8, 6, 6, wall)
 
 `nature.tree(b, x, y, z, kind='oak', height=None, seed=0, size='medium')` — kinds: `oak, birch, spruce, dark_oak, cherry, jungle, acacia, pale_oak, mangrove`; sizes: `small, medium, large, huge` (2×2 trunk for large, huge and dark oak); stands on `(x, y - 1, z)`.
 `nature.bush(b, x, y, z, size=1, seed=0, kind='oak')` — kind: a tree kind, `azalea` or `flowering_azalea`.
+`nature.canopy(b, cx, cy, cz, r, kind='oak', seed=0, flat=0.7)` — a noisy leaf crown centred on a point (for big custom trees); grows only into air.
 `nature.rock(b, cx, cy, cz, size, seed=0, palette=None)`
 `nature.terrain(b, x0, z0, x1, z1, base_y, amplitude, scale=24.0, seed=0, surface='grass_block', under='dirt', depth=3, fill='stone', heightmap=None)` — returns `ground`, a dict `{(x, z): surface_y}` that `path`, `pond` and `place_along` use.
 `nature.path(b, points_xz, width, spec=None, ground=None, y=None)` — replaces the ground surface along a polyline.
