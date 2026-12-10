@@ -42,7 +42,8 @@ def _openings(posts, n):
     return out
 
 
-def build(width=11, depth=9, storeys=1, palette=None, seed=0):
+def build(width=11, depth=9, storeys=1, palette=None, seed=0, bay=3.5, windows=None):
+    """windows(facing, storey, index) -> bool picks which windows to keep (default: all)."""
     p = palette or {
         "foundation": Material([("cobblestone", 3), ("stone", 1), ("andesite", 1)], seed=seed,
                                gradient=(-2, 1, [("mossy_cobblestone", 2), ("cobblestone", 1)])),
@@ -64,7 +65,8 @@ def build(width=11, depth=9, storeys=1, palette=None, seed=0):
         b.fill(2, FLOOR + 4 * s, 2, W - 3, FLOOR + 4 * s, L - 3, "spruce_planks")
 
     wood = p["frame_family"]
-    px, pz = _bays(W), _bays(L)
+    px, pz = _bays(W, bay), _bays(L, bay)
+    keep = windows or (lambda facing, storey, i: True)
     for x in px:
         for z in (0, L - 1):
             elements.beam(b, (x, FLOOR + 1, z), (x, TOP, z), wood)
@@ -86,14 +88,18 @@ def build(width=11, depth=9, storeys=1, palette=None, seed=0):
     shutters = f"{wood}_trapdoor" if wood != "dark_oak" else "spruce_trapdoor"
     for s in range(storeys):
         y = FLOOR + 2 + 4 * s
-        for start, w, shut in _openings(px, W):
+        for i, (start, w, shut) in enumerate(_openings(px, W)):
             for z, facing in ((1, "north"), (L - 2, "south")):
                 if facing == "north" and s == 0 and start <= door_x < start + w + 1:
                     continue
+                if not keep(facing, s, i):
+                    continue
                 elements.window(b, start, y, z, facing, width=w, sill="spruce",
                                 shutters=shutters if shut else None)
-        for start, w, shut in _openings(pz, L):
+        for i, (start, w, shut) in enumerate(_openings(pz, L)):
             for x, facing in ((1, "west"), (W - 2, "east")):
+                if not keep(facing, s, i):
+                    continue
                 elements.window(b, x, y, start, facing, width=w, sill="spruce",
                                 shutters=shutters if shut else None)
 
@@ -120,6 +126,7 @@ def build(width=11, depth=9, storeys=1, palette=None, seed=0):
 
 ## Variations
 
+- **Fewer windows:** `windows=lambda facing, storey, i: facing in ("north", "south")` keeps the long facades only; `bay=5` gives wider bays.
 - **Bigger house or inn:** `build(width=15, depth=11, storeys=2)`; add a second chimney and a sign.
 - **Stone house:** replace `wall` with the style's `stone_wall` and drop the frame posts except at corners.
 - **Other styles:** pass `palette=` from a style file (`frame_family`, `roof_family`, `wall`, `foundation`, `accent`).

@@ -17,7 +17,7 @@ a castle.
 from mcbuild import Build, Material, elements, nature, roofs, shapes
 
 
-def build(radius=4, height=18, top="cone", palette=None, seed=0):
+def build(radius=4, height=18, top="cone", palette=None, seed=0, roof_rise=2):
     p = palette or {
         "foundation": Material([("cobblestone", 3), ("mossy_cobblestone", 2), ("stone", 1)], seed=seed),
         "wall": Material([("stone_bricks", 6), ("cracked_stone_bricks", 1), ("andesite", 1)], seed=seed + 1,
@@ -55,7 +55,7 @@ def build(radius=4, height=18, top="cone", palette=None, seed=0):
     b.set(0, BASE, R + 2, "stone_brick_stairs[facing=north,half=bottom,shape=straight]")
 
     if top == "cone":
-        roofs.cone_roof(b, 0, 0, TOP + 1, R + 1, p["roof"], overhang=1, rise=2, tip="lightning_rod")
+        roofs.cone_roof(b, 0, 0, TOP + 1, R + 1, p["roof"], overhang=1, rise=roof_rise, tip="lightning_rod")
     else:
         deck = Material([("stone_bricks", 3), ("polished_andesite", 1), ("cobblestone", 1)], seed=seed + 7)
         shapes.cylinder(b, 0, 0, TOP, TOP, R, deck)                              # roof deck

@@ -356,9 +356,12 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
     if short.endswith("torch") or short == "end_rod":
         tex = _first(chain, [short.replace("wall_", ""), short])
         return [_box((7, 0, 7), (9, 10, 9), tex, chain)] if tex else None
-    if short == "chain":
-        tex = _first(chain, ["chain"])
+    if short.endswith("_chain") and "command" not in short:         # iron_chain, copper chains
+        tex = _first(chain, [short, "chain"])
         return [_box((7, 0, 7), (9, 16, 9), tex, chain)] if tex else None
+    if short.endswith("lightning_rod"):
+        tex = _first(chain, [short, "lightning_rod"])
+        return [_box((6, 0, 6), (10, 16, 10), tex, chain)] if tex else None
     if any(p in short for p in CROSS_PLANTS) and not short.endswith(("_block", "_planks")) \
             and short not in NOT_CROSS:
         half = props.get("half")

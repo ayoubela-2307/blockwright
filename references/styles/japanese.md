@@ -35,7 +35,7 @@ def palette():
 ## Proportions
 
 - Low, wide halls: wall height 4–5, roof height about the same, overhang 2.
-- Pagodas: 3 or 5 tiers, base 9–11 wide, each tier 3–4 high, finial (end rod or chain + lantern) on top.
+- Pagodas: 3 or 5 tiers, base 9–11 wide, each tier 3–4 high, finial (iron chain + lantern, lightning rod) on top.
 - Posts every 2–3 blocks; panels between them.
 
 ## Signature details

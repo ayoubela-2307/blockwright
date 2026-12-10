@@ -27,7 +27,7 @@ NATURAL_SUFFIXES = ("_leaves", "_log", "_wood", "_stem", "_hyphae", "_ore")
 ENTITY_SUFFIXES = ("chest", "_sign", "_hanging_sign", "_banner", "_skull", "_head", "shulker_box",
                    "_bed", "fire", "portal", "_spawner", "_pot", "dripstone", "_gateway")
 ENTITY_IDS = {"minecraft:" + n for n in (
-    "chain", "iron_chain", "bell", "conduit", "vault", "barrier", "light", "structure_void",
+    "iron_chain", "bell", "conduit", "vault", "barrier", "light", "structure_void",
     "moving_piston", "piston_head", "spawner", "lectern", "enchanting_table", "end_portal_frame",
     "cave_air", "void_air", "bubble_column", "heavy_core", "creaking_heart", "copper_chest")}
 # Blocks touching by a face, an edge or a corner hold together (roof courses touch by edges).

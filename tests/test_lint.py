@@ -74,9 +74,17 @@ class LintTests(unittest.TestCase):
         for i, s in enumerate(["chest[facing=north]", "oak_sign", "oak_wall_hanging_sign[facing=north]",
                                "red_banner", "skeleton_skull", "player_head", "shulker_box",
                                "blue_shulker_box", "decorated_pot", "fire", "pointed_dripstone",
-                               "trial_spawner", "chain[axis=y]", "ender_chest", "bell"]):
+                               "trial_spawner", "iron_chain[axis=y]", "ender_chest", "bell"]):
             b.set(i, 0, 0, s)
         self.assertEqual([i.message for i in lint(b) if i.kind == "unknown_block"], [])
+
+    def test_renamed_chain_is_unknown(self):
+        b = Build()
+        b.fill(0, 0, 0, 2, 0, 2, "stone")
+        b.set(1, 1, 1, "chain[axis=y]")                     # renamed iron_chain in 1.21.9
+        self.assertIn("unknown_block", [i.kind for i in lint(b)])
+        b.set(1, 1, 1, "iron_chain[axis=y]")
+        self.assertEqual([i.kind for i in lint(b)], [])
 
     def test_built_walls_are_checked(self):
         for block in ("sandstone", "mud_bricks", "mossy_stone_bricks", "cut_red_sandstone", "end_stone_bricks"):

@@ -19,6 +19,14 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(faces(m[0]), {"block/stone"})
         self.assertEqual(set(m[0].faces), {"up", "down", "north", "south", "east", "west"})
 
+    def test_thin_posts(self):
+        for state in ("iron_chain[axis=y]", "copper_chain[axis=y]", "lightning_rod[facing=up]"):
+            m = model_for("minecraft:" + state, CHAIN)
+            self.assertEqual(len(m), 1, state)
+            (x0, _, z0), (x1, _, z1) = m[0].frm, m[0].to
+            self.assertLessEqual(x1 - x0, 4, state)
+            self.assertLessEqual(z1 - z0, 4, state)
+
     def test_log_axis(self):
         up = model_for("minecraft:oak_log[axis=y]", CHAIN)[0].faces
         self.assertEqual((up["up"], up["north"]), ("block/oak_log_top", "block/oak_log"))
