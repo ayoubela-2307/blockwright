@@ -10,7 +10,14 @@ No Minecraft, mod or Python package needed to generate them: only Python 3.9+.
 
 ## Gallery
 
-*Coming with the first release: eight requests, four precise and four vague, built by the skill as is.*
+Eight test requests, four precise and four vague, built by the skill as is (scripts in [examples/gallery](examples/gallery), requests in [docs/test-requests.md](docs/test-requests.md)).
+
+<table>
+<tr><td width="50%" align="center"><img src="docs/gallery/deepslate_tower_sw.png" alt="deepslate_tower_sw"><br><sub>“A 30-block-tall round deepslate tower with a spiral staircase inside and a conical roof.”</sub></td><td width="50%" align="center"><img src="docs/gallery/medieval_house_ne.png" alt="medieval_house_ne"><br><sub>“A 15×11 two-storey medieval house: cobblestone base, oak frame, gable roof, 6 windows.”</sub></td></tr>
+<tr><td width="50%" align="center"><img src="docs/gallery/stone_bridge_sw.png" alt="stone_bridge_sw"><br><sub>“A stone arch bridge spanning 24 blocks over a river, 5 wide, lanterns every 6 blocks.”</sub></td><td width="50%" align="center"><img src="docs/gallery/japanese_pagoda_sw.png" alt="japanese_pagoda_sw"><br><sub>“A three-tier Japanese pagoda, 9×9 at the base, dark-oak posts, deepslate-tile roofs with upturned eaves.”</sub></td></tr>
+<tr><td width="50%" align="center"><img src="docs/gallery/fishing_village_sw.png" alt="fishing_village_sw"><br><sub>“A small fishermen's village.” (subagent mode: four parts built in parallel)</sub></td><td width="50%" align="center"><img src="docs/gallery/giant_tree_sw.png" alt="giant_tree_sw"><br><sub>“A giant tree.”</sub></td></tr>
+<tr><td width="50%" align="center"><img src="docs/gallery/castle_on_hill_close.png" alt="castle_on_hill_close"><br><sub>“A castle on a hill.” (subagent mode: walls, gatehouse, keep, stables and smithy)</sub></td><td width="50%" align="center"><img src="docs/gallery/modern_house_sw.png" alt="modern_house_sw"><br><sub>“A cozy modern house.”</sub></td></tr>
+</table>
 
 ## Install
 
