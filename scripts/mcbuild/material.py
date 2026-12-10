@@ -3,7 +3,7 @@ import bisect
 from typing import Callable, List, Sequence, Tuple, Union
 
 from .blockstate import normalize
-from .noise import hash01, value_noise3
+from .noise import _hash, hash01, value_noise3
 
 StateFn = Callable[[int, int, int], str]
 
@@ -80,6 +80,7 @@ class Material:
         self.table = _weighted(blocks)
         self.scale = scale
         self.seed = seed
+        self._q = None
         self.gradient = None
         if gradient is not None:
             y_bottom, y_top, bottom_blocks = gradient
@@ -88,10 +89,16 @@ class Material:
     def _value(self, x, y, z, salt: int) -> float:
         """Clumpy-but-speckled value with a uniform distribution on [0, 1)."""
         s = _mix(self.seed, salt)
-        raw = _raw(value_noise3(x, y, z, self.scale, s), hash01(x, y, z, s ^ 0x5BD1E995))
-        return _to_uniform(raw, self.scale)
+        raw = 0.5 * value_noise3(x, y, z, self.scale, s) + 0.5 * (_hash(int(x), int(y), int(z), s ^ 0x5BD1E995) / 4294967296.0)
+        q = self._q
+        if q is None:
+            q = self._q = _quantiles(self.scale)
+        i = bisect.bisect_left(q, raw)
+        return min(i / len(q), 0.9999999)
 
     def __call__(self, x: int, y: int, z: int) -> str:
+        if self.gradient is None and len(self.table) == 1:
+            return self.table[0][0]
         if self.gradient is not None:
             y_bottom, y_top, bottom = self.gradient
             span = max(y_top - y_bottom, 1e-9)
@@ -112,6 +119,8 @@ def resolve(spec) -> StateFn:
     if isinstance(spec, str):
         state = normalize(spec)
         return lambda x, y, z: state
+    if isinstance(spec, Material):
+        return spec                      # already returns normalized states
     if callable(spec):
         cache = {}
 

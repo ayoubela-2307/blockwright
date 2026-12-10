@@ -1,0 +1,129 @@
+---
+name: blockwright
+description: Design and build beautiful Minecraft structures (houses, towers, castles, bridges, villages, giant trees, any style) from precise or vague requests, and export them as Sponge .schem (WorldEdit), .litematic (Litematica) and vanilla structure .nbt files, with rendered PNG previews to check the result. Use when the user asks for a Minecraft build, schematic, structure or map piece, wants a .schem, .litematic or .nbt file, or wants to open, convert, render or improve an existing one.
+---
+
+# Blockwright: Minecraft builds that look good
+
+You write a short Python script with the `mcbuild` toolkit in `scripts/`, run it, look at the
+renders, fix what the critique finds, and hand over the files. Python 3.8+ only, no packages
+to install. Below, `<skill dir>` means the folder that contains this SKILL.md: use its
+absolute path.
+
+## Before building
+
+1. **Understand the request.** Precise requests ("15x11 two-storey medieval house") fix the
+   numbers; vague ones ("a cozy cabin", "a castle") leave the choices to you: pick a style,
+   a size and a few signature features, and say what you picked in one line.
+2. **Ask only what blocks you:** Minecraft version (default: latest Java), size limits, and a
+   resource pack if they want renders in their own textures. Otherwise choose sensible defaults.
+3. **Offer both modes** for anything larger than one building (a castle with its town, a
+   village, a big scene): explain the two modes in two lines, recommend one; the user chooses,
+   and you wait for the choice. Subagent mode needs a tool to start subagents (Claude Code
+   has one); without it, say so in one line and use direct mode. For a single building, go straight to direct mode and mention that subagent mode
+   exists for bigger scenes.
+
+## Direct mode
+
+You build everything yourself in one script. Best for one or a few buildings (up to about
+60 blocks wide): fast, coherent, cheap.
+
+1. **Read** [references/principles.md](references/principles.md), the style file and the
+   recipe that fit (lists below), and [references/api.md](references/api.md) for exact
+   signatures. Check [references/block-states.md](references/block-states.md) when placing
+   stairs, logs, doors or anything with properties.
+2. **Plan** in a few lines: footprint, heights, volumes, palette (from the style file),
+   signature details, surroundings.
+3. **Write the script** (in the user's working folder, e.g. `builds/<name>.py`):
+
+```python
+# no-run
+import os, sys
+sys.path.insert(0, os.path.join("<skill dir>", "scripts"))
+from mcbuild import Build, Material, finish, shapes, roofs, elements, nature, compose
+from mcbuild.families import family
+
+b = Build("cabin")
+# terrain, foundation, walls, frame, openings, roof, details, surroundings
+result = finish(b, "out/cabin")          # saves .schem .litematic (.nbt) + renders + lint
+```
+
+4. **Run it, then critique the renders.** Open both PNGs (`out/<name>_sw.png`,
+   `out/<name>_ne.png`), read the lint lines, and go through
+   [references/critique-checklist.md](references/critique-checklist.md). Use
+   `cut="y:N"` or a side view (`views=("south",)`) to check interiors and arches.
+5. **Fix and re-run** at least once. Stop when the checklist passes, not when the script runs.
+6. **Hand over:** the file paths, the renders, size and block count, which file to use
+   for which mod (`.schem` for WorldEdit/FAWE `//schem load`, `.litematic` for Litematica,
+   `.nbt` for a structure block; `.nbt` is skipped above 48 blocks per side), and one or two
+   variations they could ask for. Offer a cut view (`cut="y:N"`) if the build has interiors.
+
+## Subagent mode
+
+You plan the scene and split it into parts; one subagent builds each part in parallel;
+you assemble, critique and finish. Best for villages, castles with towns, or scenes over
+about 60 blocks wide: more detail per part, slower and costlier.
+
+1. **Plan the whole scene** yourself: terrain, the zones, each part's origin and size,
+   one shared style and palette, paths and connections between parts. Write it down.
+2. **Brief each part** with the template in
+   [references/subagent-brief.md](references/subagent-brief.md): fill every placeholder,
+   so each subagent knows its zone, its size, the shared palette and what it must not touch.
+3. **Dispatch** the subagents in parallel (one per part, 3–8 parts). Each returns a script
+   with `make_part() -> Build` built at its own local origin, plus its renders.
+4. **Assemble:** build the shared terrain and paths, load each part file (add its folder to
+   `sys.path` or use `importlib`), `paste` its `make_part()` at its origin, fix the seams
+   (paths meeting doors, terrain under foundations), then `finish()` the whole scene.
+5. **Critique the whole:** give the assembled renders and
+   [references/critique-checklist.md](references/critique-checklist.md) to one more,
+   independent critic subagent that did not build anything, and ask for a numbered list of
+   problems; check them yourself, then send a part back with precise notes or fix the seam.
+6. **Hand over** as in direct mode, plus a render of each part.
+
+## Knowledge files
+
+- Principles of good building: [references/principles.md](references/principles.md)
+- Self-critique checklist: [references/critique-checklist.md](references/critique-checklist.md)
+- Toolkit API and argument-order traps: [references/api.md](references/api.md)
+- Block states cheat sheet: [references/block-states.md](references/block-states.md)
+- Subagent brief template: [references/subagent-brief.md](references/subagent-brief.md)
+
+**Styles** (palette, shapes, proportions, signature details, what to avoid; each has a
+`palette()` you can paste):
+[medieval](references/styles/medieval.md) (`references/styles/medieval.md`, the default),
+[fantasy](references/styles/fantasy.md) (`references/styles/fantasy.md`),
+[japanese](references/styles/japanese.md) (`references/styles/japanese.md`),
+[modern](references/styles/modern.md) (`references/styles/modern.md`).
+For another style, start from the closest one and change the palette and roof shapes.
+
+**Recipes** (steps, a complete tested `build()` function, variations, common mistakes):
+[house](references/recipes/house.md) (`references/recipes/house.md`),
+[tower](references/recipes/tower.md) (`references/recipes/tower.md`),
+[castle](references/recipes/castle.md) (`references/recipes/castle.md`),
+[bridge](references/recipes/bridge.md) (`references/recipes/bridge.md`),
+[giant tree](references/recipes/giant-tree.md) (`references/recipes/giant-tree.md`).
+Copy a recipe's `build()` into your script and adapt it rather than starting from zero; for
+something with no recipe, combine the closest ones.
+
+## Command line
+
+```bash
+# no-run
+python "<skill dir>/scripts/mcbuild" render  build.schem --out out/ --views sw,ne [--pack MyPack.zip]
+python "<skill dir>/scripts/mcbuild" convert build.schem build.litematic
+python "<skill dir>/scripts/mcbuild" info    build.litematic
+python "<skill dir>/scripts/mcbuild" lint    build.nbt
+```
+
+Use `formats.load(path)` to open a user's existing file, change it with the toolkit, and save it again.
+
+## Rules
+
+- **Never hand over an unrendered build.** Always look at the images yourself first.
+- **No flat single-block walls or roofs** outside the styles that want them; no floating blocks.
+- **Real block ids only**: use `family("spruce").stairs` and the cheat sheet rather than guessing.
+- **Textures:** renders use the bundled free pack; pass `pack=` (folder, zip or client jar)
+  when the user gives their own. Never download a pack without asking.
+- **Version:** default to the latest Java (26.4); pass `version="1.20.4"` (any release from 1.20.1)
+  to `finish` for older worlds; renamed blocks are converted for you.
+- Keep the build script; the user may want changes later.

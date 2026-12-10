@@ -39,7 +39,7 @@ class ReviewRenderTests(unittest.TestCase):
                     "tube_coral_block", "dried_kelp_block", "chain_command_block"):
             with self.subTest(bid=bid):
                 self.assertTrue(is_full("minecraft:" + bid))
-        for bid in ("snow", "lantern", "red_mushroom", "tube_coral", "kelp", "chain"):
+        for bid in ("snow", "lantern", "red_mushroom", "tube_coral", "kelp", "iron_chain"):
             with self.subTest(bid=bid):
                 self.assertFalse(is_full("minecraft:" + bid))
 

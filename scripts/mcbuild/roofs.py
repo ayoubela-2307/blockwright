@@ -159,7 +159,8 @@ def cone_roof(b: Build, cx, cz, y, r, spec, overhang: int = 1, tip=None, rise: i
         outer = set(_disc(cx, cz, rk))
         if not outer:                            # even-width tower: no 0-radius apex
             break
-        inner = set(_disc(cx, cz, rk - 1)) if rk >= 1 else set()
+        # two cells thick, so each ring sits on the one below (no see-through gaps)
+        inner = set(_disc(cx, cz, rk - 2)) if rk >= 2 else set()
         ring = (outer - inner) or outer
         last = ring
         for _ in range(rise if rk > 0 and _disc(cx, cz, rk - 1) else 1):

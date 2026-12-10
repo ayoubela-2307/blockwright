@@ -1,0 +1,24 @@
+# Critique checklist
+
+Apply this to **every** render before showing anything to the user. Look at both views
+(`_sw.png` and `_ne.png`) and read the `lint` issues printed by `finish()`. Answer each
+question honestly; every "no" is a fix.
+
+1. **Is any wall a single flat material?** (lint `flat_wall`) → use a `Material` with variants and a gradient, or add a frame, trims or recesses.
+2. **Does every facade have at least two depths?** → frame proud of the wall, recessed windows with sills, a trim under the roof.
+3. **Is the roof pitched, with an overhang, and are its stairs facing up the slope?** (lint `flat_roof` outside the modern style; a walkway behind battlements is fine) → use `roofs.*` with `overhang=1`; check that no stair looks upside down or sideways at the ridge and the corners.
+4. **Is the roof big enough?** → roof height about ½ to 1× the wall height.
+5. **Does the silhouette have more than one volume or height?** → add an annex, a chimney, a dormer, a tower; break long ridges.
+6. **Do proportions match the style file?** → storey 4–5 blocks, windows about a third of a bay, towers 3–5× as tall as wide.
+7. **Does the build sit on the ground, with nothing floating?** (lint `floating`) → connect or remove floating parts; sink the foundation; fill gaps under walls on uneven terrain.
+8. **Are all block ids real?** (lint `unknown_block`) → use `family(...)` instead of typed ids.
+9. **Do doors, windows and paths make sense?** → a door at ground level reachable by a path, windows on every side that has rooms, nothing blocked.
+10. **Is the palette 2–3 materials + 1 accent, with light/dark contrast?** → frame darker or lighter than infill, roof darker than walls.
+11. **Is the terrain alive?** → relief, a path, plants and rocks at the foot of walls, trees framing (not hiding) the facade.
+12. **Is there detail where the eye goes?** → entrance, corners, roof edges, window frames; scale of detail fits the size of the build.
+13. **Does it match the request?** → precise requests: check every number (size, height, count, materials); vague requests: the style and scale announced at the start.
+
+Then: **fix every "no", call `finish()` again and look again.** Do at least one correction pass
+before delivery, even if the first render looks fine: there is always something to improve.
+In subagent mode the critic subagent applies this list to the final renders and reports
+each failing item with what to change.

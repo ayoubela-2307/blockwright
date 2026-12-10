@@ -18,6 +18,7 @@ AIRS = {"air", "cave_air", "void_air", "structure_void", "barrier", "light"}
 # Hand-written texture choices that the generic rules get wrong.
 TEXTURE_OVERRIDES: Dict[str, Dict[str, str]] = {
     "grass_block": {"up": "grass_block_top", "down": "dirt", "side": "grass_block_side"},
+    "dried_kelp_block": {"up": "dried_kelp_top", "down": "dried_kelp_bottom", "side": "dried_kelp_side"},
     "podzol": {"up": "podzol_top", "down": "dirt", "side": "podzol_side"},
     "mycelium": {"up": "mycelium_top", "down": "dirt", "side": "mycelium_side"},
     "dirt_path": {"up": "dirt_path_top", "down": "dirt", "side": "dirt_path_side"},
@@ -319,6 +320,26 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
             side = OPPOSITE[side]
         frm, to = _thin_by_side(side, 3)
         return [_box(frm, to, tex, chain)]
+    if short.startswith("potted_"):
+        plant = short[len("potted_"):]
+        pot = _first(chain, ["flower_pot"])
+        leaf = _first(chain, [short + "_plant", plant + "_potted", plant, plant + "_top",
+                              plant.replace("_bush", "") + "_top"])
+        if not pot or not leaf:
+            return None
+        return [_box((5, 0, 5), (11, 6, 11), pot, chain), _box((6, 6, 6), (10, 13, 10), leaf, chain)]
+    if short.endswith("_wall_banner") or short.endswith("_banner"):
+        wool = _first(chain, [short.replace("_wall_banner", "_wool").replace("_banner", "_wool"), "white_wool"])
+        if not wool:
+            return None
+        if short.endswith("_wall_banner"):                       # cloth against the wall behind
+            frm, to = _thin_by_side(OPPOSITE[props.get("facing", "north")], 2)
+            return [_box((max(frm[0], 1) if to[0] - frm[0] == 16 else frm[0], 0, max(frm[2], 1)
+                          if to[2] - frm[2] == 16 else frm[2]),
+                         (min(to[0], 15) if to[0] - frm[0] == 16 else to[0], 16,
+                          min(to[2], 15) if to[2] - frm[2] == 16 else to[2]), wool, chain)]
+        pole = _first(chain, ["oak_planks"])
+        return [_box((7, 0, 7), (9, 16, 9), pole, chain), _box((2, 4, 9), (14, 16, 10), wool, chain)]
     if short.endswith("_trapdoor"):
         tex = _first(chain, [short]) or _material(short, chain)
         if not tex:
@@ -356,9 +377,20 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
     if short.endswith("torch") or short == "end_rod":
         tex = _first(chain, [short.replace("wall_", ""), short])
         return [_box((7, 0, 7), (9, 10, 9), tex, chain)] if tex else None
-    if short == "chain":
-        tex = _first(chain, ["chain"])
+    if short.endswith("_chain") and "command" not in short:         # iron_chain, copper chains
+        tex = _first(chain, [short, "chain"])
         return [_box((7, 0, 7), (9, 16, 9), tex, chain)] if tex else None
+    if short.endswith("lightning_rod"):
+        tex = _first(chain, [short, "lightning_rod"])
+        return [_box((6, 0, 6), (10, 16, 10), tex, chain)] if tex else None
+    if short in ("wheat", "carrots", "potatoes", "beetroots"):
+        age = int(props.get("age", "7" if short != "beetroots" else "3"))
+        stage = age if short in ("wheat", "beetroots") else (0, 0, 1, 1, 2, 2, 2, 3)[min(age, 7)]
+        tex = _first(chain, [f"{short}_stage{stage}"])
+        if not tex:
+            return None
+        return [_box((0, 0, 4), (16, 16, 4.5), tex, chain), _box((0, 0, 11.5), (16, 16, 12), tex, chain),
+                _box((4, 0, 0), (4.5, 16, 16), tex, chain), _box((11.5, 0, 0), (12, 16, 16), tex, chain)]
     if any(p in short for p in CROSS_PLANTS) and not short.endswith(("_block", "_planks")) \
             and short not in NOT_CROSS:
         half = props.get("half")

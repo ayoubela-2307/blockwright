@@ -8,10 +8,16 @@ from mcbuild.formats import save
 from mcbuild.render import render
 
 EXAMPLES = ("cottage", "tower", "grove")
+GALLERY = ("deepslate_tower", "medieval_house", "stone_bridge", "japanese_pagoda", "fishing_village",
+           "giant_tree", "castle_on_hill", "modern_house")
 
 
-def load(name):
-    spec = importlib.util.spec_from_file_location(name, os.path.join(REPO, "examples", name + ".py"))
+def load(name, folder="examples"):
+    import sys
+    path = os.path.join(REPO, folder)
+    if path not in sys.path:
+        sys.path.insert(0, path)
+    spec = importlib.util.spec_from_file_location(name, os.path.join(path, name + ".py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return getattr(mod, "make_" + name)()
@@ -31,6 +37,19 @@ class ExampleTests(unittest.TestCase):
                     render(b, os.path.join(d, name + ".png"), view="sw", scale=4)
                     ids = {s.partition("[")[0] for _, s in b}
                     self.assertGreaterEqual(len(ids), 8, ids)
+
+
+    def test_gallery_scripts(self):
+        from mcbuild.connect import finalize
+        from mcbuild.lint import lint
+        with tempfile.TemporaryDirectory() as d:
+            for name in GALLERY:
+                with self.subTest(gallery=name):
+                    b = finalize(load(name, os.path.join("examples", "gallery")))
+                    ids = {s.partition("[")[0] for _, s in b}
+                    self.assertGreaterEqual(len(ids), 12, name)
+                    self.assertEqual([i.message for i in lint(b) if i.kind in ("floating", "unknown_block")], [])
+                    render(b, os.path.join(d, name + ".png"), view="sw", scale=2)
 
 
 if __name__ == "__main__":

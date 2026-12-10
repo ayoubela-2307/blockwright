@@ -72,6 +72,18 @@ class NatureTests(unittest.TestCase):
                     self.assertTrue(any("leaves" in b.get(x + dx, y, z + dz)
                                         for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))), (size, x, y, z))
 
+    def test_canopy(self):
+        b = Build()
+        b.set(0, 10, 0, "oak_log[axis=y]")
+        n = nature.canopy(b, 0, 10, 0, 4, kind="oak", seed=1)
+        cells = {p for p, s in b if "leaves" in s}
+        self.assertEqual(n, len(cells))
+        self.assertTrue(any(y < 10 for _, y, _ in cells) and any(y > 12 for _, y, _ in cells))
+        self.assertEqual(b.get(0, 10, 0), "minecraft:oak_log[axis=y]")
+        self.assertTrue(all(abs(x) <= 6 and abs(z) <= 6 for x, _, z in cells))
+        with self.assertRaises(ValueError):
+            nature.canopy(Build(), 0, 0, 0, 3, kind="stone")
+
     def test_rock_palette(self):
         b = Build()
         nature.rock(b, 0, 0, 0, 3, seed=1, palette=Material(["stone", "andesite"]))

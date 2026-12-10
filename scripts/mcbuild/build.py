@@ -32,7 +32,7 @@ class Build:
                 for z in range(min(z1, z2), max(z1, z2) + 1):
                     self.blocks[(x, y, z)] = fn(x, y, z)
 
-    def walls(self, x1, y1, z1, x2, y2, z2, state: str) -> None:
+    def walls(self, x1, y1, z1, x2, y2, z2, state) -> None:
         """The four walls of a box (no floor, no ceiling)."""
         xa, xb, za, zb = min(x1, x2), max(x1, x2), min(z1, z2), max(z1, z2)
         self.fill(xa, y1, za, xb, y2, za, state)
@@ -40,7 +40,7 @@ class Build:
         self.fill(xa, y1, za, xa, y2, zb, state)
         self.fill(xb, y1, za, xb, y2, zb, state)
 
-    def hollow(self, x1, y1, z1, x2, y2, z2, state: str) -> None:
+    def hollow(self, x1, y1, z1, x2, y2, z2, state) -> None:
         """Hollow box: walls, floor and ceiling."""
         self.walls(x1, y1, z1, x2, y2, z2, state)
         self.fill(x1, y1, z1, x2, y1, z2, state)
