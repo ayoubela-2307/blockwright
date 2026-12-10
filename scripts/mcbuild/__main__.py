@@ -1,4 +1,4 @@
-"""Command line: python scripts/mcbuild <render|convert|info> ...  (or python -m mcbuild)."""
+"""Command line: python scripts/mcbuild <render|convert|info|lint> ...  (or python -m mcbuild)."""
 import argparse
 import collections
 import os
@@ -57,6 +57,14 @@ def cmd_render(args):
                      cut=cut, chain=chain))
 
 
+def cmd_lint(args):
+    from mcbuild.lint import lint
+    issues = lint(load(args.file))
+    for i in issues:
+        print(f"{i.kind}: {i.message}")
+    print(f"{len(issues)} issue(s)" if issues else "no issues")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="mcbuild", description="Inspect, convert and render "
                                 "Minecraft builds (.schem, .litematic, .nbt).")
@@ -80,6 +88,10 @@ def main(argv=None):
     i = sub.add_parser("info", help="size and block list")
     i.add_argument("file")
     i.set_defaults(func=cmd_info)
+
+    li = sub.add_parser("lint", help="automatic critique: flat walls and roofs, floating blocks, typos")
+    li.add_argument("file")
+    li.set_defaults(func=cmd_lint)
 
     args = p.parse_args(argv)
     try:
