@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-12)
 
-Techniques learnt from studying professional builds and building guides.
+Techniques learnt from studying professional builds, building guides and about 400 real schematics.
 
 - `paint.weather`: ordered light-to-dark gradients driven by the foot of walls, openings and corners, one shade at a time; `paint.order`, `paint.shade`, `paint.jumps` to choose a palette.
 - `roofs.spire`: slender tower roofs with flared eaves, round or square.
