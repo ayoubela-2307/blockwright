@@ -24,17 +24,45 @@ own textures, which the skill uses when it finds your game.
 <tr><td width="50%" align="center"><img src="docs/gallery/desert_house_sw.png" alt="desert_house_sw"><br><sub>“A desert house with terraces.”</sub></td><td width="50%" align="center"><img src="docs/gallery/japanese_house_sw.png" alt="japanese_house_sw"><br><sub>“A traditional Japanese house with a garden.”</sub></td></tr>
 </table>
 
+## Free or paid Claude?
+
+**The free plan is enough to make builds.** The live 3D editor and everything that touches your own
+computer need Claude Code, which the free plan does not include.
+
+| | Free Claude (claude.ai) | Claude Code (Pro, Max, Ultra, Team, Enterprise) |
+|---|---|---|
+| Design builds: every style, recipe, tree and detail | ✅ | ✅ |
+| Download `.schem`, `.litematic` and `.nbt` files | ✅ | ✅ |
+| Upload a schematic to convert, study or change it | ✅ | ✅ |
+| Preview pictures | ✅ with the bundled free textures | ✅ also with Minecraft's own textures or your pack, found on your computer |
+| Builds copied into your game folder | ❌ download them, then move them yourself | ✅ |
+| Remembers your version, formats and folders | ❌ say them in each conversation | ✅ |
+| Live 3D editor: select, edit, see changes at once | ❌ | ✅ |
+| Claude selects blocks, chat beside the build | ❌ | ✅ |
+| Big scenes built in parallel by subagents | ❌ built in one go | ✅ |
+
+- A big build is a lot of work for Claude: on the free plan, expect to reach the usage limit sooner. Start with
+  a house or a tower, and ask for a castle in several steps.
+- Pro is enough for Claude Code; a higher plan only gives more usage. It also works without a subscription, with a
+  [Claude Console](https://platform.claude.com/) account billed by usage.
+- On a paid plan, the claude.ai chat does the same as the free column: the right-hand column needs Claude Code itself.
+
+Plans change: see Anthropic's pages on [skills](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+and [Claude Code](https://code.claude.com/docs/en/setup).
+
 ## Install
+
+**claude.ai, free plan included**
+
+1. Download `blockwright-skill.zip` from the [latest release](https://github.com/ayoubela-2307/blockwright/releases/latest).
+2. In *Settings → Capabilities*, turn on code execution and file creation.
+3. In [*Customize → Skills*](https://claude.ai/customize/skills), add a skill and upload the zip.
 
 **Claude Code**
 
 ```bash
 git clone https://github.com/ayoubela-2307/blockwright ~/.claude/skills/blockwright
 ```
-
-**claude.ai / Claude desktop:** download `blockwright-skill.zip` from the latest release (or
-build it with `python tools/package_skill.py`), then upload it in *Settings → Capabilities → Skills*.
-Code execution must be enabled.
 
 ## Use
 
@@ -63,6 +91,8 @@ Files target the latest Minecraft Java by default; ask for an older version (e.g
 
 ### Edit together, in 3D
 
+*Needs Claude Code.*
+
 <img src="docs/gallery/live_editor.png" alt="The live 3D editor: a Japanese house, blocks selected by Claude, and the chat">
 
 Ask Claude to open the build in 3D. A page in your browser shows it with your textures: turn around
@@ -74,7 +104,7 @@ saving are there too, and your original file is never overwritten. Everything st
 
 ### Your textures, your game
 
-By default, renders use the bundled Pixel Perfection Fidelity textures. Claude can find your Minecraft (official
+By default, renders use the bundled Pixel Perfection Fidelity textures. In Claude Code, Claude can find your Minecraft (official
 launcher, Prism, MultiMC, Modrinth, CurseForge) and remember your choices: the official textures or
 your own pack, the format you need, your version, and the folder where Litematica reads schematics,
 so that finished builds land there. Every schematic comes with the minimum Minecraft version it needs, with
