@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (2026-12-12)
 
 Nature and small details, learnt from about 190 hand-made trees, Mojang's features and builders' tutorials.
 
