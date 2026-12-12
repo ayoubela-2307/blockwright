@@ -4,11 +4,11 @@
 const WORDS = {
   en: {
     save: "Save", saved: "Saved", unsaved: "Unsaved changes", lost: "Connection lost, trying again…", undo: "Undo (Ctrl+Z)", redo: "Redo (Ctrl+Y)",
-    select: "Select (V): click a block, Shift+click to extend to a box, Ctrl+click to add", place: "Place (B)", break: "Break (X)",
+    select: "Select (V): click a block, right click to extend the selection up to another, Ctrl+click to add one", place: "Place (B)", break: "Break (X)",
     swap: "Replace with the chosen block, same orientation (G)", home: "See the whole build (H)", layers: "Hide the layers above, to see inside",
     selection: "Selection", journal: "Changes", panel: "Show the panel", close: "Close", search: "Search a block (English names)",
     doSwap: "Replace", doFill: "Fill the box", doRotate: "Rotate", doRemove: "Delete", doClear: "Clear",
-    nothing: "Click a block to select it. Claude sees your selection: just say what you want there.", none: "No change yet.",
+    tooBig: "That zone is too big to select.", nothing: "Click a block to select it, right click to extend. Claude sees your selection: just say what you want there.", none: "No change yet.",
     cells: (n, a) => `${n} block${n > 1 ? "s" : ""}, zone ${a.join("×")}`, you: "You", claude: "Claude",
     placed: (b, n) => `placed ${b}${n > 1 ? ` ×${n}` : ""}`, removed: (a, n) => `removed ${a}${n > 1 ? ` ×${n}` : ""}`,
     changed: (a, b, n) => a === b ? `turned ${a}${n > 1 ? ` ×${n}` : ""}` : `${a} → ${b}${n > 1 ? ` ×${n}` : ""}`,
@@ -18,11 +18,11 @@ const WORDS = {
   },
   fr: {
     save: "Enregistrer", saved: "Enregistré", unsaved: "Modifications non enregistrées", lost: "Connexion perdue, nouvel essai…", undo: "Annuler (Ctrl+Z)", redo: "Rétablir (Ctrl+Y)",
-    select: "Sélectionner (V) : clique un bloc, Maj+clic pour étendre en zone, Ctrl+clic pour ajouter", place: "Poser (B)", break: "Casser (X)",
+    select: "Sélectionner (V) : clique un bloc, clic droit pour étendre la sélection jusqu'à un autre, Ctrl+clic pour en ajouter un", place: "Poser (B)", break: "Casser (X)",
     swap: "Remplacer par le bloc choisi, même orientation (G)", home: "Voir tout le build (H)", layers: "Cacher les couches du dessus, pour voir l'intérieur",
     selection: "Sélection", journal: "Modifications", panel: "Afficher le panneau", close: "Fermer", search: "Chercher un bloc (noms anglais)",
     doSwap: "Remplacer", doFill: "Remplir la zone", doRotate: "Tourner", doRemove: "Supprimer", doClear: "Désélectionner",
-    nothing: "Clique un bloc pour le sélectionner. Claude voit ta sélection : dis-lui ce que tu veux à cet endroit.", none: "Aucune modification pour l'instant.",
+    tooBig: "Cette zone est trop grande pour être sélectionnée.", nothing: "Clique un bloc pour le sélectionner, clic droit pour étendre. Claude voit ta sélection : dis-lui ce que tu veux à cet endroit.", none: "Aucune modification pour l'instant.",
     cells: (n, a) => `${n} bloc${n > 1 ? "s" : ""}, zone ${a.join("×")}`, you: "Toi", claude: "Claude",
     placed: (b, n) => `pose ${b}${n > 1 ? ` ×${n}` : ""}`, removed: (a, n) => `enlève ${a}${n > 1 ? ` ×${n}` : ""}`,
     changed: (a, b, n) => a === b ? `tourne ${a}${n > 1 ? ` ×${n}` : ""}` : `${a} → ${b}${n > 1 ? ` ×${n}` : ""}`,
@@ -42,7 +42,7 @@ for (const el of document.querySelectorAll("[data-text]")) el.textContent = T[el
 for (const el of document.querySelectorAll("[data-tip]")) el.setAttribute("aria-label", T[el.dataset.tip]);
 $("search").placeholder = T.search;
 
-let scene, session = null, last = 0, tool = "select", slot = 0, anchor = null, hover = null;
+let scene, session = null, last = 0, tool = "select", slot = 0, hover = null;
 let selection = new Map();                     // key -> [x, y, z]
 let bar = [], icons = new Map(), link = null;
 
@@ -185,23 +185,23 @@ function showSelection() {
 }
 
 function clickSelect(hit, e) {
-  if (!hit || !hit.id) { if (!e.shiftKey && !e.ctrlKey && !e.metaKey && selection.size) setSelection([]); return; }
-  const c = hit.pos;
-  if (e.shiftKey && anchor) {
-    const lo = anchor.map((v, i) => Math.min(v, c[i])), hi = anchor.map((v, i) => Math.max(v, c[i])), cells = [];
-    for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++)
-      if (scene.get(x, y, z) && y <= scene.cut) cells.push([x, y, z]);
-    if (cells.length > 60000) return toast(T.cells(cells.length, hi.map((v, i) => v - lo[i] + 1)) + " ?!");
-    return setSelection(cells);
-  }
-  if (e.ctrlKey || e.metaKey) {
-    const all = new Map(selection);
-    if (all.has(c.join())) all.delete(c.join()); else all.set(c.join(), c);
-    anchor = c;
-    return setSelection([...all.values()]);
-  }
-  anchor = c;
-  setSelection([c]);
+  const adding = e.ctrlKey || e.metaKey;
+  if (!hit?.id) { if (!adding && selection.size) setSelection([]); return; }
+  if (!adding) return setSelection([hit.pos]);
+  const all = new Map(selection), k = hit.pos.join();
+  if (!all.delete(k)) all.set(k, hit.pos);
+  setSelection([...all.values()]);
+}
+
+/** Grow the box around the whole selection until it holds the block that was clicked. */
+function extend(hit) {
+  if (!hit?.id) return;
+  const [lo, hi] = extent([...selection.values(), hit.pos]), cells = [];
+  if (lo.reduce((n, v, i) => n * (hi[i] - v + 1), 1) > 3e6) return toast(T.tooBig);
+  for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= Math.min(hi[1], scene.cut); y++) for (let z = lo[2]; z <= hi[2]; z++)
+    if (scene.get(x, y, z)) cells.push([x, y, z]);
+  if (cells.length > 60000) return toast(T.tooBig);
+  setSelection(cells);
 }
 
 function act(what) {
@@ -221,8 +221,8 @@ function setTool(t) {
 
 function onClick(hit, e, button) {
   if (button === 1 || button === 0 && e.altKey) { if (hit?.id) choose(scene.states[hit.id]); return; }
-  if (button === 2) {                          // as in the game: the right button places
-    if (tool !== "select" && hit) place(hit);
+  if (button === 2) {                          // as in the game, the right button places
+    if (tool === "select") extend(hit); else if (hit) place(hit);
     return;
   }
   if (tool === "select") clickSelect(hit, e);
