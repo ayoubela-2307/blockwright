@@ -63,6 +63,10 @@ h2 { font-size: 13px; font-weight: 650; margin: 0 0 6px; }
 .hotbar canvas { width: 100%; height: 100%; display: block; object-fit: contain; }
 .hotbar kbd { position: absolute; left: 4px; top: 1px; font: 600 10px system-ui; color: var(--soft); }
 .hotbar .more { font-size: 22px; background: var(--panel-2); margin-left: 4px; }
+.keys { position: fixed; right: 10px; bottom: 12px; display: grid; gap: 3px; grid-template: ". w . u" 34px "a s d n" 34px / 34px 34px 34px 34px;
+  background: var(--panel); border-radius: 10px; padding: 6px; touch-action: none; user-select: none; }
+.keys button { padding: 0; display: grid; place-items: center; font-weight: 600; font-size: 13px; }
+.keys button.on { background: var(--go); color: #241a05; }
 #tip { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); background: var(--panel); border-radius: 8px; padding: 5px 12px; pointer-events: none; max-width: calc(100vw - 30px); text-align: center; }
 #tip:empty { display: none; }
 #tip small { color: var(--soft); }
@@ -88,6 +92,8 @@ dialog::backdrop { background: #0a0f1280; }
   #side { top: 64px; display: none; }
   #side.open { display: flex; }
   #toggle { display: block; }
+  .keys { bottom: 84px; }
+  #tip { bottom: 168px; }
 }
 @media (max-height: 560px) { .layers { display: none; } }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }

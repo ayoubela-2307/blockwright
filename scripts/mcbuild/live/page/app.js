@@ -14,7 +14,7 @@ const WORDS = {
     changed: (a, b, n) => a === b ? `turned ${a}${n > 1 ? ` ×${n}` : ""}` : `${a} → ${b}${n > 1 ? ` ×${n}` : ""}`,
     undone: n => `undid a change (${n})`, redone: n => `redid a change (${n})`, blocks: n => `${n} block${n > 1 ? "s" : ""}`,
     more: "All blocks (E)", empty: "No block with that name.", savedTo: f => `Saved: ${f}`, losing: "Chest contents, signs and entities of this file are not kept in the saved copy. The original is untouched.",
-    webgl: "This browser cannot show 3D (WebGL 2 is missing).", pick: "middle click picks a block",
+    forward: "Forward (or arrow keys)", back: "Back", left: "Left", right: "Right", up: "Up (Space)", down: "Down (Shift)", webgl: "This browser cannot show 3D (WebGL 2 is missing).", pick: "middle click picks a block",
   },
   fr: {
     save: "Enregistrer", saved: "Enregistré", unsaved: "Modifications non enregistrées", lost: "Connexion perdue, nouvel essai…", undo: "Annuler (Ctrl+Z)", redo: "Rétablir (Ctrl+Y)",
@@ -28,7 +28,7 @@ const WORDS = {
     changed: (a, b, n) => a === b ? `tourne ${a}${n > 1 ? ` ×${n}` : ""}` : `${a} → ${b}${n > 1 ? ` ×${n}` : ""}`,
     undone: n => `annule une modif (${n})`, redone: n => `rétablit une modif (${n})`, blocks: n => `${n} bloc${n > 1 ? "s" : ""}`,
     more: "Tous les blocs (E)", empty: "Aucun bloc de ce nom.", savedTo: f => `Enregistré : ${f}`, losing: "Le contenu des coffres, les panneaux et les entités de ce fichier ne sont pas gardés dans la copie enregistrée. L'original n'est pas touché.",
-    webgl: "Ce navigateur ne peut pas afficher la 3D (WebGL 2 manque).", pick: "clic molette pour copier un bloc",
+    forward: "Avancer (ou flèches)", back: "Reculer", left: "Gauche", right: "Droite", up: "Monter (Espace)", down: "Descendre (Maj)", webgl: "Ce navigateur ne peut pas afficher la 3D (WebGL 2 manque).", pick: "clic molette pour copier un bloc",
   },
 };
 const lang = (navigator.language || "en").startsWith("fr") ? "fr" : "en", T = WORDS[lang];
@@ -347,6 +347,24 @@ function listBlocks() {
   if (!found.length && names) { const p = document.createElement("p"); p.textContent = T.empty; box.append(p); }
 }
 
+// --- movement keys on screen -----------------------------------------------------------------
+const MOVES = ["KeyW", "KeyA", "KeyS", "KeyD", "Space", "ShiftLeft"];
+const ARROWS = {ArrowUp: "KeyW", ArrowLeft: "KeyA", ArrowDown: "KeyS", ArrowRight: "KeyD"};
+
+async function keypad() {
+  const keys = [...document.querySelectorAll("#keys button")];
+  let map = null;                              // the letters printed on this keyboard: WASD or ZQSD
+  try { map = await navigator.keyboard.getLayoutMap(); } catch { /* not every browser tells */ }
+  const guess = lang === "fr" ? {KeyW: "z", KeyA: "q"} : {};
+  for (const b of keys) {
+    const c = b.dataset.key;
+    if (c.startsWith("Key")) b.textContent = (map?.get(c) ?? guess[c] ?? c[3]).toUpperCase();
+    b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); scene.hold(c, true); };
+    b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => scene.hold(c, false);
+  }
+  scene.onkeys = held => { for (const b of keys) b.classList.toggle("on", held.has(b.dataset.key)); };
+}
+
 // --- wiring ----------------------------------------------------------------------------------
 function wire() {
   for (const b of $("tools").querySelectorAll("[data-tool]")) b.onclick = () => setTool(b.dataset.tool);
@@ -374,11 +392,12 @@ function wire() {
       return;
     }
     if (/^Digit[1-9]$/.test(e.code)) return hold(+e.code[5] - 1);
-    if (["KeyW", "KeyA", "KeyS", "KeyD", "Space", "ShiftLeft"].includes(e.code)) {
-      if (e.code === "Space" && e.target.tagName === "BUTTON") return;
-      if (e.code !== "ShiftLeft") e.preventDefault();
-      scene.keys.add(e.code);
-      return scene.draw();
+    const move = ARROWS[e.code] ?? e.code;
+    if (MOVES.includes(move)) {
+      if (e.code === "Space" && e.target.tagName === "BUTTON") e.target.blur();
+      if (e.target.type === "range" && ARROWS[e.code]) return;
+      if (move !== "ShiftLeft") e.preventDefault();
+      return scene.hold(move, true);
     }
     const t = {v: "select", b: "place", x: "break", g: "swap"}[k];
     if (t) setTool(t);
@@ -389,7 +408,8 @@ function wire() {
     else if (k === "delete" || k === "backspace") act("remove");
     else if (k === "escape") setSelection([]);
   });
-  addEventListener("keyup", e => scene.keys.delete(e.code));
+  addEventListener("keyup", e => scene.hold(ARROWS[e.code] ?? e.code, false));
+  keypad();
 
   let bubble = null;                           // labels for buttons that only show a picture
   const show = e => {

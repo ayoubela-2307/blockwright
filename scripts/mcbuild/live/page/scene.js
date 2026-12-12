@@ -425,8 +425,13 @@ class Scene {
       const dx = e.clientX - down.x, dy = e.clientY - down.y;
       down.x = e.clientX; down.y = e.clientY;
       if (down.button === 0) {
+        const {eye} = this.basis(), flying = this.keys.size > 0;
         this.yaw += dx * 0.006;
         this.pitch = Math.max(-1.55, Math.min(1.55, this.pitch + dy * 0.006));
+        if (flying) {                          // look around from where you are, as in the game
+          const {f} = this.basis();
+          this.target = eye.map((v, i) => v + f[i] * this.dist);
+        }
       } else {
         const {r, u} = this.basis(), k = this.dist * 2 * Math.tan(FOV / 2) / el.clientHeight;
         this.target = this.target.map((v, i) => v - r[i] * dx * k + u[i] * dy * k);
@@ -455,18 +460,26 @@ class Scene {
       this.target = this.target.map((v, i) => v + (d[i] / ahead - f[i]) * (old - this.dist) + (old === this.dist ? f[i] * go : 0));
       this.draw();
     }, {passive: false});
-    addEventListener("blur", () => this.keys.clear());
+    addEventListener("blur", () => { this.keys.clear(); this.onkeys?.(this.keys); });
+  }
+
+  /** Hold or release a movement key (named by its place on a QWERTY keyboard). */
+  hold(code, on) {
+    if (on) this.keys.add(code); else this.keys.delete(code);
+    this.onkeys?.(this.keys);
+    this.draw();
   }
 
   walk(dt) {
     const k = this.keys;
     if (!k.size) return false;
-    const {f, r} = this.basis(), n = Math.hypot(f[0], f[2]) || 1, v = Math.max(6, this.dist * 0.7) * dt;
+    const {f, r} = this.basis(), n = Math.hypot(f[0], f[2]) || 1, v = Math.max(7, this.dist * 0.7) * dt;
     const go = (k.has("KeyW") - k.has("KeyS")) * v, side = (k.has("KeyD") - k.has("KeyA")) * v;
     this.target[0] += f[0] / n * go + r[0] * side;
     this.target[2] += f[2] / n * go + r[2] * side;
     this.target[1] += (k.has("Space") - k.has("ShiftLeft")) * v;
-    return go || side || k.has("Space") || k.has("ShiftLeft");
+    this.hovering = true;
+    return true;                               // even on the first frame, when no time has passed yet
   }
 
   // --- drawing -----------------------------------------------------------------------------
