@@ -1,5 +1,6 @@
 """The local web server behind the 3D page. It listens on this computer only, and refuses requests
 that another web site would try to send through the browser."""
+import hashlib
 import json
 import os
 import threading
@@ -10,16 +11,27 @@ from urllib.parse import parse_qs, urlsplit
 
 from ..render.textures import TextureChain
 from ..versions import block_names, block_version
+from .chat import Chat
 from .session import Session
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "page")
 PAGES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
-         "/scene.js": ("scene.js", "text/javascript"), "/style.css": ("style.css", "text/css")}
+         "/scene.js": ("scene.js", "text/javascript"), "/chat.js": ("chat.js", "text/javascript"),
+         "/style.css": ("style.css", "text/css")}
 HIDDEN = {"air", "cave_air", "void_air", "moving_piston", "piston_head", "end_portal", "end_gateway", "nether_portal",
           "bubble_column", "fire", "soul_fire", "redstone_wire", "tripwire", "barrier", "light", "structure_void"}
 DEFAULT_PORT = 8377
 MAX_BODY = 60_000_000
 IDLE_HOURS = 6
+
+
+def page_version() -> str:
+    """Changes with the files of the page: a page left open then loads itself again."""
+    h = hashlib.sha1()
+    for name, _ in PAGES.values():
+        with open(os.path.join(HERE, name), "rb") as f:
+            h.update(f.read())
+    return h.hexdigest()[:12]
 
 
 def block_ids(chain: TextureChain):
@@ -42,6 +54,11 @@ class LiveServer(ThreadingHTTPServer):
         self.session = session
         self.listeners = 0
         self.last_use = time.time()
+        self.chat = Chat(self._tell)
+
+    def _tell(self, event: dict) -> None:
+        with self.session.lock:
+            self.session._emit(event)
 
     def swap(self, session: Session) -> None:
         old, self.session = self.session, session
@@ -61,6 +78,15 @@ class LiveServer(ThreadingHTTPServer):
                     self.shutdown()
                     return
         threading.Thread(target=watch, daemon=True).start()
+
+        def talk():
+            while True:
+                time.sleep(0.6)
+                try:
+                    self.chat.follow()
+                except (OSError, ValueError):
+                    pass
+        threading.Thread(target=talk, daemon=True).start()
 
     def handle_error(self, request, client_address):
         pass                                         # a page that closes mid-answer is not an error
@@ -120,7 +146,7 @@ class Handler(BaseHTTPRequestHandler):
             with open(os.path.join(HERE, name), "rb") as f:
                 return self._send(200, f.read(), kind)
         if url.path == "/api/state":
-            return self._send(200, session.state())
+            return self._send(200, {**session.state(), "page": page_version(), "chat": self.server.chat.state()})
         if url.path == "/api/blocks":
             return self._send(200, session.blocks())
         if url.path == "/api/ids":
@@ -168,7 +194,8 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(int(length))
         if not self._trusted():
             return self._send(403, {"error": "only the page on this computer may change the build"})
-        self.server.last_use = time.time()
+        if self.path != "/api/wait":                 # Claude listening is not somebody at work
+            self.server.last_use = time.time()
         action = getattr(self, "post_" + self.path[5:], None) if self.path.startswith("/api/") else None
         if action is None:
             return self._send(404, {"error": "nothing here"})
@@ -190,7 +217,7 @@ class Handler(BaseHTTPRequestHandler):
         return session.place(ask["pos"], ask["face"], ask["frac"], ask["looking"], ask["state"], author)
 
     def post_select(self, session, ask, author):
-        session.select(ask["cells"])
+        session.select(ask["cells"], author, str(ask.get("label", ""))[:200], str(ask.get("page", ""))[:40])
 
     def post_undo(self, session, ask, author):
         return {"done": session.undo(author)}
@@ -205,7 +232,18 @@ class Handler(BaseHTTPRequestHandler):
         return session.preview([str(s) for s in ask["states"]][:200], int(ask.get("textures", 0)))
 
     def post_report(self, session, ask, author):
-        return session.report(mark=bool(ask.get("mark", True)))
+        mark = bool(ask.get("mark", True))
+        return {**session.report(mark=mark), "messages": self.server.chat.take(mark), "chat": self.server.chat.flags()}
+
+    def post_say(self, session, ask, author):
+        chat = self.server.chat
+        return chat.answer(ask["text"]) if author == "claude" else chat.say(ask["text"], session.selection)
+
+    def post_wait(self, session, ask, author):
+        return self.server.chat.wait(str(ask["token"])[:64], ask.get("timeout", 10))
+
+    def post_link(self, session, ask, author):
+        return {"linked": self.server.chat.link(str(ask["session"]))}
 
     def post_push(self, session, ask, author):
         flat, palette = ask["cells"], ask["palette"]

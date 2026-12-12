@@ -370,6 +370,20 @@ class Scene {
     return [eye, d.map(v => v / n)];
   }
 
+  /** Where a point of the build is on the page: [x, y], or null behind the camera. */
+  project(p) {
+    const m = this.matrix(), b = this.canvas.getBoundingClientRect();
+    const [x, y, , w] = [0, 1, 2, 3].map(r => p[0] * m[r] + p[1] * m[4 + r] + p[2] * m[8 + r] + m[12 + r]);
+    return w > 0.05 ? [b.left + (x / w + 1) / 2 * b.width, b.top + (1 - y / w) / 2 * b.height] : null;
+  }
+
+  /** How far along axis i, from point p, the pointer is: the place of that line nearest to its ray. */
+  along(p, i, px, py) {
+    const [o, d] = this.ray(px, py), w = p.map((v, k) => v - o[k]), dot = d[0] * w[0] + d[1] * w[1] + d[2] * w[2];
+    const flat = 1 - d[i] * d[i];
+    return flat < 1e-4 ? 0 : (d[i] * dot - w[i]) / flat;
+  }
+
   /** What is under the pointer: {pos, face, frac, id} or, on the empty grid, id 0. */
   pick(px, py) {
     const [o, d] = this.ray(px, py), hi = [...this.hi];
@@ -566,6 +580,7 @@ class Scene {
     gl.depthMask(true);
     gl.enable(gl.CULL_FACE);
     gl.bindVertexArray(null);
+    this.onframe?.();
     if (moving || fading) this.draw(); else this.before = undefined;
   }
 

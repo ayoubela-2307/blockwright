@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+Talk to Claude without leaving the 3D page.
+
+- **Chat beside the build:** a panel shows the conversation of the Claude Code session, and what you write there reaches Claude at once (`live wait`), with the blocks selected at that moment. Hide it with its button; T writes, Escape goes back to the build.
+- **Claude selects for you:** `s.select(cells, "why")` lights up blocks with a reason, and Claude is told what you add or remove.
+- **Adjust any selection:** arrows on its six sides, "Only" and "−" for each kind of block, previous selection (P).
+- The page loads its new version by itself after an update of the skill.
+
 ## 0.5.0 (2026-12-12)
 
 Nature and small details, learnt from about 190 hand-made trees, Mojang's features and builders' tutorials.

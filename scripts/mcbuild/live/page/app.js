@@ -7,7 +7,12 @@ const T = {
   swap: "Replace with the chosen block, same orientation (G)", home: "See the whole build (H)", layers: "Hide the layers above, to see inside",
   selection: "Selection", journal: "Changes", panel: "Show the panel", close: "Close", search: "Search a block",
   doSwap: "Replace", doFill: "Fill the box", doRotate: "Rotate", doRemove: "Delete", doClear: "Clear",
-  tooBig: "That zone is too big to select.", nothing: "Click a block to select it, right click to extend. Claude sees your selection: just say what you want there.", none: "No change yet.",
+  only: "Only", onlyTip: b => `Keep only ${b}`, drop: "−", dropTip: b => `Leave out ${b}`,
+  before: "Previous selection", beforeTip: "Go back to the selection before this one (P)",
+  byClaude: "Claude selected this", adjust: "Adjust it: drag the arrows, Ctrl+click a block to add or remove it.",
+  pointed: n => `Claude selected ${n} block${n > 1 ? "s" : ""}. Press F to go there.`,
+  sides: {east: "Move the east side", west: "Move the west side", up: "Move the top", down: "Move the bottom", south: "Move the south side", north: "Move the north side"},
+  tooBig: "That zone is too big to select.", nothing: "Click a block to select it, right click to extend, then drag the arrows to adjust. Claude sees your selection: just say what you want there.", none: "No change yet.",
   cells: (n, a) => `${n} block${n > 1 ? "s" : ""}, zone ${a.join("×")}`, you: "You", claude: "Claude",
   placed: (b, n) => `placed ${b}${n > 1 ? ` ×${n}` : ""}`, removed: (a, n) => `removed ${a}${n > 1 ? ` ×${n}` : ""}`,
   changed: (a, b, n) => a === b ? `turned ${a}${n > 1 ? ` ×${n}` : ""}` : `${a} → ${b}${n > 1 ? ` ×${n}` : ""}`,
@@ -28,7 +33,9 @@ $("search").placeholder = T.search;
 
 let scene, session = null, last = 0, tool = "select", slot = 0, hover = null;
 let selection = new Map();                     // key -> [x, y, z]
-let bar = [], icons = new Map(), link = null;
+let selectedBy = "user", selectedLabel = "", earlier = [];
+let bar = [], icons = new Map(), link = null, chat = null, version = null;
+const PAGE = Math.random().toString(36).slice(2);
 
 // --- talking to the server -------------------------------------------------------------------
 async function ask(path, body) {
@@ -49,6 +56,8 @@ function toast(text, ms = 3500) {
 
 async function start() {
   const s = await ask("state");
+  if (version && s.page !== version) return location.reload();      // the skill was updated
+  version = s.page;
   const again = session === s.id;
   session = s.id; last = s.event;
   const view = again && {yaw: scene.yaw, pitch: scene.pitch, dist: scene.dist, target: scene.target, cut: scene.cut};
@@ -62,7 +71,9 @@ async function start() {
   $("log").replaceChildren();
   s.log.forEach(entry);
   if (!s.log.length) { const li = document.createElement("li"); li.className = "none"; li.textContent = T.none; $("log").append(li); }
-  setSelection(s.selection, false);
+  if (!again) earlier = [];
+  setSelection(s.selection, {by: s.selected_by, label: s.selected_label, quiet: true});
+  chat.load(s.chat);
   if (!bar.length) fillBar();
   drawBar();
   if (s.notes.length && !again) toast(T.losing, 9000);
@@ -77,7 +88,13 @@ function listen() {
     if (e.type === "reload") { link.close(); return retry(); }
     last = e.n;
     if (e.type === "edit") edited(e);
-    if (e.type === "select") setSelection(e.cells, false);
+    if (e.type === "select" && e.page !== PAGE && !pull) {
+      setSelection(e.cells, {by: e.by, label: e.label, quiet: true});
+      if (e.by === "claude" && e.cells.length) toast(T.pointed(e.cells.length));
+    }
+    if (e.type === "chat") chat.add(e.entry);
+    if (e.type === "chat-read") chat.read(e.ids);
+    if (e.type === "chat-state") chat.set(e);
     if (e.type === "saved") { toast(T.savedTo(e.path)); if (e.copy) setTimeout(() => toast(T.savedTo(e.copy)), 1800); }
     if ("dirty" in e) flags(e);
   };
@@ -148,11 +165,116 @@ function entry(e) {
 }
 
 // --- selection -------------------------------------------------------------------------------
-function setSelection(cells, tell = true) {
-  selection = new Map(cells.map(c => [c.join(), c]));
-  scene.setMark("selection", cells, YOU);
+/** quiet: do not tell the server (it comes from there, or a drag is not over). */
+function setSelection(cells, {by = "user", label = "", quiet = false, keep = true} = {}) {
+  const next = new Map(cells.map(c => [c.join(), c]));
+  const same = next.size === selection.size && [...next.keys()].every(k => selection.has(k));
+  if (keep && !same && selection.size) {
+    earlier.push({cells: [...selection.values()], by: selectedBy, label: selectedLabel});
+    if (earlier.length > 30) earlier.shift();
+  }
+  selection = next; selectedBy = by; selectedLabel = label;
+  scene.setMark("selection", cells, by === "claude" ? CLAUDE : YOU);
   showSelection();
-  if (tell) send("select", {cells});
+  if (!quiet) tellSelection();
+}
+
+const tellSelection = () => send("select", {cells: [...selection.values()], page: PAGE});
+
+function previous() {
+  const was = earlier.pop();
+  if (was) setSelection(was.cells, {by: was.by, label: was.label, keep: false});
+}
+
+// --- arrows on the six sides of the selection ------------------------------------------------
+const AXES = [["east", 0, 1], ["west", 0, -1], ["up", 1, 1], ["down", 1, -1], ["south", 2, 1], ["north", 2, -1]];
+let pull = null;                               // the side being dragged
+
+function makeHandles() {
+  for (const [name, i, way] of AXES) {
+    const b = document.createElement("button");
+    b.innerHTML = '<svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+    b.setAttribute("aria-label", T.sides[name]);
+    b.dataset.side = name;
+    b.onpointerdown = e => {
+      if (e.button || !selection.size) return;
+      e.preventDefault();
+      b.setPointerCapture(e.pointerId);
+      const cells = [...selection.values()], [lo, hi] = extent(cells), p = middle(lo, hi, i, way);
+      pull = {b, i, way, cells, lo, hi, p, from: scene.along(p, i, e.clientX, e.clientY), n: 0, by: selectedBy, label: selectedLabel};
+      b.classList.add("held");
+      b.dataset.by = "0";
+    };
+    b.onpointermove = e => {
+      if (pull?.b !== b) return;
+      const {lo, hi, p, from} = pull, size = hi[i] - lo[i] + 1;
+      const room = Math.max(0, way > 0 ? scene.hi[i] - hi[i] : lo[i] - scene.lo[i]);
+      const n = Math.max(1 - size, Math.min(room, Math.round((scene.along(p, i, e.clientX, e.clientY) - from) * way)));
+      if (n !== pull.n) resize(n);
+    };
+    const done = () => {
+      if (pull?.b !== b) return;
+      const was = pull;
+      pull = null;
+      b.classList.remove("held");
+      if (was.n) {
+        earlier.push({cells: was.cells, by: was.by, label: was.label});
+        tellSelection();
+      }
+      showSelection();
+      scene.draw();
+    };
+    b.onpointerup = b.onpointercancel = b.onlostpointercapture = done;
+    b.onkeydown = e => {                       // the same with the keyboard
+      const n = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key];
+      if (!n || !selection.size) return;
+      e.preventDefault(); e.stopPropagation();
+      const cells = [...selection.values()], [lo, hi] = extent(cells);
+      if (n < 0 && hi[i] === lo[i]) return;
+      pull = {b, i, way, cells, lo, hi, n: 0, by: selectedBy, label: selectedLabel};
+      resize(n);
+      done();
+    };
+    $("handles").append(b);
+  }
+  scene.onframe = placeHandles;
+}
+
+const middle = (lo, hi, i, way) => lo.map((v, k) => k === i ? (way > 0 ? hi[k] + 1 : v) : (v + hi[k] + 1) / 2);
+
+/** Move the side by n blocks: what was selected stays as it was, only the new layers are added whole. */
+function resize(n) {
+  const {i, way, cells, lo, hi, b} = pull, a = [...lo], z = [...hi];
+  if (way > 0) z[i] += n; else a[i] -= n;
+  const out = cells.filter(c => c[i] >= a[i] && c[i] <= z[i]);
+  if (n > 0) {
+    const from = [...lo], to = [...hi];
+    if (way > 0) { from[i] = hi[i] + 1; to[i] = z[i]; } else { from[i] = a[i]; to[i] = lo[i] - 1; }
+    if (from.reduce((s, v, k) => s * (to[k] - v + 1), 1) > 3e6) return;
+    for (let x = from[0]; x <= to[0]; x++) for (let y = from[1]; y <= Math.min(to[1], scene.cut); y++) for (let w = from[2]; w <= to[2]; w++)
+      if (scene.get(x, y, w)) out.push([x, y, w]);
+  }
+  if (!out.length || out.length > 60000) return;
+  pull.n = n;
+  pull.box = [a, z];
+  b.dataset.by = (n > 0 ? "+" : "") + n;
+  setSelection(out, {quiet: true, keep: false});
+}
+
+function placeHandles() {
+  const on = tool === "select" && selection.size > 0;
+  const [lo, hi] = pull?.box ?? (on ? extent([...selection.values()]) : []);
+  for (const b of $("handles").children) {
+    const [, i, way] = AXES.find(a => a[0] === b.dataset.side);
+    const p = on && middle(lo, hi, i, way), q = p && p.map((v, k) => k === i ? v + way : v);
+    const at = p && scene.project(p), to = q && scene.project(q);
+    const dx = at && to ? to[0] - at[0] : 0, dy = at && to ? to[1] - at[1] : 0, len = Math.hypot(dx, dy);
+    b.hidden = pull?.b !== b && (!at || !to || len < 2.5);        // an arrow that points at you cannot be dragged
+    if (!at || !len) continue;
+    b.style.transform = `translate(${at[0] + dx / len * 24}px, ${at[1] + dy / len * 24}px)`;
+    b.firstChild.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
+    b.style.setProperty("--mine", selectedBy === "claude" ? "var(--claude)" : "var(--you)");
+  }
 }
 
 function extent(cells) {
@@ -166,6 +288,15 @@ function showSelection() {
   $("actions").hidden = !cells.length;
   $("actions").style.display = cells.length ? "" : "none";
   $("pickedBlocks").replaceChildren();
+  $("before").hidden = !earlier.length;
+  $("pickedBy").hidden = !(cells.length && selectedBy === "claude");
+  if (selectedBy === "claude") {
+    const who = document.createElement("b"), how = document.createElement("small");
+    who.textContent = T.byClaude;
+    how.textContent = T.adjust;
+    $("pickedBy").replaceChildren(who, selectedLabel ? ": " + selectedLabel : "", how);
+  }
+  chat?.about(cells.length);
   $("toggle").dataset.count = cells.length || "";
   if (!cells.length) { $("pickedWhat").textContent = T.nothing; return; }
   const [lo, hi] = extent(cells), held = new Map();
@@ -184,6 +315,17 @@ function showSelection() {
     if (props) { const s = document.createElement("small"); s.textContent = props[1].replaceAll(",", ", "); b.append(s); }
     count.textContent = n > 1 ? "×" + n : "";
     li.append(b, count);
+    if (groups.size > 1) {
+      const of = c => scene.states[scene.get(...c)]?.replace(/\[.*/, "") === name;
+      for (const [text, tip, keep] of [[T.only, T.onlyTip, of], [T.drop, T.dropTip, c => !of(c)]]) {
+        const k = document.createElement("button");
+        k.textContent = text;
+        k.dataset.tipText = tip(pretty(name));
+        k.setAttribute("aria-label", k.dataset.tipText);
+        k.onclick = () => setSelection([...selection.values()].filter(keep));
+        li.append(k);
+      }
+    }
     $("pickedBlocks").append(li);
   }
 }
@@ -219,6 +361,7 @@ function act(what) {
 function setTool(t) {
   tool = t;
   for (const b of $("tools").querySelectorAll("[data-tool]")) b.setAttribute("aria-pressed", b.dataset.tool === t);
+  scene.draw();
   $("view").style.cursor = t === "select" ? "default" : "crosshair";
   showHover(hover);
 }
@@ -377,7 +520,21 @@ async function keypad() {
 }
 
 // --- wiring ----------------------------------------------------------------------------------
+/** Small places: what counts is the width left beside the chat. */
+function layout() {
+  const covered = innerWidth < 720, left = innerWidth - (document.body.classList.contains("chatting") && !covered ? 350 : 0);
+  document.body.classList.toggle("covered", covered);
+  document.body.classList.toggle("narrow", left <= 760);
+  document.body.classList.toggle("tight", left <= 860);
+}
+
 function wire() {
+  chat = new ChatPanel({say: text => send("say", {text}), onmove: layout});
+  addEventListener("resize", layout);
+  layout();
+  makeHandles();
+  $("before").onclick = previous;
+  $("words").onfocus = () => { for (const k of MOVES) scene.hold(k, false); };
   for (const b of $("tools").querySelectorAll("[data-tool]")) b.onclick = () => setTool(b.dataset.tool);
   for (const b of $("actions").children) b.onclick = () => act(b.dataset.act);
   $("home").onclick = () => scene.home();
@@ -395,7 +552,7 @@ function wire() {
   scene.ondouble = hit => { if (!hit || tool !== "select") return false; scene.focus([hit.pos]); return true; };
 
   addEventListener("keydown", e => {
-    if ($("blocks").open || e.target.tagName === "INPUT" && e.target.type !== "range") return;
+    if ($("blocks").open || e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" && e.target.type !== "range") return;
     const k = e.key.toLowerCase();
     if (e.ctrlKey || e.metaKey) {
       const go = {z: e.shiftKey ? "redo" : "undo", y: "redo", s: "save"}[k];
@@ -413,6 +570,8 @@ function wire() {
     const t = {v: "select", b: "place", x: "break", g: "swap"}[k];
     if (t) setTool(t);
     else if (k === "e") { e.preventDefault(); openBlocks(); }
+    else if (k === "t") { e.preventDefault(); chat.show(true, true); }
+    else if (k === "p") previous();
     else if (k === "h") scene.home();
     else if (k === "f" && selection.size) scene.focus([...selection.values()]);
     else if (k === "r") act("rotate");

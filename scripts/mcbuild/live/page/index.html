@@ -18,6 +18,7 @@
   <button id="undo" data-tip="undo"><svg viewBox="0 0 16 16"><path d="M6 3 2.5 6.5 6 10M3 6.5h6a4 4 0 0 1 0 8H7"/></svg></button>
   <button id="redo" data-tip="redo"><svg viewBox="0 0 16 16"><path d="m10 3 3.5 3.5L10 10M13 6.5H7a4 4 0 0 0 0 8h2"/></svg></button>
   <button id="save" class="main" data-text="save"></button>
+  <button id="chatOpen"><svg viewBox="0 0 16 16"><path d="M2 3h12v8.500H7.500L4 14v-2.500H2zM5 6h6M5 8.500h4"/></svg></button>
 </header>
 
 <div class="left">
@@ -41,6 +42,7 @@
   <section id="picked">
     <h2 data-text="selection"></h2>
     <p id="pickedWhat"></p>
+    <p id="pickedBy" hidden></p>
     <ul id="pickedBlocks"></ul>
     <div class="actions" id="actions" style="display: none">
       <button data-act="swap" data-text="doSwap"></button>
@@ -49,6 +51,7 @@
       <button data-act="remove" data-text="doRemove"></button>
       <button data-act="clear" data-text="doClear"></button>
     </div>
+    <button id="before" class="link" data-text="before" data-tip="beforeTip" hidden></button>
   </section>
   <section id="journal">
     <h2 data-text="journal"></h2>
@@ -66,8 +69,23 @@
   <button data-key="ShiftLeft" data-tip="down" style="grid-area: n"><svg viewBox="0 0 16 16"><path d="M8 3v10M4 9l4 4 4-4"/></svg></button>
 </div>
 
+<div id="handles"></div>
 <footer class="hotbar" id="hotbar"></footer>
 <div id="tip" role="status"></div>
+
+<aside id="chat" aria-labelledby="chatTitle" hidden>
+  <div class="top">
+    <h2 id="chatTitle"></h2>
+    <button id="chatHide"><svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+  </div>
+  <p id="chatState" role="status"></p>
+  <ol id="talk" tabindex="0"></ol>
+  <form id="chatForm">
+    <span id="about" hidden></span>
+    <textarea id="words" rows="1" maxlength="20000"></textarea>
+    <button id="send" class="main"><svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button>
+  </form>
+</aside>
 
 <dialog id="blocks">
   <div class="head">
@@ -79,6 +97,7 @@
 
 <div id="toast" role="alert"></div>
 <script src="/scene.js"></script>
+<script src="/chat.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

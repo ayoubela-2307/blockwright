@@ -43,6 +43,8 @@ class Session:
         self.touched: List[tuple] = []               # (seq, positions)
         self.unseen: List[dict] = []                 # edits report() has not given yet
         self.selection: List[tuple] = []
+        self.selected_by, self.selected_label = "user", ""
+        self.proposed: List[tuple] = []              # the last selection made by Claude, while the user adjusts it
         self.saved_seq, self.saved_to = 0, None
         self._kept_seq, self._kept = 0, None         # last automatic copy
         self._ours = {path} if path else set()       # files this session may replace...
@@ -116,7 +118,8 @@ class Session:
         with self.lock:
             return {"id": self.id, "name": self.build.name, "event": self.first_event + len(self.events) - 1,
                     "states": self.states, "models": self.models, "textures": self.textures, "notes": self.notes,
-                    "selection": [list(c) for c in self.selection], "log": self.log[-60:], **self.blocks()}
+                    "selection": [list(c) for c in self.selection], "selected_by": self.selected_by,
+                    "selected_label": self.selected_label, "log": self.log[-60:], **self.blocks()}
 
     def blocks(self) -> dict:
         with self.lock:
@@ -280,10 +283,20 @@ class Session:
                            for z in range(lo[2], hi[2] + 1)}
             return self.edit(changes, author, op=op)
 
-    def select(self, cells) -> None:
+    def select(self, cells, author: str = "user", label: str = "", page: str = "") -> None:
+        """Change what is selected, in every page. `page`: the one it comes from."""
         with self.lock:
-            self.selection = sorted({tuple(int(v) for v in c) for c in cells})
-            self._emit({"type": "select", "cells": [list(c) for c in self.selection]})
+            cells = {tuple(int(v) for v in c) for c in cells}
+            if any(len(c) != 3 for c in cells):
+                raise ValueError("a cell is [x, y, z]")
+            self.selection = sorted(cells)
+            self.selected_by, self.selected_label = author, label if author == "claude" else ""
+            if author == "claude":
+                self.proposed = self.selection
+            elif not cells.intersection(self.proposed):
+                self.proposed = []                   # the user went elsewhere
+            self._emit({"type": "select", "cells": [list(c) for c in self.selection], "by": self.selected_by,
+                        "label": self.selected_label, "page": page})
 
     # --- for Claude ----------------------------------------------------------------------------
     def report(self, mark: bool = True, author: str = "claude") -> dict:
@@ -299,7 +312,10 @@ class Session:
                 held = [self.build.blocks.get(c, AIR) for c in sel]
                 picked = {"count": len(sel), "box": [[f(c[i] for c in sel) for i in range(3)] for f in (min, max)],
                           "blocks": collections.Counter(held).most_common(),
-                          "cells": [[list(c), s] for c, s in zip(sel, held)]}
+                          "cells": [[list(c), s] for c, s in zip(sel, held)], "by": self.selected_by}
+                if self.proposed and self.proposed != sel:
+                    picked["added"] = [list(c) for c in sorted(set(sel) - set(self.proposed))]
+                    picked["removed"] = [list(c) for c in sorted(set(self.proposed) - set(sel))]
             return {"name": self.build.name, "path": self.path, "seq": self.seq, "count": len(self.build.blocks),
                     "box": self.box(), "edits": edits, "selection": picked, "notes": self.notes, **self._flags()}
 

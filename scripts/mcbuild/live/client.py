@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 from typing import Optional
 
 from ..blockstate import AIR, normalize
@@ -94,9 +95,35 @@ class Live:
     def report(self, mark: bool = True) -> dict:
         return self.ask("/api/report", {"mark": mark})
 
-    def select(self, cells) -> None:
-        """Show cells to the user by selecting them in the page."""
-        self.ask("/api/select", {"cells": [list(c) for c in cells]})
+    def select(self, cells, label: str = "") -> None:
+        """Select cells in the page, for the user to see and adjust; `label` says what they are
+        ("the beams I would darken"). `selection` then gives the cells as the user left them."""
+        self.ask("/api/select", {"cells": [list(c) for c in cells], "label": label})
+
+    def say(self, text: str) -> None:
+        """Write in the chat of the page. Not needed when the page follows the session: what you
+        answer there shows by itself."""
+        self.ask("/api/say", {"text": text})
+
+    def link(self) -> bool:
+        """Let the page show the conversation of the Claude Code session that runs this."""
+        mine = os.environ.get("CLAUDE_CODE_SESSION_ID")
+        return bool(mine) and self.ask("/api/link", {"session": mine})["linked"]
+
+    def wait(self, timeout: Optional[float] = None) -> str:
+        """Wait until the user writes in the page: "message", "timeout", "closed" (the session
+        ended) or "taken" (something else already waits)."""
+        token, end = uuid.uuid4().hex, time.time() + timeout if timeout else None
+        while True:
+            left = 10.0 if end is None else min(10.0, end - time.time())
+            if left <= 0:
+                return "timeout"
+            try:
+                r = self.ask("/api/wait", {"token": token, "timeout": left}, timeout=60)
+            except NotRunning:
+                return "closed"
+            if r["ready"] or r["taken"]:
+                return "message" if r["ready"] else "taken"
 
     def save(self, path: Optional[str] = None) -> dict:
         return self.ask("/api/save", {"path": path} if path else {})
@@ -201,8 +228,21 @@ def print_status(live: Live, mark: bool = True, everything: bool = False) -> Non
     print(f"needs Minecraft {least or '1.20.1'} or later" + (f" because of {', '.join(recent[:8])}" if recent else "") +
           (f"; the user plays {r['plays']}" if r["plays"] else ""))
     s = r["selection"]
+    for m in r["messages"]:
+        cells = [tuple(c) for c in m["cells"]]
+        print("message from the user, written in the page:" + (f" (with {len(cells)} cell(s) selected)" if cells else ""))
+        print("  " + m["text"].replace("\n", "\n  "))
+        if cells and (not s or cells != [tuple(c) for c, _ in s["cells"]]):
+            print("  selected then: " + ", ".join(map(_cell, cells[:limit])) + (f" ... {len(cells) - limit} more" if len(cells) > limit else ""))
     if s:
-        print(f"selected: {s['count']} cell(s), {_cell(s['box'][0])} to {_cell(s['box'][1])}")
+        print(f"selected: {s['count']} cell(s), {_cell(s['box'][0])} to {_cell(s['box'][1])}" +
+              (", by you" if s["by"] == "claude" else ""))
+        if "added" in s:
+            print(f"  your selection, adjusted by the user: {len(s['added'])} added, {len(s['removed'])} removed")
+            for word in ("added", "removed"):
+                if s[word]:
+                    print(f"  {word}: " + ", ".join(map(_cell, s[word][:limit])) +
+                          (f" ... {len(s[word]) - limit} more" if len(s[word]) > limit else ""))
         for state, n in s["blocks"][:12]:
             print(f"  {n:5d}  {_bare(state)}")
         if s["count"] <= limit:
@@ -238,6 +278,10 @@ def add_commands(sub) -> None:
     s.add_argument("--json", action="store_true")
     v = todo.add_parser("save", help="write the schematic")
     v.add_argument("out", nargs="?")
+    w = todo.add_parser("wait", help="wait until the user writes in the page, then print the status (run it in the background)")
+    w.add_argument("--timeout", type=float, help="give up after this many seconds")
+    y = todo.add_parser("say", help="write in the chat of the page")
+    y.add_argument("text")
     todo.add_parser("undo", help="undo the last change")
     todo.add_parser("stop", help="save and close the session")
 
@@ -245,10 +289,14 @@ def add_commands(sub) -> None:
 def run(args) -> None:
     if args.todo == "serve":
         return serve(args.file, args.copy_to, args.port)
+    if not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")     # messages hold accents and emoji
     if args.todo == "open":
         lost = lost_work(args.file) if os.path.isfile(args.file) else None
         live = open_file(args.file, args.copy_to, args.port)
         print(live.url)
+        print("chat: the page shows this session; run `live wait` in the background to hear the user there"
+              if live.link() else "chat: run `live wait` to hear the user in the page, answer with `live say`")
         if lost:
             print(f"note: the last session on this file ended without saving; its work is in {lost}")
         for note in live.report(mark=False)["notes"]:
@@ -259,7 +307,19 @@ def run(args) -> None:
         live = connect()
     except NotRunning as e:
         raise ValueError(str(e)) from None
-    if args.todo == "status":
+    if args.todo == "wait":
+        live.link()
+        why = live.wait(args.timeout)
+        if why == "message":
+            print_status(live)
+            print("Answer, then run `live wait` again.")
+        else:
+            print({"timeout": "no message", "closed": "the live session is closed",
+                   "taken": "another `live wait` already listens: nothing to do"}[why])
+    elif args.todo == "say":
+        live.say(args.text)
+    elif args.todo == "status":
+        live.link()
         if args.json:
             print(json.dumps(live.report(not args.keep)))
         else:

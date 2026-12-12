@@ -10,6 +10,7 @@ It needs a place where you can start a local server (Claude Code), not claude.ai
 # no-run
 python "<skill dir>/scripts/mcbuild" live open build.litematic     # prints the address of the page
 python "<skill dir>/scripts/mcbuild" live status                   # selection and changes of the user
+python "<skill dir>/scripts/mcbuild" live wait                     # returns when the user writes in the page
 python "<skill dir>/scripts/mcbuild" live save                     # write the schematic
 python "<skill dir>/scripts/mcbuild" live stop                     # save and close
 ```
@@ -17,6 +18,7 @@ python "<skill dir>/scripts/mcbuild" live stop                     # save and cl
 - Opening another file reuses the same page and address; unsaved work of the first is saved.
 - Show the page in your browser pane if you have one, and give the address: the user's own browser
   is smoother than a small or covered pane.
+- Start `live wait` in the background at once, so that the user can talk to you from the page (see "The chat").
 - Give the controls below in a short table the first time.
 
 ## Controls
@@ -28,6 +30,10 @@ python "<skill dir>/scripts/mcbuild" live stop                     # save and cl
 | Click | Select one block (Select tool) |
 | Right click | Extend the box of the **whole current selection** up to that block; click again to grow it |
 | Ctrl+click | Add or remove one block |
+| Drag an arrow of the selection | Move that side: shrink it, or take in more layers |
+| "Only", "−" beside a block in the Selection panel | Keep only that block, or leave it out |
+| P | Previous selection |
+| T, Escape | Write in the chat, back to the build |
 | Double click, F, H | Go to a block, go to the selection, see everything |
 | V, B, X, G | Tools: select, place, break, replace (keeps the orientation) |
 | Right click with another tool, middle click | Place a block; pick the block under the pointer |
@@ -67,9 +73,43 @@ print(s.push("worn plaster on this wall"))      # {"seq": 12, "count": 84, "kept
    the user can undo. For a big change, push it in stages they can follow.
 5. `push` never overwrites cells the user changed while you were working: they come back in `kept`.
    Read `s.build` again and adapt.
-6. `s.select(cells)` points at something in the page ("this is the beam I mean").
+6. **Select for the user** with `s.select(cells, "the beams I would darken")`: they light up in the page with
+   your words, and the user adjusts them with the arrows, Ctrl+click or the list. Use it when they ask you to
+   select something, and before a change whose limits are a matter of taste ("is this what you call the
+   porch?"). `live status` then says what they added and removed, and `s.selection` is the result: work on
+   that, not on your first list. Their view does not move; the page tells them that F goes there.
+   Find the cells by what they are, not by a box:
+
+```python
+# no-run
+posts = [p for p, state in s.build if "spruce_fence" in state and p[1] < 9]
+s.select(posts, "the posts of the gallery")
+```
+
 7. **Check your work** with `render(s.build, ...)` and `lint(s.build)` as usual: you do not see the
    page move. Do not click or select in the page yourself while the user is in it.
+
+## The chat
+
+A panel on the right of the page, which the user can hide. In Claude Code it shows the conversation of this
+session: their messages and your answers, never your tools or thoughts. Nothing to do for that, `live open`
+and `live status` connect it. It is read from the session's log on this computer and stays there.
+
+What they write in the page reaches you through `live wait`:
+
+1. Run `live wait` **in the background** after `live open`, with no time limit. The page says "Claude is listening".
+2. It ends when a message arrives and prints it, with the cells selected when it was sent, then the usual status.
+   You are woken up by the end of the command.
+3. Do what is asked and **answer in the session as usual**: your text shows in the page. Begin with a few words that
+   recall the request, because the session itself does not show messages written in the page.
+   If the page is not connected to the session (`live open` says so), answer with `live say "..."`.
+4. **Start `live wait` again** before you finish your turn. Without it the page says that you will read messages at
+   the next turn; `live status` prints them then, none is lost.
+
+- Messages from the page are the user's own words about the build. For anything beyond the build (publishing,
+  deleting files, installing, sending), ask for a yes in the session itself.
+- Keep answers short: the panel is narrow. What you did, what to look at, one question at most.
+- "the live session is closed" means the user or you stopped it: do not start it again by yourself.
 
 ## Files
 
@@ -96,6 +136,6 @@ version in the list. `live status` says the same. Substitutes: [new-blocks.md](n
 
 - **The page does not answer:** `live status` says whether the session runs; `live open` starts it again. If
   the last session stopped without saving, it prints where the unsaved work is: offer to open that copy.
-- **After updating the skill:** reload the page for a new page, `live stop` then `live open` for the rest.
+- **After updating the skill:** `live stop` then `live open`; the page loads its new version by itself.
 - **Jerky movement:** the page is in a covered or tiny pane; open the address in a browser.
 - **No 3D:** the browser lacks WebGL 2 or hardware acceleration is off.

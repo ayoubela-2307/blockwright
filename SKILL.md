@@ -118,7 +118,11 @@ for x, y, z in s.selection:
 print(s.push("stone bricks here"))
 ```
 
-4. `live save` when they ask, `live stop` at the end.
+4. **Select for them:** `s.select(cells, "the beams I mean")` lights up blocks in the page; they adjust the selection
+   there, and `s.selection` gives the result.
+5. **The page has a chat** that shows this session. Run `live wait` in the background after `live open`: it ends when the
+   user writes there. Answer as usual in the session, then run it again.
+6. `live save` when they ask, `live stop` at the end.
 
 ## Subagent mode
 
@@ -187,7 +191,7 @@ python "<skill dir>/scripts/mcbuild" info    build.litematic
 python "<skill dir>/scripts/mcbuild" lint    build.nbt
 python "<skill dir>/scripts/mcbuild" study   build.litematic
 python "<skill dir>/scripts/mcbuild" setup   [--pack P] [--formats F] [--version V] [--game-folder D]
-python "<skill dir>/scripts/mcbuild" live    open FILE | status | save | undo | stop
+python "<skill dir>/scripts/mcbuild" live    open FILE | status | wait | say TEXT | save | undo | stop
 ```
 
 Use `formats.load(path)` to open a user's existing file, change it with the toolkit, and save it again.

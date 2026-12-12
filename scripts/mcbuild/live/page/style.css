@@ -90,15 +90,86 @@ dialog::backdrop { background: #0a0f1280; }
 #toast.on { opacity: 1; }
 .float { position: fixed; z-index: 5; background: #0d1316; border-radius: 6px; padding: 4px 9px; font-size: 12.5px; pointer-events: none; max-width: 240px; }
 
-@media (max-width: 760px) {
-  .bar { right: 60px; }
-  #state { display: none; }
-  #needs { position: fixed; top: 70px; left: 70px; background: var(--panel); }
-  #side { top: 64px; display: none; }
-  #side.open { display: flex; }
-  #toggle { display: block; }
-  .keys { bottom: 84px; }
-  #tip { bottom: 168px; }
-}
+/* the chat takes a column on the right; everything else moves over */
+#chat { position: fixed; top: 0; right: 0; bottom: 0; width: 350px; display: flex; flex-direction: column; background: #182026; border-left: 1px solid var(--line); z-index: 2; }
+#chat[hidden] { display: none; }
+#chat .top { display: flex; justify-content: space-between; align-items: center; padding: 12px 10px 0 16px; }
+#chat .top h2 { margin: 0; font-size: 14px; }
+#chat .top button { background: none; border-color: transparent; padding: 6px; }
+#chatState { margin: 0; padding: 2px 16px 10px; color: var(--soft); font-size: 12.5px; border-bottom: 1px solid var(--line); }
+#chatState::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin: 0 7px 1px 0; background: #6b7a80; }
+#chatState.on::before { background: #7fca8a; }
+#chatState.busy::before { background: var(--claude); animation: pulse 1.2s infinite alternate; }
+@keyframes pulse { to { opacity: .25; } }
+#talk { flex: 1; overflow: auto; list-style: none; margin: 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; overscroll-behavior: contain; }
+#talk > li { max-width: 100%; }
+#talk > .you { align-self: flex-end; max-width: 88%; background: #24465a; border-radius: 10px; padding: 8px 12px; }
+#talk > .hint { color: var(--soft); }
+#talk small { display: block; color: var(--soft); font-size: 11.5px; margin-top: 4px; }
+#talk .you small { color: #b4cfdd; }
+.prose { overflow-wrap: anywhere; }
+.prose > * { margin: 0 0 8px; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h3 { font-size: 14px; font-weight: 650; margin-top: 12px; }
+.prose ul, .prose ol { padding-left: 20px; }
+.prose ul { list-style: disc; }
+.prose li { margin: 3px 0; }
+.prose a { color: var(--you); }
+.prose code { background: #0d1316; border-radius: 4px; padding: 1px 5px; font: 12.5px ui-monospace, Consolas, monospace; }
+.prose pre { background: #0d1316; border-radius: 6px; padding: 8px 10px; overflow: auto; }
+.prose pre code { padding: 0; background: none; overflow-wrap: normal; }
+.prose .wide { overflow: auto; }
+.prose table { border-collapse: collapse; font-size: 12.5px; }
+.prose td, .prose th { border: 1px solid var(--line); padding: 4px 7px; text-align: left; vertical-align: top; }
+.prose hr { border: 0; border-top: 1px solid var(--line); }
+#chatForm { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; padding: 10px 12px 12px; border-top: 1px solid var(--line); }
+#about { grid-column: 1 / -1; justify-self: start; font-size: 12.5px; color: var(--you); }
+#about[hidden] { display: none; }
+#words { resize: none; min-height: 38px; background: var(--panel-2); color: inherit; font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 8px 11px; }
+#send { background: var(--go); color: #241a05; border-color: transparent; padding: 9px; border-radius: 8px; }
+#send:hover { background: #f7d07e; }
+#chatOpen { position: relative; }
+#chatOpen[aria-pressed=true] { background: var(--text); color: #182026; }
+#chatOpen:not([data-count=""])::after { content: attr(data-count); position: absolute; right: -5px; top: -7px; background: var(--claude); color: #2a130a; border-radius: 9px; padding: 0 6px; font: 600 11px/17px system-ui; }
+
+body.chatting #view { width: calc(100% - 350px); }
+body.chatting .bar { right: 640px; }
+body.chatting #side, body.chatting .keys { right: 360px; }
+body.chatting #toggle { right: 366px; }
+body.chatting .hotbar, body.chatting #tip, body.chatting #toast { left: calc(50% - 175px); max-width: calc(100vw - 370px); }
+
+/* arrows that move the sides of the selection */
+#handles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+#handles button { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px; padding: 0; border-radius: 50%; pointer-events: auto; touch-action: none; cursor: grab;
+  background: #eaf6ff; color: #12384f; border: 2px solid var(--mine, var(--you)); display: grid; place-items: center; }
+#handles button:hover, #handles button.held { background: var(--mine, var(--you)); }
+#handles button.held { cursor: grabbing; }
+#handles button[hidden] { display: none; }
+#handles svg { width: 14px; height: 14px; stroke-width: 2.2; }
+#handles button.held::after { content: attr(data-by); position: absolute; left: 30px; background: #0d1316; color: var(--text); border-radius: 6px; padding: 2px 7px; font: 600 12px system-ui; white-space: nowrap; }
+
+#pickedBy { margin: 6px 0 0; border-left: 3px solid var(--claude); padding-left: 9px; }
+#pickedBy b { color: var(--claude); font-weight: 600; }
+#pickedBy small { display: block; color: var(--soft); }
+#pickedBlocks li { align-items: center; }
+#pickedBlocks b { flex: 1; min-width: 0; }
+#pickedBlocks button { padding: 1px 7px; font-size: 12px; background: none; color: var(--soft); flex: none; }
+#pickedBlocks button:hover { color: var(--text); }
+.link { background: none; border: 0; padding: 0; margin-top: 10px; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; }
+button.link:hover:not(:disabled) { background: none; color: var(--text); }
+.link[hidden], #pickedBy[hidden] { display: none; }
+
+/* the width left beside the chat decides, not the window: see layout() */
+body.tight .keys { bottom: 84px; }
+body.tight #tip { bottom: 168px; }
+body.narrow .bar { right: 60px; }
+body.narrow.chatting .bar { right: 410px; }
+body.narrow #state { display: none; }
+body.narrow #needs { position: fixed; top: 70px; left: 70px; background: var(--panel); }
+body.narrow #side { top: 64px; display: none; }
+body.narrow #side.open { display: flex; }
+body.narrow #toggle { display: block; }
+body.covered #chat { width: 100%; z-index: 6; }
+body.covered.chatting #view { width: 100%; }
 @media (max-height: 560px) { .layers { display: none; } }
-@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } #chatState::before { animation: none !important; } }

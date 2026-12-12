@@ -63,11 +63,13 @@ Files target the latest Minecraft Java by default; ask for an older version (e.g
 
 ### Edit together, in 3D
 
-<img src="docs/gallery/live_editor.png" alt="The live 3D editor: a Japanese house, a selection, the list of changes">
+<img src="docs/gallery/live_editor.png" alt="The live 3D editor: a Japanese house, blocks selected by Claude, and the chat">
 
 Ask Claude to open the build in 3D. A page in your browser shows it with your textures: turn around
 it, look inside layer by layer, select, place, break or replace blocks. Claude sees your selection
-and each of your changes, and what you ask in the chat appears in the page at once. Undo, redo and
+and each of your changes, and what you ask in the chat appears in the page at once. Claude can also select
+blocks for you, and you adjust its selection with arrows before saying what to do. The chat with Claude sits beside
+the build, so you never leave the page; hide it when you want room. Undo, redo and
 saving are there too, and your original file is never overwritten. Everything stays on your computer.
 
 ### Your textures, your game
