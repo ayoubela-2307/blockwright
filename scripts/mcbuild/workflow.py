@@ -9,30 +9,51 @@ from .formats.structure import STRUCTURE_BLOCK_LIMIT
 from .lint import lint
 from .render import render
 
+FORMATS = ("schem", "litematic", "nbt")
+
 
 def auto_scale(size) -> int:
     w, h, l = size
     return max(2, min(16, 900 // max(1, w + l + h)))
 
 
+def shared_folder() -> str:
+    """The one folder that collects every build: schematics at the top, build scripts in
+    scripts/, renders in previews/. ~/Blockwright, or the BLOCKWRIGHT_DIR variable."""
+    return os.environ.get("BLOCKWRIGHT_DIR") or os.path.join(os.path.expanduser("~"), "Blockwright")
+
+
 def finish(build: Build, base: str, views: Sequence[str] = ("sw", "ne"), scale: Optional[int] = None,
-           version: Optional[str] = None, cut=None, pack: Optional[str] = None) -> dict:
+           version: Optional[str] = None, cut=None, pack: Optional[str] = None,
+           formats: Sequence[str] = FORMATS) -> dict:
     """Write <base>.schem, .litematic and (if it fits a structure block) .nbt, render
     <base>_<view>.png for each view, lint, print a short summary and return
-    {"files", "images", "issues", "notes", "size", "blocks"}."""
+    {"files", "images", "issues", "notes", "size", "blocks"}. A bare name ("cabin") writes to
+    shared_folder(), with the renders in previews/; a path writes everything there.
+    formats: only these, e.g. ("litematic",)."""
     from .render import VIEWS
     if isinstance(views, str):
         views = (views,)
     bad = [v for v in views if v not in VIEWS]
     if bad:
         raise ValueError(f"unknown view(s) {', '.join(map(repr, bad))}; use {', '.join(VIEWS)}")
+    if isinstance(formats, str):
+        formats = (formats,)
+    wrong = [f for f in formats if f not in FORMATS]
+    if wrong or not formats:
+        raise ValueError(f"unknown format(s) {', '.join(map(repr, wrong))}; use {', '.join(FORMATS)}")
     final = finalize(build)
     (_, size) = final.bounds()
     w, h, l = size
-    folder = os.path.dirname(os.path.abspath(base))
-    os.makedirs(folder, exist_ok=True)
+    picture = base
+    if not os.path.dirname(base):
+        name, root = base, shared_folder()
+        base, picture = os.path.join(root, name), os.path.join(root, "previews", name)
+        os.makedirs(os.path.join(root, "scripts"), exist_ok=True)
+    for path in (base, picture):
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     notes, files, images = [], [], []
-    for ext in ("schem", "litematic", "nbt"):
+    for ext in formats:
         if ext == "nbt" and max(size) > STRUCTURE_BLOCK_LIMIT:
             notes.append(f".nbt skipped: {w}x{h}x{l} is larger than a structure block "
                          f"({STRUCTURE_BLOCK_LIMIT} per side); use .schem or .litematic")
@@ -42,7 +63,7 @@ def finish(build: Build, base: str, views: Sequence[str] = ("sw", "ne"), scale: 
         files.append(path)
     scale = scale or auto_scale(size)
     for view in views:
-        images.append(render(final, f"{base}_{view}.png", view=view, scale=scale, pack=pack, cut=cut))
+        images.append(render(final, f"{picture}_{view}.png", view=view, scale=scale, pack=pack, cut=cut))
     issues = lint(final, pack=pack)
     blocks = sum(1 for _ in final)
     result = {"files": files, "images": images, "issues": issues, "notes": notes,

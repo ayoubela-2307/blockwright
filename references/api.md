@@ -146,7 +146,8 @@ paint.weather(b, "white_wool", pale)
 
 ## Finishing and checking
 
-`workflow.finish(build, base, views=('sw', 'ne'), scale=None, version=None, cut=None, pack=None)` — finalize, save `<base>.schem`, `.litematic` and (≤ 48 per side) `.nbt`, render `<base>_<view>.png`, lint, print a summary; returns `{"files", "images", "issues", "notes", "size", "blocks"}`. `cut="y:12"` keeps layers up to 12 above the bottom (also `x:` and `z:`).
+`workflow.finish(build, base, views=('sw', 'ne'), scale=None, version=None, cut=None, pack=None, formats=('schem', 'litematic', 'nbt'))` — `base` is a bare name (`"cabin"`: the shared folder, renders in its `previews/`) or a path. Finalize, save `<base>.schem`, `.litematic` and (≤ 48 per side) `.nbt`, render `<base>_<view>.png`, lint, print a summary; returns `{"files", "images", "issues", "notes", "size", "blocks"}`. `cut="y:12"` keeps layers up to 12 above the bottom (also `x:` and `z:`).
+`workflow.shared_folder()` — the folder that collects every build: `~/Blockwright`, or `BLOCKWRIGHT_DIR` if set.
 `lint.lint(build, pack=None)` — list of `Issue(kind, message, where)`; kinds `flat_wall`, `flat_roof`, `floating`, `unknown_block`, `log_infill` (a panel of horizontal bark logs), `door_step` (a door a block above the ground: add a stair), `door_blocked`. Blocks newer than the bundled pack (e.g. poplar, 26.x) count as unknown unless `pack=` is the user's pack or client jar; `finish(pack=...)` passes it on.
 `connect.finalize(build)` — the copy with connections and shapes fixed (done for you by `finish`).
 

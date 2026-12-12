@@ -65,6 +65,33 @@ class WorkflowTests(unittest.TestCase):
             r = finish(b, os.path.join(d, "box"), views="top", scale=2)
             self.assertEqual(len(r["images"]), 1)
 
+    def test_bare_name_goes_to_the_shared_folder(self):
+        from unittest import mock
+        b = Build("hut")
+        b.fill(0, 0, 0, 2, 2, 2, "stone")
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"BLOCKWRIGHT_DIR": d}):
+            r = finish(b, "hut", scale=2)
+            self.assertEqual(sorted(os.listdir(d)), ["hut.litematic", "hut.nbt", "hut.schem", "previews", "scripts"])
+            self.assertEqual(sorted(os.listdir(os.path.join(d, "previews"))), ["hut_ne.png", "hut_sw.png"])
+            self.assertTrue(all(os.path.isfile(f) for f in r["files"] + r["images"]))
+
+    def test_shared_folder_defaults_to_home(self):
+        from unittest import mock
+        from mcbuild.workflow import shared_folder
+        with mock.patch.dict(os.environ):
+            os.environ.pop("BLOCKWRIGHT_DIR", None)
+            self.assertEqual(shared_folder(), os.path.join(os.path.expanduser("~"), "Blockwright"))
+
+    def test_only_the_wanted_formats(self):
+        b = Build("wall")
+        b.fill(0, 0, 0, 59, 2, 2, "stone")
+        with tempfile.TemporaryDirectory() as d:
+            r = finish(b, os.path.join(d, "wall"), scale=2, formats="litematic")
+            self.assertEqual([os.path.basename(f) for f in r["files"]], ["wall.litematic"])
+            self.assertEqual(r["notes"], [])
+            with self.assertRaisesRegex(ValueError, "obj"):
+                finish(b, os.path.join(d, "wall"), formats=("obj",))
+
 
 if __name__ == "__main__":
     unittest.main()

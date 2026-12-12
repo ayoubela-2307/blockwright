@@ -23,7 +23,8 @@ margin of plain ground on every side: the main agent adds paths and joins the pa
 Deliver:
 1. A Python file defining `make_part() -> Build` that builds only your part at local
    coordinates, deterministic (fixed seeds), with no file writes inside it.
-2. Run `finish(make_part(), "out/<part>")`, look at both renders, go through
+2. Save that file as {scripts_dir}/<scene>_parts/<part>.py and write its renders next to it:
+   `finish(make_part(), "{scripts_dir}/<scene>_parts/<part>", formats="litematic")`. Create no other folder. Look at both renders, go through
    references/critique-checklist.md, fix and re-run at least once.
 3. Reply with the file path, the render paths, the size, and one line on anything the main
    agent must know (door position, where the path should arrive).

@@ -5,10 +5,29 @@ description: Design and build beautiful Minecraft structures (houses, towers, ca
 
 # Blockwright: Minecraft builds that look good
 
-You write a short Python script with the `mcbuild` toolkit in `scripts/`, run it, look at the
-renders, fix what the critique finds, and hand over the files. Python 3.8+ only, no packages
+You build with the `mcbuild` Python toolkit in `scripts/`: write a short script, run it, look at
+the renders, fix what the critique finds. **The user gets the schematic; the script is only your
+tool.** Python 3.8+ only, no packages
 to install. Below, `<skill dir>` means the folder that contains this SKILL.md: use its
 absolute path.
+
+## Where files go
+
+Everything goes into **one shared folder** for all builds, `~/Blockwright` (the `BLOCKWRIGHT_DIR`
+variable changes it). Never create a folder per build or write into the user's project.
+
+```text
+~/Blockwright/
+  cabin.litematic, castle.litematic ...   the schematics, directly here
+  scripts/                                build scripts and helper files, e.g. scripts/cabin.py
+  previews/                               renders
+```
+
+- `finish(b, "cabin")` with a bare name does this by itself.
+- Give each new build its own clear name and check the folder first: the same name replaces the
+  earlier build. Reuse the name only when you correct that same build.
+- Where files must be handed over through a given output folder (claude.ai), set `BLOCKWRIGHT_DIR`
+  to a work folder and copy only the schematic and the renders to the output folder.
 
 ## Before building
 
@@ -34,7 +53,7 @@ You build everything yourself in one script. Best for one or a few buildings (up
    stairs, logs, doors or anything with properties.
 2. **Plan** in a few lines: footprint, heights, volumes, palette (from the style file),
    signature details, surroundings.
-3. **Write the script** (in the user's working folder, e.g. `builds/<name>.py`):
+3. **Write the script** as `~/Blockwright/scripts/<name>.py`:
 
 ```python
 # no-run
@@ -45,17 +64,19 @@ from mcbuild.families import family
 
 b = Build("cabin")
 # terrain, foundation, walls, frame, openings, roof, details, surroundings
-result = finish(b, "out/cabin")          # saves .schem .litematic (.nbt) + renders + lint
+result = finish(b, "cabin")              # ~/Blockwright/cabin.* + previews/ + lint
 ```
 
-4. **Run it, then critique the renders.** Open both PNGs (`out/<name>_sw.png`,
-   `out/<name>_ne.png`), read the lint lines, and go through
+4. **Run it, then critique the renders.** Open both PNGs (`previews/<name>_sw.png`,
+   `previews/<name>_ne.png`), read the lint lines, and go through
    [references/critique-checklist.md](references/critique-checklist.md). Use
    `cut="y:N"` or a side view (`views=("south",)`) to check interiors and arches, and
    render the four elevations at scale 12+ to see doors and frames as a player would.
 5. **Fix and re-run** at least once. Stop when the checklist passes, not when the script runs.
-6. **Hand over:** the file paths, the renders, size and block count, which file to use
-   for which mod (`.schem` for WorldEdit/FAWE `//schem load`, `.litematic` for Litematica,
+6. **Hand over the schematic itself** (send the file if you can, and give its path), the renders,
+   size and block count. Never present the script as the result, and do not mention it unless asked.
+   If you know which mod they use, save and hand over only that format (`formats="litematic"`);
+   otherwise say which file is for which mod (`.schem` for WorldEdit/FAWE `//schem load`, `.litematic` for Litematica,
    `.nbt` for a structure block; `.nbt` is skipped above 48 blocks per side), and one or two
    variations they could ask for. Offer a cut view (`cut="y:N"`) if the build has interiors.
 
@@ -135,4 +156,4 @@ Use `formats.load(path)` to open a user's existing file, change it with the tool
   See principles §9–11.
 - **Respect the asked material:** if the user names a main wood or stone, use it everywhere
   it fits; no default cobblestone mix on wooden builds.
-- Keep the build script; the user may want changes later.
+- Keep the build script in `~/Blockwright/scripts/`, without talking about it: you need it for later changes.

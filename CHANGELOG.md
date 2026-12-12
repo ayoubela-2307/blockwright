@@ -9,6 +9,7 @@ Techniques learnt from studying professional builds and building guides.
 - `elements.machicolation` and `machicolation_ring`: corbelled tower heads.
 - `nature.crag`, `nature.rock_slopes`, `nature.undergrowth`: rocky hills, rock only where it is steep, planting in drifts.
 - Principles section 12, checklist, castle and tower recipes updated; the gallery castle is rebuilt.
+- One shared folder for every build (`~/Blockwright`, or `BLOCKWRIGHT_DIR`): schematics at the top, scripts in `scripts/`, renders in `previews/`; `finish(..., formats=)` saves only the wanted formats; the schematic is the deliverable, not the script.
 - Fixed: the tips of large spruces could float.
 
 ## 0.2.0 (2026-12-10)
