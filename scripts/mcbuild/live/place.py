@@ -74,6 +74,10 @@ def oriented(state: str, face: str, frac, looking: str) -> str:
         p = {"facing": OPPOSITE[looking]}
     elif s.endswith(("_rod", "amethyst_cluster")):
         p = {"facing": face}
+    elif s in ("icicle", "pointed_dripstone", "sulfur_spike"):
+        p = {"thickness": "tip", "vertical_direction": "down" if face == "down" else "up"}
+    elif s == "ice_crystal":
+        p = {"facing": face}
     elif s.endswith("leaves"):
         p = {"persistent": "true"}
     elif s in TALL_PLANTS:

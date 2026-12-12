@@ -1,0 +1,1402 @@
+{
+"block/acacia_hanging_sign": [
+155,
+87,
+62
+],
+"block/acacia_sign": [
+157,
+90,
+54
+],
+"block/anvil": [
+69,
+69,
+69
+],
+"block/bamboo_hanging_sign": [
+180,
+164,
+85
+],
+"block/bamboo_sign": [
+208,
+187,
+88
+],
+"block/bed_down": [
+162,
+131,
+79
+],
+"block/bed_head_north": [
+175,
+162,
+138
+],
+"block/birch_hanging_sign": [
+176,
+158,
+111
+],
+"block/birch_sign": [
+195,
+180,
+132
+],
+"block/black_bed_foot_east": [
+77,
+62,
+42
+],
+"block/black_bed_foot_south": [
+82,
+66,
+43
+],
+"block/black_bed_foot_up": [
+34,
+34,
+39
+],
+"block/black_bed_foot_west": [
+77,
+62,
+42
+],
+"block/black_bed_head_east": [
+125,
+112,
+91
+],
+"block/black_bed_head_up": [
+120,
+122,
+124
+],
+"block/black_bed_head_west": [
+125,
+112,
+91
+],
+"block/black_shulker_box": [
+25,
+25,
+30
+],
+"block/black_stained_glass_pane_top": [
+24,
+24,
+24
+],
+"block/blue_bed_foot_east": [
+93,
+86,
+102
+],
+"block/blue_bed_foot_south": [
+96,
+87,
+98
+],
+"block/blue_bed_foot_up": [
+65,
+90,
+185
+],
+"block/blue_bed_foot_west": [
+93,
+86,
+101
+],
+"block/blue_bed_head_east": [
+133,
+124,
+120
+],
+"block/blue_bed_head_up": [
+135,
+147,
+188
+],
+"block/blue_bed_head_west": [
+133,
+124,
+121
+],
+"block/blue_shulker_box": [
+44,
+46,
+140
+],
+"block/blue_stained_glass_pane_top": [
+49,
+74,
+171
+],
+"block/brittle_ice_0": [
+146,
+183,
+253
+],
+"block/brittle_ice_1": [
+145,
+183,
+253
+],
+"block/brittle_ice_2": [
+145,
+181,
+251
+],
+"block/brittle_ice_3": [
+140,
+175,
+247
+],
+"block/brown_bed_foot_east": [
+118,
+85,
+48
+],
+"block/brown_bed_foot_south": [
+120,
+86,
+49
+],
+"block/brown_bed_foot_up": [
+139,
+88,
+51
+],
+"block/brown_bed_foot_west": [
+118,
+85,
+48
+],
+"block/brown_bed_head_east": [
+146,
+123,
+94
+],
+"block/brown_bed_head_up": [
+165,
+145,
+130
+],
+"block/brown_bed_head_west": [
+146,
+124,
+94
+],
+"block/brown_shulker_box": [
+106,
+66,
+36
+],
+"block/brown_stained_glass_pane_top": [
+98,
+74,
+49
+],
+"block/calcite_pillar_side": [
+217,
+218,
+216
+],
+"block/calcite_pillar_top": [
+221,
+222,
+219
+],
+"block/cherry_hanging_sign": [
+189,
+130,
+136
+],
+"block/cherry_sign": [
+204,
+158,
+155
+],
+"block/chiseled_cinnabar": [
+147,
+55,
+55
+],
+"block/chiseled_packed_ice": [
+137,
+168,
+238
+],
+"block/chiseled_soulshale": [
+33,
+78,
+79
+],
+"block/chiseled_sulfur": [
+187,
+170,
+91
+],
+"block/cinnabar": [
+152,
+83,
+78
+],
+"block/cinnabar_bricks": [
+148,
+56,
+54
+],
+"block/crimson_hanging_sign": [
+122,
+57,
+87
+],
+"block/crimson_sign": [
+101,
+47,
+67
+],
+"block/cyan_bed_foot_east": [
+75,
+105,
+82
+],
+"block/cyan_bed_foot_south": [
+80,
+105,
+80
+],
+"block/cyan_bed_foot_up": [
+18,
+155,
+154
+],
+"block/cyan_bed_foot_west": [
+75,
+105,
+82
+],
+"block/cyan_bed_head_east": [
+124,
+133,
+110
+],
+"block/cyan_bed_head_up": [
+116,
+171,
+171
+],
+"block/cyan_bed_head_west": [
+124,
+134,
+112
+],
+"block/cyan_shulker_box": [
+20,
+121,
+135
+],
+"block/cyan_stained_glass_pane_top": [
+74,
+123,
+147
+],
+"block/dark_oak_hanging_sign": [
+68,
+56,
+42
+],
+"block/dark_oak_sign": [
+64,
+42,
+20
+],
+"block/debug": [
+133,
+148,
+153
+],
+"block/debug2": [
+124,
+120,
+118
+],
+"block/destroy_oit_stage_0": [
+0,
+0,
+0
+],
+"block/destroy_oit_stage_1": [
+0,
+0,
+0
+],
+"block/destroy_oit_stage_2": [
+0,
+0,
+0
+],
+"block/destroy_oit_stage_3": [
+0,
+0,
+0
+],
+"block/destroy_oit_stage_4": [
+0,
+0,
+0
+],
+"block/destroy_oit_stage_5": [
+0,
+0,
+0
+],
+"block/destroy_oit_stage_6": [
+0,
+0,
+0
+],
+"block/destroy_oit_stage_7": [
+0,
+0,
+0
+],
+"block/destroy_oit_stage_8": [
+0,
+0,
+0
+],
+"block/destroy_oit_stage_9": [
+0,
+0,
+0
+],
+"block/gray_bed_foot_east": [
+106,
+97,
+75
+],
+"block/gray_bed_foot_south": [
+109,
+98,
+74
+],
+"block/gray_bed_foot_up": [
+95,
+110,
+114
+],
+"block/gray_bed_foot_west": [
+106,
+97,
+75
+],
+"block/gray_bed_head_east": [
+139,
+129,
+107
+],
+"block/gray_bed_head_up": [
+149,
+157,
+158
+],
+"block/gray_bed_head_west": [
+139,
+129,
+107
+],
+"block/gray_shulker_box": [
+55,
+59,
+62
+],
+"block/gray_stained_glass_pane_top": [
+74,
+74,
+74
+],
+"block/green_bed_foot_east": [
+99,
+93,
+41
+],
+"block/green_bed_foot_south": [
+102,
+94,
+43
+],
+"block/green_bed_foot_up": [
+92,
+124,
+21
+],
+"block/green_bed_foot_west": [
+99,
+93,
+41
+],
+"block/green_bed_head_east": [
+136,
+128,
+90
+],
+"block/green_bed_head_up": [
+144,
+158,
+120
+],
+"block/green_bed_head_west": [
+137,
+129,
+90
+],
+"block/green_shulker_box": [
+79,
+101,
+32
+],
+"block/green_stained_glass_pane_top": [
+98,
+123,
+49
+],
+"block/ice_crystal": [
+165,
+196,
+252
+],
+"block/icicle_base": [
+156,
+187,
+248
+],
+"block/icicle_frustum": [
+152,
+184,
+247
+],
+"block/icicle_middle": [
+158,
+188,
+248
+],
+"block/icicle_side": [
+164,
+195,
+252
+],
+"block/icicle_tip": [
+182,
+205,
+251
+],
+"block/icicle_tip_merge": [
+160,
+189,
+248
+],
+"block/icicle_top": [
+142,
+180,
+250
+],
+"block/jigsaw_bottom": [
+34,
+27,
+37
+],
+"block/jigsaw_lock": [
+45,
+38,
+47
+],
+"block/jigsaw_side": [
+62,
+54,
+63
+],
+"block/jigsaw_top": [
+80,
+70,
+81
+],
+"block/jukebox_bottom": [
+86,
+53,
+34
+],
+"block/jungle_hanging_sign": [
+149,
+120,
+80
+],
+"block/jungle_sign": [
+150,
+109,
+73
+],
+"block/light_blue_bed_foot_east": [
+83,
+119,
+127
+],
+"block/light_blue_bed_foot_south": [
+87,
+118,
+122
+],
+"block/light_blue_bed_foot_up": [
+41,
+158,
+214
+],
+"block/light_blue_bed_foot_west": [
+83,
+119,
+127
+],
+"block/light_blue_bed_head_east": [
+128,
+140,
+133
+],
+"block/light_blue_bed_head_up": [
+125,
+179,
+209
+],
+"block/light_blue_bed_head_west": [
+128,
+140,
+133
+],
+"block/light_blue_shulker_box": [
+49,
+164,
+212
+],
+"block/light_blue_stained_glass_pane_top": [
+98,
+147,
+209
+],
+"block/light_gray_bed_foot_east": [
+121,
+108,
+80
+],
+"block/light_gray_bed_foot_south": [
+122,
+107,
+78
+],
+"block/light_gray_bed_foot_up": [
+144,
+146,
+137
+],
+"block/light_gray_bed_foot_west": [
+121,
+107,
+80
+],
+"block/light_gray_bed_head_east": [
+147,
+135,
+110
+],
+"block/light_gray_bed_head_up": [
+168,
+170,
+166
+],
+"block/light_gray_bed_head_west": [
+148,
+135,
+111
+],
+"block/light_gray_shulker_box": [
+124,
+124,
+115
+],
+"block/light_gray_stained_glass_pane_top": [
+147,
+147,
+147
+],
+"block/lime_bed_foot_east": [
+112,
+133,
+41
+],
+"block/lime_bed_foot_south": [
+114,
+131,
+43
+],
+"block/lime_bed_foot_up": [
+121,
+194,
+27
+],
+"block/lime_bed_foot_west": [
+112,
+133,
+41
+],
+"block/lime_bed_head_east": [
+142,
+146,
+90
+],
+"block/lime_bed_head_up": [
+158,
+195,
+121
+],
+"block/lime_bed_head_west": [
+142,
+147,
+91
+],
+"block/lime_shulker_box": [
+100,
+173,
+23
+],
+"block/lime_stained_glass_pane_top": [
+123,
+197,
+24
+],
+"block/magenta_bed_foot_east": [
+143,
+74,
+102
+],
+"block/magenta_bed_foot_south": [
+143,
+76,
+99
+],
+"block/magenta_bed_foot_up": [
+185,
+59,
+175
+],
+"block/magenta_bed_foot_west": [
+143,
+74,
+102
+],
+"block/magenta_bed_head_east": [
+157,
+117,
+120
+],
+"block/magenta_bed_head_up": [
+189,
+133,
+186
+],
+"block/magenta_bed_head_west": [
+158,
+117,
+121
+],
+"block/magenta_shulker_box": [
+174,
+54,
+164
+],
+"block/magenta_stained_glass_pane_top": [
+171,
+74,
+209
+],
+"block/mangrove_hanging_sign": [
+111,
+56,
+53
+],
+"block/mangrove_sign": [
+112,
+55,
+47
+],
+"block/nether_portal": [
+89,
+12,
+192
+],
+"block/oak_hanging_sign": [
+156,
+129,
+83
+],
+"block/oak_sign": [
+154,
+124,
+74
+],
+"block/open_eyeblossom_emissive": [
+238,
+138,
+38
+],
+"block/orange_bed_foot_east": [
+174,
+99,
+32
+],
+"block/orange_bed_foot_south": [
+171,
+99,
+34
+],
+"block/orange_bed_foot_up": [
+250,
+127,
+22
+],
+"block/orange_bed_foot_west": [
+174,
+99,
+32
+],
+"block/orange_bed_head_east": [
+173,
+130,
+86
+],
+"block/orange_bed_head_up": [
+219,
+161,
+114
+],
+"block/orange_bed_head_west": [
+174,
+130,
+86
+],
+"block/orange_poplar_leaves": [
+188,
+86,
+24
+],
+"block/orange_shulker_box": [
+234,
+106,
+9
+],
+"block/orange_stained_glass_pane_top": [
+209,
+123,
+49
+],
+"block/packed_ice_bricks": [
+133,
+166,
+237
+],
+"block/pale_oak_hanging_sign": [
+209,
+201,
+203
+],
+"block/pale_oak_sign": [
+206,
+196,
+194
+],
+"block/pink_bed_foot_east": [
+163,
+94,
+92
+],
+"block/pink_bed_foot_south": [
+161,
+94,
+89
+],
+"block/pink_bed_foot_up": [
+241,
+132,
+167
+],
+"block/pink_bed_foot_west": [
+163,
+94,
+92
+],
+"block/pink_bed_head_east": [
+168,
+127,
+115
+],
+"block/pink_bed_head_up": [
+212,
+160,
+179
+],
+"block/pink_bed_head_west": [
+169,
+128,
+116
+],
+"block/pink_petals_stem": [
+169,
+169,
+169
+],
+"block/pink_shulker_box": [
+230,
+122,
+158
+],
+"block/pink_stained_glass_pane_top": [
+233,
+123,
+160
+],
+"block/polished_calcite": [
+217,
+218,
+217
+],
+"block/polished_calcite_bricks": [
+212,
+213,
+213
+],
+"block/polished_calcite_slab_side": [
+212,
+213,
+212
+],
+"block/polished_cinnabar": [
+153,
+58,
+55
+],
+"block/polished_sulfur": [
+188,
+170,
+91
+],
+"block/poplar_door_bottom": [
+148,
+135,
+125
+],
+"block/poplar_door_top": [
+152,
+140,
+129
+],
+"block/poplar_hanging_sign": [
+144,
+135,
+128
+],
+"block/poplar_log": [
+79,
+61,
+43
+],
+"block/poplar_log_top": [
+136,
+122,
+110
+],
+"block/poplar_planks": [
+150,
+137,
+127
+],
+"block/poplar_sapling": [
+143,
+79,
+38
+],
+"block/poplar_shelf": [
+148,
+135,
+126
+],
+"block/poplar_sign": [
+141,
+127,
+116
+],
+"block/poplar_trapdoor": [
+149,
+136,
+126
+],
+"block/potent_sulfur": [
+211,
+209,
+97
+],
+"block/purple_bed_foot_east": [
+114,
+67,
+105
+],
+"block/purple_bed_foot_south": [
+115,
+70,
+101
+],
+"block/purple_bed_foot_up": [
+128,
+43,
+178
+],
+"block/purple_bed_foot_west": [
+113,
+67,
+105
+],
+"block/purple_bed_head_east": [
+143,
+115,
+121
+],
+"block/purple_bed_head_up": [
+160,
+127,
+189
+],
+"block/purple_bed_head_west": [
+143,
+115,
+122
+],
+"block/purple_shulker_box": [
+103,
+32,
+156
+],
+"block/purple_stained_glass_pane_top": [
+123,
+61,
+171
+],
+"block/purpur_pillar_side": [
+172,
+130,
+172
+],
+"block/quartz_pillar_side": [
+236,
+231,
+224
+],
+"block/red_bed_foot_east": [
+138,
+69,
+46
+],
+"block/red_bed_foot_south": [
+138,
+72,
+47
+],
+"block/red_bed_foot_up": [
+178,
+48,
+40
+],
+"block/red_bed_foot_west": [
+138,
+69,
+46
+],
+"block/red_bed_head_east": [
+155,
+115,
+93
+],
+"block/red_bed_head_up": [
+185,
+128,
+127
+],
+"block/red_bed_head_west": [
+156,
+116,
+93
+],
+"block/red_poplar_leaves": [
+154,
+44,
+39
+],
+"block/red_shrub": [
+122,
+35,
+22
+],
+"block/red_shulker_box": [
+140,
+31,
+30
+],
+"block/red_stained_glass_pane_top": [
+147,
+49,
+49
+],
+"block/redstone_dust_overlay": [
+0,
+0,
+0
+],
+"block/shelf_mushroom_particle": [
+205,
+151,
+89
+],
+"block/shelf_mushroom_stage0": [
+176,
+111,
+64
+],
+"block/shelf_mushroom_stage1": [
+180,
+120,
+71
+],
+"block/shulker_box": [
+139,
+97,
+139
+],
+"block/sniffer_egg_not_cracked_bottom": [
+73,
+25,
+26
+],
+"block/sniffer_egg_not_cracked_east": [
+94,
+73,
+49
+],
+"block/sniffer_egg_not_cracked_north": [
+92,
+77,
+51
+],
+"block/sniffer_egg_not_cracked_south": [
+93,
+78,
+52
+],
+"block/sniffer_egg_not_cracked_top": [
+135,
+105,
+68
+],
+"block/sniffer_egg_not_cracked_west": [
+90,
+79,
+52
+],
+"block/sniffer_egg_slightly_cracked_bottom": [
+71,
+25,
+26
+],
+"block/sniffer_egg_slightly_cracked_east": [
+90,
+68,
+47
+],
+"block/sniffer_egg_slightly_cracked_north": [
+89,
+72,
+49
+],
+"block/sniffer_egg_slightly_cracked_south": [
+90,
+73,
+50
+],
+"block/sniffer_egg_slightly_cracked_top": [
+129,
+97,
+62
+],
+"block/sniffer_egg_slightly_cracked_west": [
+89,
+76,
+51
+],
+"block/sniffer_egg_very_cracked_bottom": [
+70,
+25,
+26
+],
+"block/sniffer_egg_very_cracked_east": [
+86,
+65,
+46
+],
+"block/sniffer_egg_very_cracked_north": [
+86,
+68,
+47
+],
+"block/sniffer_egg_very_cracked_south": [
+85,
+69,
+48
+],
+"block/sniffer_egg_very_cracked_top": [
+120,
+89,
+58
+],
+"block/sniffer_egg_very_cracked_west": [
+83,
+71,
+49
+],
+"block/snow_bricks": [
+238,
+249,
+249
+],
+"block/spruce_hanging_sign": [
+107,
+86,
+57
+],
+"block/spruce_sign": [
+105,
+77,
+44
+],
+"block/straw_bed": [
+155,
+129,
+26
+],
+"block/straw_bed_particle": [
+171,
+148,
+34
+],
+"block/stripped_poplar_log": [
+165,
+153,
+140
+],
+"block/stripped_poplar_log_top": [
+152,
+139,
+129
+],
+"block/sulfur": [
+190,
+175,
+102
+],
+"block/sulfur_bricks": [
+187,
+168,
+91
+],
+"block/sulfur_spike_down_base": [
+183,
+170,
+95
+],
+"block/sulfur_spike_down_frustum": [
+186,
+174,
+96
+],
+"block/sulfur_spike_down_middle": [
+187,
+174,
+96
+],
+"block/sulfur_spike_down_tip": [
+188,
+175,
+97
+],
+"block/sulfur_spike_down_tip_merge": [
+185,
+173,
+96
+],
+"block/sulfur_spike_up_base": [
+183,
+170,
+95
+],
+"block/sulfur_spike_up_frustum": [
+186,
+174,
+96
+],
+"block/sulfur_spike_up_middle": [
+187,
+174,
+96
+],
+"block/sulfur_spike_up_tip": [
+188,
+175,
+97
+],
+"block/sulfur_spike_up_tip_merge": [
+185,
+173,
+96
+],
+"block/test_block_accept": [
+132,
+191,
+117
+],
+"block/test_block_fail": [
+125,
+113,
+171
+],
+"block/test_block_log": [
+143,
+176,
+214
+],
+"block/test_block_start": [
+191,
+158,
+120
+],
+"block/test_instance_block": [
+127,
+121,
+119
+],
+"block/warped_hanging_sign": [
+55,
+135,
+134
+],
+"block/warped_sign": [
+43,
+101,
+98
+],
+"block/white_bed_foot_east": [
+169,
+158,
+135
+],
+"block/white_bed_foot_south": [
+167,
+154,
+130
+],
+"block/white_bed_foot_up": [
+244,
+245,
+245
+],
+"block/white_bed_foot_west": [
+169,
+158,
+135
+],
+"block/white_bed_head_east": [
+171,
+160,
+138
+],
+"block/white_bed_head_up": [
+218,
+222,
+222
+],
+"block/white_bed_head_west": [
+172,
+161,
+139
+],
+"block/white_shulker_box": [
+216,
+221,
+221
+],
+"block/white_stained_glass_pane_top": [
+246,
+246,
+246
+],
+"block/wildflowers_stem": [
+169,
+169,
+169
+],
+"block/yellow_bed_foot_east": [
+187,
+138,
+38
+],
+"block/yellow_bed_foot_south": [
+184,
+136,
+40
+],
+"block/yellow_bed_foot_up": [
+254,
+202,
+37
+],
+"block/yellow_bed_foot_west": [
+187,
+138,
+38
+],
+"block/yellow_bed_head_east": [
+181,
+151,
+89
+],
+"block/yellow_bed_head_up": [
+228,
+199,
+122
+],
+"block/yellow_bed_head_west": [
+181,
+151,
+90
+],
+"block/yellow_poplar_leaves": [
+215,
+134,
+40
+],
+"block/yellow_shulker_box": [
+248,
+189,
+29
+],
+"block/yellow_stained_glass_pane_top": [
+221,
+221,
+49
+]
+}

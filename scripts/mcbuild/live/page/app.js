@@ -1,43 +1,27 @@
 // The editor around the 3D view: tools, hotbar, block list, selection, journal, live link.
 "use strict";
 
-const WORDS = {
-  en: {
-    save: "Save", saved: "Saved", unsaved: "Unsaved changes", lost: "Connection lost, trying again…", undo: "Undo (Ctrl+Z)", redo: "Redo (Ctrl+Y)",
-    select: "Select (V): click a block, right click to extend the selection up to another, Ctrl+click to add one", place: "Place (B)", break: "Break (X)",
-    swap: "Replace with the chosen block, same orientation (G)", home: "See the whole build (H)", layers: "Hide the layers above, to see inside",
-    selection: "Selection", journal: "Changes", panel: "Show the panel", close: "Close", search: "Search a block (English names)",
-    doSwap: "Replace", doFill: "Fill the box", doRotate: "Rotate", doRemove: "Delete", doClear: "Clear",
-    tooBig: "That zone is too big to select.", nothing: "Click a block to select it, right click to extend. Claude sees your selection: just say what you want there.", none: "No change yet.",
-    cells: (n, a) => `${n} block${n > 1 ? "s" : ""}, zone ${a.join("×")}`, you: "You", claude: "Claude",
-    placed: (b, n) => `placed ${b}${n > 1 ? ` ×${n}` : ""}`, removed: (a, n) => `removed ${a}${n > 1 ? ` ×${n}` : ""}`,
-    changed: (a, b, n) => a === b ? `turned ${a}${n > 1 ? ` ×${n}` : ""}` : `${a} → ${b}${n > 1 ? ` ×${n}` : ""}`,
-    undone: n => `undid a change (${n})`, redone: n => `redid a change (${n})`, blocks: n => `${n} block${n > 1 ? "s" : ""}`,
-    more: "All blocks (E)", empty: "No block with that name.", savedTo: f => `Saved: ${f}`, losing: "Chest contents, signs and entities of this file are not kept in the saved copy. The original is untouched.",
-    forward: "Forward (or arrow keys)", back: "Back", left: "Left", right: "Right", up: "Up (Space)", down: "Down (Shift)", webgl: "This browser cannot show 3D (WebGL 2 is missing).", pick: "middle click picks a block",
-  },
-  fr: {
-    save: "Enregistrer", saved: "Enregistré", unsaved: "Modifications non enregistrées", lost: "Connexion perdue, nouvel essai…", undo: "Annuler (Ctrl+Z)", redo: "Rétablir (Ctrl+Y)",
-    select: "Sélectionner (V) : clique un bloc, clic droit pour étendre la sélection jusqu'à un autre, Ctrl+clic pour en ajouter un", place: "Poser (B)", break: "Casser (X)",
-    swap: "Remplacer par le bloc choisi, même orientation (G)", home: "Voir tout le build (H)", layers: "Cacher les couches du dessus, pour voir l'intérieur",
-    selection: "Sélection", journal: "Modifications", panel: "Afficher le panneau", close: "Fermer", search: "Chercher un bloc (noms anglais)",
-    doSwap: "Remplacer", doFill: "Remplir la zone", doRotate: "Tourner", doRemove: "Supprimer", doClear: "Désélectionner",
-    tooBig: "Cette zone est trop grande pour être sélectionnée.", nothing: "Clique un bloc pour le sélectionner, clic droit pour étendre. Claude voit ta sélection : dis-lui ce que tu veux à cet endroit.", none: "Aucune modification pour l'instant.",
-    cells: (n, a) => `${n} bloc${n > 1 ? "s" : ""}, zone ${a.join("×")}`, you: "Toi", claude: "Claude",
-    placed: (b, n) => `pose ${b}${n > 1 ? ` ×${n}` : ""}`, removed: (a, n) => `enlève ${a}${n > 1 ? ` ×${n}` : ""}`,
-    changed: (a, b, n) => a === b ? `tourne ${a}${n > 1 ? ` ×${n}` : ""}` : `${a} → ${b}${n > 1 ? ` ×${n}` : ""}`,
-    undone: n => `annule une modif (${n})`, redone: n => `rétablit une modif (${n})`, blocks: n => `${n} bloc${n > 1 ? "s" : ""}`,
-    more: "Tous les blocs (E)", empty: "Aucun bloc de ce nom.", savedTo: f => `Enregistré : ${f}`, losing: "Le contenu des coffres, les panneaux et les entités de ce fichier ne sont pas gardés dans la copie enregistrée. L'original n'est pas touché.",
-    forward: "Avancer (ou flèches)", back: "Reculer", left: "Gauche", right: "Droite", up: "Monter (Espace)", down: "Descendre (Maj)", webgl: "Ce navigateur ne peut pas afficher la 3D (WebGL 2 manque).", pick: "clic molette pour copier un bloc",
-  },
+const T = {
+  save: "Save", saved: "Saved", unsaved: "Unsaved changes", lost: "Connection lost, trying again…", undo: "Undo (Ctrl+Z)", redo: "Redo (Ctrl+Y)",
+  select: "Select (V): click a block, right click to extend the selection up to another, Ctrl+click to add one", place: "Place (B)", break: "Break (X)",
+  swap: "Replace with the chosen block, same orientation (G)", home: "See the whole build (H)", layers: "Hide the layers above, to see inside",
+  selection: "Selection", journal: "Changes", panel: "Show the panel", close: "Close", search: "Search a block",
+  doSwap: "Replace", doFill: "Fill the box", doRotate: "Rotate", doRemove: "Delete", doClear: "Clear",
+  tooBig: "That zone is too big to select.", nothing: "Click a block to select it, right click to extend. Claude sees your selection: just say what you want there.", none: "No change yet.",
+  cells: (n, a) => `${n} block${n > 1 ? "s" : ""}, zone ${a.join("×")}`, you: "You", claude: "Claude",
+  placed: (b, n) => `placed ${b}${n > 1 ? ` ×${n}` : ""}`, removed: (a, n) => `removed ${a}${n > 1 ? ` ×${n}` : ""}`,
+  changed: (a, b, n) => a === b ? `turned ${a}${n > 1 ? ` ×${n}` : ""}` : `${a} → ${b}${n > 1 ? ` ×${n}` : ""}`,
+  undone: n => `undid a change (${n})`, redone: n => `redid a change (${n})`, blocks: n => `${n} block${n > 1 ? "s" : ""}`,
+  more: "All blocks (E)", empty: "No block with that name.", savedTo: f => `Saved: ${f}`, losing: "Chest contents, signs and entities of this file are not kept in the saved copy. The original is untouched.",
+  forward: "Forward (or arrow keys)", back: "Back", left: "Left", right: "Right", up: "Up (Space)", down: "Down (Shift)", 
+  needs: v => `Minecraft ${v ?? "1.20.1"}+`, needsWhy: (v, blocks, plays) => v ? `This schematic needs Minecraft ${v} or later, because of: ${blocks.join(", ")}.${plays ? ` You play ${plays}.` : ""}` : "Every block of this schematic exists since 1.20.1.",
+  tooNew: (b, v, plays) => `${b} needs Minecraft ${v}, and you play ${plays}: it will be missing in your world.`, since: v => `Since Minecraft ${v}`, webgl: "This browser cannot show 3D (WebGL 2 is missing).",
 };
-const lang = (navigator.language || "en").startsWith("fr") ? "fr" : "en", T = WORDS[lang];
 const $ = id => document.getElementById(id);
 const YOU = [0.42, 0.75, 0.94], CLAUDE = [0.9, 0.54, 0.41];
 const pretty = s => s.replace(/^minecraft:/, "").replace(/\[.*/, "").replaceAll("_", " ");
 const bare = s => s.replace(/^minecraft:/, "").replace(/\[.*/, "");
 
-document.documentElement.lang = lang;
 for (const el of document.querySelectorAll("[data-text]")) el.textContent = T[el.dataset.text];
 for (const el of document.querySelectorAll("[data-tip]")) el.setAttribute("aria-label", T[el.dataset.tip]);
 $("search").placeholder = T.search;
@@ -121,7 +105,27 @@ function flags(f) {
   $("redo").disabled = !f.redo;
   $("save").disabled = !f.dirty;
   $("state").className = "";
+  showNeeds(f.needs, f.plays);
   $("state").textContent = f.dirty ? T.unsaved : f.saved_to ? T.saved : "";
+}
+
+// --- versions --------------------------------------------------------------------------------
+const later = (a, b) => {
+  const [x, y] = [a, b].map(v => v.split(".").map(Number));
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
+  return false;
+};
+let plays = null, needed = null;
+
+function showNeeds([version, blocks], mine) {
+  const el = $("needs"), bad = version && mine && later(version, mine);
+  el.textContent = T.needs(version);
+  el.className = bad ? "warn" : "";
+  el.dataset.tipText = T.needsWhy(version, blocks.slice(0, 8).map(pretty), mine);
+  el.setAttribute("aria-label", el.dataset.tipText);
+  if (bad && version !== needed && needed !== null) toast(T.tooNew(pretty(blocks[0]), version, mine), 6000);
+  needed = version ?? "";
+  plays = mine;
 }
 
 // --- journal ---------------------------------------------------------------------------------
@@ -325,8 +329,8 @@ async function openBlocks() {
 
 function listBlocks() {
   const words = $("search").value.toLowerCase().split(/[\s_]+/).filter(Boolean), box = $("list");
-  const found = (names ?? []).filter(n => words.every(w => n.includes(w)));
-  found.sort((a, b) => words.length ? a.length - b.length || a.localeCompare(b) : 0);
+  const found = (names ?? []).filter(([n]) => words.every(w => n.includes(w)));
+  found.sort(([a], [b]) => words.length ? a.length - b.length || a.localeCompare(b) : 0);
   box.replaceChildren();
   seeing?.disconnect();
   let wait = [];
@@ -335,11 +339,18 @@ function listBlocks() {
     clearTimeout(seeing.t);
     seeing.t = setTimeout(() => { const w = wait; wait = []; for (let i = 0; i < w.length; i += 60) { const p = w.slice(i, i + 60); icon(p.map(b => b.firstChild), p.map(b => b.name)); } }, 30);
   }, {root: box, rootMargin: "200px"});
-  for (const n of found) {
+  for (const [n, version] of found) {
     const b = document.createElement("button"), t = document.createElement("span");
     b.name = n;
     t.textContent = pretty(n);
     b.append(document.createElement("canvas"), t);
+    if (version) {
+      const tag = document.createElement("small");
+      tag.textContent = version;
+      tag.title = T.since(version);
+      if (plays && later(version, plays)) tag.className = "warn";
+      b.append(tag);
+    }
     b.onclick = () => { choose(n); $("blocks").close(); if (tool === "select" && !selection.size) setTool("place"); $("view").focus(); };
     box.append(b);
     seeing.observe(b);
@@ -355,7 +366,7 @@ async function keypad() {
   const keys = [...document.querySelectorAll("#keys button")];
   let map = null;                              // the letters printed on this keyboard: WASD or ZQSD
   try { map = await navigator.keyboard.getLayoutMap(); } catch { /* not every browser tells */ }
-  const guess = lang === "fr" ? {KeyW: "z", KeyA: "q"} : {};
+  const guess = /^fr/.test(navigator.language) ? {KeyW: "z", KeyA: "q"} : {};
   for (const b of keys) {
     const c = b.dataset.key;
     if (c.startsWith("Key")) b.textContent = (map?.get(c) ?? guess[c] ?? c[3]).toUpperCase();

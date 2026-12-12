@@ -1,11 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-12)
 
-- Live 3D editor: `mcbuild live open <file>` shows a build in the browser; the user selects and edits blocks, Claude sees every change (`live status`) and pushes its own (`live.connect()`). Undo, redo, layer by layer view, block list, automatic backups. No dependency.
-- With a client jar, the page draws Minecraft's own block models.
+See a build in 3D and edit it together with Claude; the skill knows the user's game.
+
+- **Live 3D editor:** `mcbuild live open <file>` shows a build in the browser, with the user's textures and, with a client jar, Minecraft's own block models. Fly (WASD, ZQSD or arrows), hide layers, select (right click extends the current selection), place, break, replace, rotate, pick, undo, redo, save. Claude sees the selection and every change (`live status`) and pushes its own (`live.connect()`). Nothing to install, nothing leaves the computer, originals are never overwritten, unsaved work is backed up.
+- **Settings remembered between conversations:** `mcbuild setup` finds the user's Minecraft (official launcher, Prism, MultiMC, Modrinth, CurseForge) and keeps their textures, formats, version and the game folder where finished schematics are copied. Only our own earlier copies are ever replaced.
+- **Studying real builds:** `render.sheet` (several builds in one picture), `study.section` (a slice as text), and the guide `references/studying-builds.md`.
+- **All blocks up to 26.4, with their version:** 44 new families (calcite, snow bricks, packed ice bricks, cinnabar, sulfur, wool and concrete stairs and slabs...), `nature.icicles`, a frozen style, plausible colours in the bundled pack. `versions.needs` gives the minimum version of a build and why: shown by `finish`, `info`, `live status` and the 3D page, with a warning when the user's game is older. `tools/update_blocks.py` refreshes the list.
+- With an older client jar or a partial pack, missing textures and models come from the newest Minecraft found on the computer.
+- New guides: `live-editor.md`, `user-setup.md`, `studying-builds.md`, `new-blocks.md`. Everything in the repository is now in English.
+- Fixed: packed ice was drawn see-through; `lint` knows every block of the game whatever the pack.
 - Fixed: textures in grey with one transparent level (leaves overlay, grass sides) were read as opaque.
-- Your own textures by default: `mcbuild pack <folder, zip or client jar>` once, and every render, lint and palette check uses them; `pack="bundled"` for the free pack.
 
 ## 0.3.0 (2026-12-12)
 

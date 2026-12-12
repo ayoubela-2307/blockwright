@@ -31,7 +31,7 @@ class Live:
 
     def __init__(self, port: int):
         self.port = port
-        self.url = f"http://localhost:{port}/"
+        self.url = f"http://127.0.0.1:{port}/"          # "localhost" tries IPv6 first: slow on Windows
         self._build: Optional[Build] = None
         self._was: dict = {}
         self._seq = 0
@@ -188,6 +188,9 @@ def print_status(live: Live, mark: bool = True, everything: bool = False) -> Non
     lo, hi = r["box"]
     print(f"{r['name']}: {r['count']} blocks, {_cell(lo)} to {_cell(hi)}, edit {r['seq']}, "
           f"{'NOT SAVED' if r['dirty'] else 'saved'}, {live.url}")
+    least, recent = r["needs"]
+    print(f"needs Minecraft {least or '1.20.1'} or later" + (f" because of {', '.join(recent[:8])}" if recent else "") +
+          (f"; the user plays {r['plays']}" if r["plays"] else ""))
     s = r["selection"]
     if s:
         print(f"selected: {s['count']} cell(s), {_cell(s['box'][0])} to {_cell(s['box'][1])}")
@@ -218,7 +221,7 @@ def add_commands(sub) -> None:
     for name, text in (("open", "open a file in the page"), ("serve", "the server itself (used by open)")):
         o = todo.add_parser(name, help=text)
         o.add_argument("file")
-        o.add_argument("--copy-to", help="also copy each save into this folder, e.g. the game's schematics")
+        o.add_argument("--copy-to", help="copy each save into this folder instead of the remembered game folder")
         o.add_argument("--port", type=int)
     s = todo.add_parser("status", help="what the user selected and changed since the last look")
     s.add_argument("--keep", action="store_true", help="do not mark the changes as seen")

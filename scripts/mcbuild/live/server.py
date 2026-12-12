@@ -8,7 +8,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Optional
 from urllib.parse import parse_qs, urlsplit
 
-from ..render.textures import REPO, TextureChain
+from ..render.textures import TextureChain
+from ..versions import block_names, block_version
 from .session import Session
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "page")
@@ -22,14 +23,14 @@ IDLE_HOURS = 6
 
 
 def block_ids(chain: TextureChain):
-    """Names for the block list: those of the user's game when known, else the bundled list."""
+    """[name, version that brought it or None] for the block list: every block of the game up to the
+    latest version known here, and those of the user's own jar if it is newer."""
     names = {n[:-5] for src in chain.sources for n in src.list("blockstates") if n.endswith(".json")}
-    if not names:
-        with open(os.path.join(REPO, "textures", "block_ids.txt"), encoding="utf-8") as f:
-            names = set(f.read().split())
-    return sorted(n for n in names if n not in HIDDEN and "wall_torch" not in n and not n.startswith("potted_") and
-                  not n.endswith(("_wall_banner", "_wall_sign", "_wall_hanging_sign", "_wall_head", "_wall_skull",
-                                  "_wall_fan", "_cauldron", "_plant")) or n == "water_cauldron")
+    names.update(block_names())
+    return [[n, block_version(n)] for n in sorted(names)
+            if n not in HIDDEN and "wall_torch" not in n and not n.startswith("potted_") and
+            not n.endswith(("_wall_banner", "_wall_sign", "_wall_hanging_sign", "_wall_head", "_wall_skull",
+                            "_wall_fan", "_cauldron", "_plant")) or n == "water_cauldron"]
 
 
 class LiveServer(ThreadingHTTPServer):

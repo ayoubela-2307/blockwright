@@ -58,6 +58,15 @@ STONES: Dict[str, tuple] = {
     "dark_prismarine": ("dark_prismarine", "sl", {}),
     "resin_brick": ("resin_bricks", "slw", {}),
 }
+for _name in ("calcite", "polished_calcite", "cinnabar", "polished_cinnabar", "sulfur", "polished_sulfur"):
+    STONES[_name] = (_name, "slw", {})
+for _name in ("polished_calcite_brick", "cinnabar_brick", "sulfur_brick", "snow_brick", "packed_ice_brick"):
+    STONES[_name] = (_name + "s", "slw", {})
+STONES["bamboo_mosaic"] = ("bamboo_mosaic", "sl", {})
+for _dye in ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple",
+             "blue", "brown", "green", "red", "black"):
+    for _stuff in ("wool", "concrete"):
+        STONES[f"{_dye}_{_stuff}"] = (f"{_dye}_{_stuff}", "sl", {})
 for _wax in ("", "waxed_"):
     for _age in ("", "exposed_", "weathered_", "oxidized_"):
         STONES[f"{_wax}{_age}cut_copper"] = (f"{_wax}{_age}cut_copper", "sl", {})

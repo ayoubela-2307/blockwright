@@ -239,6 +239,8 @@ def _floating(blocks, min_y) -> List[Issue]:
 def _unknown(blocks, pack=None) -> List[Issue]:
     from .render.models import model_for
     from .render.textures import TextureChain
+    from .versions import block_names
+    names = set(block_names())
     chain = TextureChain(pack)
     seen = {}
     for p, s in sorted(blocks.items()):
@@ -248,7 +250,7 @@ def _unknown(blocks, pack=None) -> List[Issue]:
         seen[bid] = p
     issues = []
     for bid, p in sorted(seen.items()):
-        if bid in ENTITY_IDS or bid.endswith(ENTITY_SUFFIXES):
+        if bid.partition(":")[2] in names or bid in ENTITY_IDS or bid.endswith(ENTITY_SUFFIXES):
             continue
         if bid not in chain.fallback and model_for(bid, chain) is None:
             issues.append(Issue("unknown_block", f"{bid} is not a known block (typo?), first at {p}", p))

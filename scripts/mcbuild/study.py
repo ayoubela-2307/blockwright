@@ -132,6 +132,37 @@ def study(build: Build) -> Dict:
     }
 
 
+def section(build: Build, axis: str, at: int) -> str:
+    """One slice of a build as text, to read how a wall, a roof or an eave is made: one line per
+    layer, the top first. axis "x" shows the plane x = at (z runs to the right), "z" the plane
+    z = at (x runs to the right). `oak/s`: oak stairs facing south (`^` upside down), `oak_`: slab
+    (`'` upper half, `=` double), `oak-`: trapdoor (`|` open), `oak#`: planks, `oakO`: log."""
+    if axis not in ("x", "z"):
+        raise ValueError("axis must be 'x' or 'z'")
+    (x0, y0, z0), (w, h, l) = build.bounds()
+    along = range(z0, z0 + l) if axis == "x" else range(x0, x0 + w)
+    out = []
+    for y in range(y0 + h - 1, y0 - 1, -1):
+        row = [_sign(build.get(at, y, a) if axis == "x" else build.get(a, y, at)) for a in along]
+        out.append(f"{y:4d} " + " ".join(c.ljust(6) for c in row).rstrip())
+    return "\n".join(out)
+
+
+def _sign(state: str) -> str:
+    from .blockstate import parse_state
+    if state == AIR:
+        return "."
+    s, props = _short(state), parse_state(state)[1]
+    for tail, mark in (("_stairs", "^" if props.get("half") == "top" else "/"),
+                       ("_slab", {"top": "'", "double": "="}.get(props.get("type"), "_")),
+                       ("_trapdoor", "|" if props.get("open") == "true" else "-"), ("_planks", "#"), ("_log", "O")):
+        if s.endswith(tail):
+            words = s[:-len(tail)].split("_")
+            name = words[0][:4] if len(words) == 1 else "".join(p[0] for p in words)
+            return name + mark + (props.get("facing", "")[:1] if tail == "_stairs" else "")
+    return s[:6]
+
+
 def report(m: Dict) -> str:
     """study() as readable lines."""
     def mats(v):

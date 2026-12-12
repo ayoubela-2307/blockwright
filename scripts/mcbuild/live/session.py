@@ -1,7 +1,6 @@
 """One schematic being edited by several hands: the blocks, the history, the selection, the file."""
 import base64
 import collections
-import hashlib
 import os
 import shutil
 import struct
@@ -15,7 +14,9 @@ from ..connect import refresh
 from ..formats import load, save
 from ..render.quads import quads_for
 from ..render.textures import TextureChain
-from ..versions import VERSIONS
+from ..settings import deliver, digest, free_name
+from ..settings import get as remembered
+from ..versions import VERSIONS, needs
 from .place import DIRS, oriented, partner, replaceable, short, swapped
 
 MAX_CHANGES = 400_000
@@ -42,10 +43,10 @@ class Session:
         self.touched: List[tuple] = []               # (seq, positions)
         self.unseen: List[dict] = []                 # edits report() has not given yet
         self.selection: List[tuple] = []
-        self.saved_seq, self.saved_to, self._copied = 0, None, None
+        self.saved_seq, self.saved_to = 0, None
         self._kept_seq, self._kept = 0, None         # last automatic copy
         self._ours = {path} if path else set()       # files this session may replace...
-        self._written = {_digest(path)} if path else set()   # ...and every content it knows as its own
+        self._written = {digest(path)} if path else set()   # ...and every content it knows as its own
         self.states: List[str] = [AIR]
         self.state_index: Dict[str, int] = {AIR: 0}
         self.models: List[dict] = [{"q": [], "solid": 0}]
@@ -133,7 +134,7 @@ class Session:
 
     def _flags(self) -> dict:
         return {"dirty": self.seq != self.saved_seq, "undo": len(self.history), "redo": len(self.undone),
-                "saved_to": self.saved_to}
+                "saved_to": self.saved_to, "needs": list(needs(self.build)), "plays": remembered("version")}
 
     def _emit(self, event: dict) -> None:
         event["n"] = self.first_event + len(self.events)
@@ -329,7 +330,8 @@ class Session:
             self.saved_to, self.saved_seq = path, self.seq
             if self._kept and os.path.exists(self._kept):
                 os.remove(self._kept)
-            copied = self._copy(path) if self.copy_to and os.path.isdir(self.copy_to) else None
+            game = self.copy_to or remembered("game_folder")
+            copied = deliver(path, game, self._written) if game and os.path.isdir(game) else None
             self._emit({"type": "saved", "path": path, "copy": copied, **self._flags()})
             return {"path": path, "copy": copied}
 
@@ -349,7 +351,7 @@ class Session:
 
     def _write_file(self, path: str) -> str:
         if os.path.exists(path) and path not in self._ours:
-            path = _free_name(path)                  # somebody else's file: take another name
+            path = free_name(path)                  # somebody else's file: take another name
         folder, (name, ext) = os.path.dirname(path), os.path.splitext(os.path.basename(path))
         os.makedirs(folder, exist_ok=True)
         if path == self.path and self.saved_to is None:
@@ -359,25 +361,8 @@ class Session:
         save(self.build, part, version=self.version, finalize=False)
         os.replace(part, path)
         self._ours.add(path)
-        self._written.add(_digest(path))
+        self._written.add(digest(path))
         return path
-
-    def _copy(self, source: str) -> str:
-        """Copy next to the game's schematics; only our own earlier copy is replaced."""
-        target = self._copied or os.path.join(self.copy_to, os.path.basename(source))
-        if not self._copied and os.path.exists(target) and _digest(target) not in self._written:
-            target = _free_name(target)
-        shutil.copy2(source, target)
-        self._copied = target
-        return target
-
-
-def _digest(path: str) -> Optional[str]:
-    try:
-        with open(path, "rb") as f:
-            return hashlib.sha256(f.read()).hexdigest()
-    except OSError:
-        return None
 
 
 def _same(a: str, b: str) -> bool:
@@ -387,14 +372,6 @@ def _same(a: str, b: str) -> bool:
 def _summary(changes) -> List[list]:
     """The most frequent changes, orientation aside: [["oak_planks", "air", 12], ...]."""
     return [[a, b, n] for (a, b), n in collections.Counter((short(a), short(b)) for _, a, b in changes).most_common(3)]
-
-
-def _free_name(path: str) -> str:
-    base, ext = os.path.splitext(path)
-    n = 2
-    while os.path.exists(f"{base} ({n}){ext}"):
-        n += 1
-    return f"{base} ({n}){ext}"
 
 
 def _about(path: str):

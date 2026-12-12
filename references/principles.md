@@ -201,7 +201,7 @@ nature.undergrowth(b, ground)
 ## 13. What real schematics measure
 
 Medians by style, from about 400 published buildings (Mojang's villages and open-licensed structure packs,
-medieval, alpine, nordic, japanese, desert), measured with `study.study`. Use them as a range to
+medieval, alpine, nordic, japanese, desert), measured with `study.study` (method: [studying-builds.md](studying-builds.md)). Use them as a range to
 aim for, never as designs to copy.
 
 | Measure | Real builds | If yours is lower |

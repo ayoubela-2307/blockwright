@@ -1,6 +1,6 @@
 ---
 name: blockwright
-description: Design and build beautiful Minecraft structures (houses, towers, castles, bridges, villages, giant trees, any style) from precise or vague requests, and export them as Sponge .schem (WorldEdit), .litematic (Litematica) and vanilla structure .nbt files, with rendered PNG previews to check the result. Use when the user asks for a Minecraft build, schematic, structure or map piece, wants a .schem, .litematic or .nbt file, or wants to open, convert, render or improve an existing one.
+description: Design and build beautiful Minecraft structures (houses, towers, castles, bridges, villages, giant trees, any style) from precise or vague requests, and export them as Sponge .schem (WorldEdit), .litematic (Litematica) and vanilla structure .nbt files, with rendered PNG previews to check the result, and a live 3D editor in the browser where the user and Claude edit the same build. Use when the user asks for a Minecraft build, schematic, structure or map piece, wants a .schem, .litematic or .nbt file, or wants to open, view in 3D, edit, convert, render or improve an existing one.
 ---
 
 # Blockwright: Minecraft builds that look good
@@ -21,6 +21,8 @@ variable changes it). Never create a folder per build or write into the user's p
   cabin.litematic, castle.litematic ...   the schematics, directly here
   scripts/                                build scripts and helper files, e.g. scripts/cabin.py
   previews/                               renders
+  backups/                                earlier versions and unsaved work from the 3D editor
+  settings.json                           what is remembered about the user (see below)
 ```
 
 - `finish(b, "cabin")` with a bare name does this by itself.
@@ -28,6 +30,15 @@ variable changes it). Never create a folder per build or write into the user's p
   earlier build. Reuse the name only when you correct that same build.
 - Where files must be handed over through a given output folder (claude.ai), set `BLOCKWRIGHT_DIR`
   to a work folder and copy only the schematic and the renders to the output folder.
+
+## The user's game
+
+`python "<skill dir>/scripts/mcbuild" setup` shows what is remembered about the user (textures,
+formats, version, the folder their game reads) and finds Minecraft on their computer. Run it before
+your first build with a user on their own computer, and propose what it finds in one line. Once set,
+`finish` and the 3D editor use it by themselves: their textures everywhere, only the files they
+need, and a copy where Litematica reads it. Details: [references/user-setup.md](references/user-setup.md)
+(`references/user-setup.md`), also for editing a build they made.
 
 ## Before building
 
@@ -75,43 +86,37 @@ result = finish(b, "cabin")              # ~/Blockwright/cabin.* + previews/ + l
    render the four elevations at scale 12+ to see doors and frames as a player would.
 5. **Fix and re-run** at least once. Stop when the checklist passes, not when the script runs.
 6. **Hand over the schematic itself** (send the file if you can, and give its path), the renders,
-   size and block count. Never present the script as the result, and do not mention it unless asked.
-   If you know which mod they use, save and hand over only that format (`formats="litematic"`);
+   size, block count and the minimum Minecraft version. Never present the script as the result, and do not mention it unless asked.
+   If you know which mod they use, save and hand over only that format (`setup --formats litematic`);
    otherwise say which file is for which mod (`.schem` for WorldEdit/FAWE `//schem load`, `.litematic` for Litematica,
    `.nbt` for a structure block; `.nbt` is skipped above 48 blocks per side), and one or two
    variations they could ask for. Offer a cut view (`cut="y:N"`) if the build has interiors.
 
 ## Live 3D editor
 
-A page in the user's browser shows the build in 3D, with their textures. They turn around it,
-select blocks, place, break, replace; you see every change, and yours appear there at once.
-It needs a computer where you can run a local server (Claude Code); not claude.ai.
+A page in the user's browser shows the build in 3D, with their textures. They turn around it, look
+inside, select, place, break and replace blocks; you are told every change, and yours appear there at
+once. Offer it after handing over a build, and use it whenever the user wants to see, adjust or
+discuss one. It needs a computer where you can run a local server (Claude Code), not claude.ai.
 
-1. **Open it** when the user wants to see, adjust or discuss a build:
-   `python "<skill dir>/scripts/mcbuild" live open <file.litematic>` prints the address. Show the
-   page if you have a browser tool, else give the link. `--copy-to <folder>` also copies each save
-   into that folder, such as the game's schematics.
-2. **While it is open, start every turn with** `live status`: the selection, and each block the
-   user changed since your last look, with coordinates. "Here", "this", "these blocks" mean the
-   selection. Their edits also tell you their taste: follow it in the rest of the build.
-3. **Change the build** in a short script, then push it with a label in the user's language:
+**Read [references/live-editor.md](references/live-editor.md) first** (`references/live-editor.md`:
+controls to give the user, rules, saving, problems). In short:
+
+1. `python "<skill dir>/scripts/mcbuild" live open <file>` prints the address of the page.
+2. **While it is open, start every turn with `live status`**: the selection ("here", "this") and each
+   block the user changed. Never undo their edits unless they ask.
+3. Change the build with the toolkit and push it as one step, with a short label:
 
 ```python
 # no-run
 from mcbuild import live
 s = live.connect()
-b, cells = s.build, s.selection          # the build as it is now; [(x, y, z), ...]
-for x, y, z in cells:
-    b.set(x, y, z, "stone_bricks")
-print(s.push("stone bricks here"))       # one step, the user can undo it
+for x, y, z in s.selection:
+    s.build.set(x, y, z, "stone_bricks")
+print(s.push("stone bricks here"))
 ```
 
-   Use the whole toolkit on `s.build`. Work in visible steps rather than one huge push. Never
-   undo or repaint what the user placed unless they ask; `push` leaves alone the cells they
-   changed meanwhile and returns them in `kept`.
-4. **Check** with `render` on `s.build` as usual, and `lint`.
-5. **Save** when the user asks, or at the end: `live save` (they also have a button). A file from
-   elsewhere is never overwritten: the copy goes to the shared folder. `live stop` saves and closes.
+4. `live save` when they ask, `live stop` at the end.
 
 ## Subagent mode
 
@@ -142,6 +147,10 @@ about 60 blocks wide: more detail per part, slower and costlier.
 - Toolkit API and argument-order traps: [references/api.md](references/api.md)
 - Block states cheat sheet: [references/block-states.md](references/block-states.md)
 - Subagent brief template: [references/subagent-brief.md](references/subagent-brief.md)
+- The user's textures, formats and folders, changing their builds: [references/user-setup.md](references/user-setup.md)
+- The live 3D editor: [references/live-editor.md](references/live-editor.md)
+- Recent blocks, up to 26.4, their version and substitutes: [references/new-blocks.md](references/new-blocks.md)
+- Learning from real schematics: [references/studying-builds.md](references/studying-builds.md)
 
 **Styles** (palette, shapes, proportions, signature details, what to avoid; each has a
 `palette()` you can paste):
@@ -151,8 +160,10 @@ about 60 blocks wide: more detail per part, slower and costlier.
 [modern](references/styles/modern.md) (`references/styles/modern.md`),
 [alpine](references/styles/alpine.md) (`references/styles/alpine.md`),
 [nordic](references/styles/nordic.md) (`references/styles/nordic.md`),
-[desert](references/styles/desert.md) (`references/styles/desert.md`).
-For another style, start from the closest one and change the palette and roof shapes.
+[desert](references/styles/desert.md) (`references/styles/desert.md`),
+[frozen](references/styles/frozen.md) (`references/styles/frozen.md`).
+For another style, start from the closest one and change the palette and roof shapes, after
+looking at real examples if you can ([references/studying-builds.md](references/studying-builds.md)).
 
 **Recipes** (steps, a complete tested `build()` function, variations, common mistakes):
 [house](references/recipes/house.md) (`references/recipes/house.md`),
@@ -172,7 +183,8 @@ python "<skill dir>/scripts/mcbuild" convert build.schem build.litematic
 python "<skill dir>/scripts/mcbuild" info    build.litematic
 python "<skill dir>/scripts/mcbuild" lint    build.nbt
 python "<skill dir>/scripts/mcbuild" study   build.litematic
-python "<skill dir>/scripts/mcbuild" pack    [path | bundled]
+python "<skill dir>/scripts/mcbuild" setup   [--pack P] [--formats F] [--version V] [--game-folder D]
+python "<skill dir>/scripts/mcbuild" live    open FILE | status | save | undo | stop
 ```
 
 Use `formats.load(path)` to open a user's existing file, change it with the toolkit, and save it again.
@@ -189,9 +201,11 @@ Use `formats.load(path)` to open a user's existing file, change it with the tool
 - **Real block ids only**: use `family("spruce").stairs` and the cheat sheet rather than guessing.
 - **Textures:** every render uses the user's default textures if they chose some, else the bundled
   free pack. When a user wants their own (a pack, or "the official ones": the client `.jar` of
-  their launcher), set them once with `python "<skill dir>/scripts/mcbuild" pack <path>`; no
+  their launcher), set them once with `setup --pack <path>`; no
   `pack=` is needed afterwards. `pack="bundled"` forces the free pack for one render. Never download a pack without asking.
-- **Version:** default to the latest Java (26.4); pass `version="1.20.4"` (any release from 1.20.1)
+- **State the minimum version** with every schematic: `finish` prints it. Use blocks newer than the
+  user's game only if they agree ([references/new-blocks.md](references/new-blocks.md)).
+- **Version:** the one remembered by `setup`, else the latest Java (26.4); pass `version="1.20.4"` (any release from 1.20.1)
   to `finish` for older worlds; renamed blocks are converted for you.
 - **Wood:** bark logs only as frame (posts, beams, corners), never as whole panels; closed
   frames with `elements.timber_frame`; a stair in front of raised doors (`door(..., step=)`).

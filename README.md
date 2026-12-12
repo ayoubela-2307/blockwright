@@ -4,7 +4,8 @@
 two-storey medieval house" or just "a castle on a hill": Claude plans the build, writes it
 block by block with a small Python toolkit, renders previews, critiques them against a
 builder's checklist, fixes what looks wrong, and hands you `.schem` (WorldEdit),
-`.litematic` (Litematica) and `.nbt` (structure block) files.
+`.litematic` (Litematica) and `.nbt` (structure block) files. Then open it in 3D in your browser and
+edit it together, live.
 
 No Minecraft, mod or Python package needed to generate them: only Python 3.8+.
 
@@ -60,16 +61,20 @@ Files target the latest Minecraft Java by default; ask for an older version (e.g
 
 ### Edit together, in 3D
 
+<img src="docs/gallery/live_editor.png" alt="The live 3D editor: a Japanese house, a selection, the list of changes">
+
 Ask Claude to open the build in 3D. A page in your browser shows it with your textures: turn around
 it, look inside layer by layer, select, place, break or replace blocks. Claude sees your selection
 and each of your changes, and what you ask in the chat appears in the page at once. Undo, redo and
 saving are there too, and your original file is never overwritten. Everything stays on your computer.
 
-### Your own texture pack
+### Your textures, your game
 
-Renders use the bundled Pixel Perfection Fidelity textures. To preview in your own pack, give
-Claude the path to its folder, `.zip`, or a Minecraft client `.jar`: it is remembered for every later
-render (`python scripts/mcbuild pack MyPack.zip`, or `pack bundled` to go back).
+Renders use the bundled Pixel Perfection Fidelity textures. Claude can find your Minecraft (official
+launcher, Prism, MultiMC, Modrinth, CurseForge) and remember your choices: the official textures or
+your own pack, the format you need, your version, and the folder where Litematica reads schematics,
+so that finished builds land there. Every schematic comes with the minimum Minecraft version it needs, with
+all blocks up to 26.4. `python scripts/mcbuild setup` shows and sets all of it.
 
 ## Command line
 
@@ -79,6 +84,7 @@ python scripts/mcbuild convert build.schem build.litematic
 python scripts/mcbuild info    build.litematic
 python scripts/mcbuild lint    build.nbt
 python scripts/mcbuild live open build.litematic
+python scripts/mcbuild setup
 ```
 
 ## Python toolkit
@@ -90,7 +96,7 @@ paths), composition helpers, an automatic critic (`lint`), and `finish()` which 
 and checks in one call. See [references/api.md](references/api.md).
 
 The building knowledge Claude reads lives in [references/](references/): principles, a critique
-checklist, seven styles (medieval, fantasy, japanese, modern, alpine, nordic, desert) and five tested recipes (house,
+checklist, eight styles (medieval, fantasy, japanese, modern, alpine, nordic, desert, frozen) and five tested recipes (house,
 tower, castle, bridge, giant tree).
 
 ## Contributing

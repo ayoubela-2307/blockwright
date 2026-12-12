@@ -20,7 +20,8 @@ _USUAL = {"open": ("false",), "powered": ("false",), "lit": ("false",), "half": 
           "hanging": ("false",), "snowy": ("false",), "up": ("true",), "age": ("0",), "north": ("none", "false"),
           "south": ("none", "false"), "east": ("none", "false"), "west": ("none", "false"), "level": ("0",),
           "candles": ("1",), "leaves": ("none",), "attachment": ("floor",), "occupied": ("false",), "layers": ("1",),
-          "flower_amount": ("1",), "segment_amount": ("1",), "side_chain": ("unconnected",)}
+          "flower_amount": ("1",), "segment_amount": ("1",), "side_chain": ("unconnected",),
+          "thickness": ("tip",), "vertical_direction": ("up",), "attached": ("false",)}
 
 
 def quads_for(state: str, chain: TextureChain) -> Dict:
@@ -173,9 +174,11 @@ def _spin(p, axis: int, degrees: float, origin, rescale: bool):
     return q
 
 
-def _quarter(p, x: int, y: int):
-    """Turn a direction around the middle of the cell: x, then y quarter turns."""
+def _quarter(p, x: int, y: int, z: int = 0):
+    """Turn a direction around the middle of the cell: z, then x, then y quarter turns."""
     a, b, c = p
+    for _ in range(z):
+        a, b = b, -a
     for _ in range(x):
         b, c = c, -b
     for _ in range(y):
@@ -185,7 +188,7 @@ def _quarter(p, x: int, y: int):
 
 def _model_quads(part: dict, chain: TextureChain) -> List[dict]:
     elements, textures = _resolve(part.get("model", ""), chain)
-    qx, qy = int(part.get("x", 0)) // 90 % 4, int(part.get("y", 0)) // 90 % 4
+    qx, qy, qz = (int(part.get(k, 0)) // 90 % 4 for k in "xyz")
     out = []
     for el in elements:
         box, rot = Box(el["from"], el["to"], {}), el.get("rotation")
@@ -206,9 +209,9 @@ def _model_quads(part: dict, chain: TextureChain) -> List[dict]:
                 for axis, angle in spins:
                     points = [_spin(p, axis, angle, origin, bool(rot.get("rescale"))) for p in points]
             side = FACES.index(face)
-            if qx or qy:
-                points = [[v + 0.5 for v in _quarter([v - 0.5 for v in p], qx, qy)] for p in points]
-                side = _NORMAL.index(_quarter(_NORMAL[side], qx, qy))
+            if qx or qy or qz:
+                points = [[v + 0.5 for v in _quarter([v - 0.5 for v in p], qx, qy, qz)] for p in points]
+                side = _NORMAL.index(_quarter(_NORMAL[side], qx, qy, qz))
                 if part.get("uvlock") and not rot:
                     uv = [16 * c for p in points for c in _flat_uv(p, side)]
             pos = [round(v, 5) for p in points for v in p]

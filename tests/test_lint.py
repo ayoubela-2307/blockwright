@@ -90,12 +90,12 @@ class LintTests(unittest.TestCase):
         import os, tempfile, zipfile
         b = Build()
         b.fill(0, 0, 0, 2, 0, 2, "stone")
-        b.set(1, 1, 1, "poplar_planks")
+        b.set(1, 1, 1, "future_planks")
         self.assertIn("unknown_block", [i.kind for i in lint(b)])
         with tempfile.TemporaryDirectory() as d:
             pack = os.path.join(d, "p.zip")
             with zipfile.ZipFile(pack, "w") as z:
-                z.writestr("assets/minecraft/textures/block/poplar_planks.png",
+                z.writestr("assets/minecraft/textures/block/future_planks.png",
                            open(os.path.join(os.path.dirname(__file__), "..", "textures", "default", "assets",
                                              "minecraft", "textures", "block", "oak_planks.png"), "rb").read())
             self.assertEqual([i.kind for i in lint(b, pack=pack)], [])

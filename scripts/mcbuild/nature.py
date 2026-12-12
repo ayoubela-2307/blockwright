@@ -381,3 +381,22 @@ def _is_air(b: Build, x, y, z) -> bool:
 def _is_plant(state: str) -> bool:
     from .render.models import CROSS_PLANTS
     return "leaves" in state or any(k in state for k in CROSS_PLANTS)
+
+
+def icicles(b: Build, x, y, z, length: int, up: bool = False, kind: str = "icicle") -> int:
+    """One icicle of `length` blocks from (x, y, z), hanging (or standing with up=True), with the
+    right shape at each level. It stops at the first block in its way. kind: "icicle" (26.4),
+    "pointed_dripstone" (any version) or "sulfur_spike" (26.2)."""
+    if length < 1:
+        raise ValueError("length must be >= 1")
+    if kind not in ("icicle", "pointed_dripstone", "sulfur_spike"):
+        raise ValueError("kind must be icicle, pointed_dripstone or sulfur_spike")
+    step = 1 if up else -1
+    n = 0
+    while n < length and b.get(x, y + step * n, z) == "minecraft:air":
+        n += 1
+    for i in range(n):
+        left = n - 1 - i
+        thick = "tip" if left == 0 else "frustum" if left == 1 else "base" if i == 0 else "middle"
+        b.set(x, y + step * i, z, f"{kind}[thickness={thick},vertical_direction={'up' if up else 'down'}]")
+    return n

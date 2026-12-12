@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 DEFAULT_PACK = os.path.join(REPO, "textures", "default")
 FALLBACK_FILE = os.path.join(REPO, "textures", "fallback_colors.json")
+RECENT_FILE = os.path.join(REPO, "textures", "recent_colors.json")
 PREFIX = "assets/minecraft/textures/"
 BUNDLED = "bundled"                                  # pack="bundled": the free pack, whatever the setting
 
@@ -161,40 +162,35 @@ def _names(name: str):
         yield f"{folder}/{LEGACY_NAMES[base]}" if folder else LEGACY_NAMES[base]
 
 
-def _settings_file() -> str:
-    from ..workflow import shared_folder
-    return os.path.join(shared_folder(), "settings.json")
-
-
-def _settings() -> dict:
-    try:
-        with open(_settings_file(), encoding="utf-8") as f:
-            data = json.load(f)
-        return data if isinstance(data, dict) else {}
-    except (OSError, ValueError):
-        return {}
-
-
 def default_pack() -> Optional[str]:
     """The textures used when a call gives no pack: the BLOCKWRIGHT_PACK variable, else the
     user's choice (set_default_pack), else None for the bundled pack."""
-    path = os.environ.get("BLOCKWRIGHT_PACK") or _settings().get("pack")
+    from ..settings import get
+    path = os.environ.get("BLOCKWRIGHT_PACK") or get("pack")
     return None if not path or path == BUNDLED else path
 
 
 def set_default_pack(path: Optional[str]) -> None:
-    """Remember the user's textures (folder, .zip or client .jar) for every later render, in
-    settings.json of the shared folder. None or "bundled" goes back to the bundled pack."""
-    data = _settings()
-    if path is None or path == BUNDLED:
-        data.pop("pack", None)
-    else:
-        path = os.path.abspath(os.path.expanduser(path))
-        _open_source(path)                           # raises when it is not a pack
-        data["pack"] = path
-    os.makedirs(os.path.dirname(_settings_file()), exist_ok=True)
-    with open(_settings_file(), "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
+    """Remember the user's textures (folder, .zip or client .jar) for every later render.
+    None or "bundled" goes back to the bundled pack."""
+    from ..settings import update
+    update(pack=path)
+
+
+def _newest_game() -> Optional[str]:
+    """The newest client jar on this computer: it completes a pack, or an older version of the game."""
+    from ..settings import find_game
+    jars = find_game()["jars"]
+    return jars[0]["path"] if jars else None
+
+
+def _plain(rgb, name: str) -> Texture:
+    """A 16x16 texture of one colour with a little grain, for blocks too recent for the packs at hand."""
+    px = bytearray()
+    for i in range(256):
+        k = 0.95 + hashlib.md5(f"{name}{i}".encode()).digest()[0] / 255 * 0.1
+        px += bytes(min(255, int(c * k)) for c in rgb[:3]) + b"\xff"
+    return Texture(16, px)
 
 
 class TextureChain:
@@ -209,6 +205,17 @@ class TextureChain:
             except (ValueError, OSError, zipfile.BadZipFile):
                 warnings.warn(f"your default textures are gone ({default_pack()}): using the bundled pack. "
                               "Choose them again with `mcbuild pack <path>`.")
+        if self.sources and default_dir is None:
+            newest = _newest_game()
+            if newest and os.path.normcase(newest) != os.path.normcase(user_pack or default_pack() or ""):
+                try:
+                    self.sources.append(_open_source(newest))
+                except (ValueError, OSError, zipfile.BadZipFile):
+                    pass
+        self.recent: Dict[str, list] = {}
+        if default_dir is None and os.path.isfile(RECENT_FILE):
+            with open(RECENT_FILE, encoding="utf-8") as f:
+                self.recent = json.load(f)
         default_dir = default_dir or DEFAULT_PACK
         if os.path.isdir(default_dir):
             self.sources.append(_DirSource(default_dir))
@@ -239,6 +246,8 @@ class TextureChain:
                         break
                 if tex is not None:
                     break
+            if tex is None and name in self.recent:
+                tex = _plain(self.recent[name], name)
             self._cache[name] = tex
         return self._cache[name]
 
@@ -262,7 +271,7 @@ class TextureChain:
         (only from the same pack as `name`, so a user pack is never mixed)."""
         if name not in self._variants:
             found = [name]
-            if self.get(name) is not None:
+            if self.get(name) is not None and name in self._where:
                 src = self.sources[self._where[name]]
                 k = 1
                 while k < 16:

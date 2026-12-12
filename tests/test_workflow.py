@@ -28,7 +28,7 @@ class WorkflowTests(unittest.TestCase):
         b.walls(0, 1, 0, 6, 3, 6, "oak_planks")
         with tempfile.TemporaryDirectory() as d:
             r = finish(b, os.path.join(d, "hut"))
-            self.assertEqual(set(r), {"files", "images", "issues", "notes", "size", "blocks"})
+            self.assertEqual(set(r), {"files", "copies", "images", "issues", "notes", "size", "blocks", "needs"})
             self.assertEqual(sorted(os.path.splitext(f)[1] for f in r["files"]), [".litematic", ".nbt", ".schem"])
             self.assertEqual(len(r["images"]), 2)
             for f in r["files"] + r["images"]:

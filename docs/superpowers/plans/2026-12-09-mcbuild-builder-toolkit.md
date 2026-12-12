@@ -1,4 +1,4 @@
-# mcbuild — Plan 2 : boîte à outils de builder — Implementation Plan
+# mcbuild — Plan 2: builder toolkit — Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.8+ standard library only; tests with `unittest`; visual checks with the Plan 1 renderer.
 
-**Spec:** `docs/superpowers/specs/2026-12-09-mcbuild-skill-design.md` (section « 2. Boîte à outils du builder »).
+**Spec:** `docs/superpowers/specs/2026-12-09-mcbuild-skill-design.md` (section "2. Builder toolkit").
 
 **Depends on (Plan 1, merged on `main`):** `Build` (`set, get, fill, walls, hollow, clear, paste, copy, rotated, mirrored, bounds, palette`), `blockstate.normalize/parse_state/format_state/block_id`, `connect.finalize`, `render.render/render_set`, `formats.save_all`.
 

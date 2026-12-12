@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.8+ standard library only; `unittest`; Markdown.
 
-**Spec:** `docs/superpowers/specs/2026-12-09-mcbuild-skill-design.md` (sections 4, 5, 5 bis, 6, « Critères de réussite », « Décisions prises après relecture »).
+**Spec:** `docs/superpowers/specs/2026-12-09-mcbuild-skill-design.md` (sections 4, 5, 5b, 6, "Success criteria", "Decisions after review").
 
 **Depends on (Plans 1–2, merged on `main`):** the whole `mcbuild` package — `Build`, `formats.save/save_all/load`, `connect.finalize`, `render.render/render_set`, `Material`, `shapes`, `families`, `roofs`, `elements`, `nature`, `compose`, CLI `python scripts/mcbuild render|convert|info`.
 

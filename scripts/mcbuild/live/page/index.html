@@ -12,6 +12,7 @@
 
 <header class="bar">
   <strong id="name"></strong>
+  <span id="needs" tabindex="0"></span>
   <span id="state" role="status"></span>
   <span class="gap"></span>
   <button id="undo" data-tip="undo"><svg viewBox="0 0 16 16"><path d="M6 3 2.5 6.5 6 10M3 6.5h6a4 4 0 0 1 0 8H7"/></svg></button>
@@ -41,7 +42,7 @@
     <h2 data-text="selection"></h2>
     <p id="pickedWhat"></p>
     <ul id="pickedBlocks"></ul>
-    <div class="actions" id="actions">
+    <div class="actions" id="actions" style="display: none">
       <button data-act="swap" data-text="doSwap"></button>
       <button data-act="fill" data-text="doFill"></button>
       <button data-act="rotate" data-text="doRotate"></button>

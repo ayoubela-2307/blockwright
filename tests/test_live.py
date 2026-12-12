@@ -333,6 +333,9 @@ class Server(unittest.TestCase):
         self.assertEqual(self.s.build.get(0, 3, 0), "minecraft:oak_log[axis=y]")
         self.assertEqual(live.build.get(0, 2, 0), "minecraft:glowstone")   # and the copy is up to date
 
+    def test_address_is_the_fast_one(self):
+        self.assertEqual(client.Live(8377).url, "http://127.0.0.1:8377/")
+
     def test_status_text(self):
         self.s.edit({(0, 1, 0): "glowstone"}, "user")
         self.s.select([(0, 1, 0)])

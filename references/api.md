@@ -158,6 +158,7 @@ interiors.furnish(b, 1, 1, 9, 7, 5, "bedroom", accent="blue", keep=stairs)
 `nature.terrain(b, x0, z0, x1, z1, base_y, amplitude, scale=24.0, seed=0, surface='grass_block', under='dirt', depth=3, fill='stone', heightmap=None)` — returns `ground`, a dict `{(x, z): surface_y}` that `path`, `pond` and `place_along` use.
 `nature.crag(cx, cz, r, height, reach=14.0, ledges=3, seed=0)` — a `heightmap` for `terrain`: a rocky hill with a flat top of radius `r`, falling to 0 in cliffs and ledges.
 `nature.rock_slopes(b, ground, rock=None, steep=2, seed=0)` — bare rock in strata where the ground is steep, soil untouched where it is flat. Call it right after `terrain`.
+`nature.icicles(b, x, y, z, length, up=False, kind='icicle')` — one icicle (or `"pointed_dripstone"`, `"sulfur_spike"`) from `(x, y, z)` down, with the right shape at each level; stops at what is in its way.
 `nature.undergrowth(b, ground, density=0.25, flowers=('oxeye_daisy', 'cornflower', 'poppy'), seed=0)` — grass, ferns, flowers and low bushes in drifts, denser at the foot of walls. Call it last.
 `nature.path(b, points_xz, width, spec=None, ground=None, y=None)` — replaces the ground surface along a polyline.
 `nature.pond(b, cx, cz, r, ground, depth=2, seed=0)` — carves and fills a pond; updates `ground`.
@@ -170,10 +171,11 @@ interiors.furnish(b, 1, 1, 9, 7, 5, "bedroom", accent="blue", keep=stairs)
 
 ## Finishing and checking
 
-`workflow.finish(build, base, views=('sw', 'ne'), scale=None, version=None, cut=None, pack=None, formats=('schem', 'litematic', 'nbt'))` — `base` is a bare name (`"cabin"`: the shared folder, renders in its `previews/`) or a path. Finalize, save `<base>.schem`, `.litematic` and (≤ 48 per side) `.nbt`, render `<base>_<view>.png`, lint, print a summary; returns `{"files", "images", "issues", "notes", "size", "blocks"}`. `cut="y:12"` keeps layers up to 12 above the bottom (also `x:` and `z:`).
+`workflow.finish(build, base, views=('sw', 'ne'), scale=None, version=None, cut=None, pack=None, formats=None)` — `base` is a bare name (`"cabin"`: the shared folder, renders in its `previews/`) or a path. Finalize, save `<base>.schem`, `.litematic` and (≤ 48 per side) `.nbt`, render `<base>_<view>.png`, lint, print a summary; returns `{"files", "copies", "images", "issues", "notes", "size", "blocks", "needs"}` (`needs`: the minimum version, `None` for 1.20.1). `formats`, `version` and `pack` default to what `setup` remembers; with a bare name, the schematic is also copied into the game folder it knows. `cut="y:12"` keeps layers up to 12 above the bottom (also `x:` and `z:`).
 `workflow.shared_folder()` — the folder that collects every build: `~/Blockwright`, or `BLOCKWRIGHT_DIR` if set.
 `lint.lint(build, pack=None)` — list of `Issue(kind, message, where)`; kinds `flat_wall`, `flat_roof`, `floating`, `unknown_block`, `log_infill` (a panel of horizontal bark logs), `door_step` (a door a block above the ground: add a stair), `door_blocked`. Blocks newer than the bundled pack (e.g. poplar, 26.x) count as unknown unless `pack=` is the user's pack or client jar; `finish(pack=...)` passes it on.
 `study.study(build)` — measures a build as a viewer sees it: facade relief, share of small detail, glass, materials of walls and roof, furnishings per 100 floor cells, lights. Use it on your build, or on a schematic whose style the user wants you to match.
+`study.section(build, axis, at)` — one slice as text (plane `x = at` or `z = at`), to read how a wall, an eave or a roof is made.
 `study.report(m)` — the same as readable lines (also `python scripts/mcbuild study file`).
 `connect.finalize(build)` — the copy with connections and shapes fixed (done for you by `finish`).
 
@@ -197,10 +199,17 @@ Command line: `mcbuild live open FILE [--copy-to FOLDER]`, `status [--all] [--ke
 
 `render.render(build, path, view='sw', scale=8, pack=None, cut=None, background=(0, 0, 0, 0), chain=None)` — one PNG. Views: `sw, se, ne, nw` (3/4), `south, east, north, west`, `top`.
 `render.render_set(build, out_dir, views=('sw', 'ne'), scale=8, pack=None, cut=None)`
+`render.sheet(builds, path, columns=4, cell=420, view='sw', pack=None, cut=None, background=(232, 236, 240, 255))` — several builds side by side in one picture.
 `formats.save(build, path, version=None, finalize=True)` — format from the extension.
 `formats.load(path)` — read `.schem` (v2/v3), `.litematic` or `.nbt` to edit an existing build.
 `formats.save_all(build, base_path, version=None)`
 
+`versions.needs(build)` — `(minimum version or None, [the blocks that ask for it])`.
+`versions.block_version(name)` — the version that brought a block, `None` if 1.20.1 had it.
+`settings.get(key, default=None)` — what is remembered about the user: `pack`, `formats`, `version` or `game_folder` (also `mcbuild setup`).
+`settings.update(**values)` — remember values; `None` forgets one.
+`settings.find_game()` — Minecraft on this computer: `{"jars": [{"version", "path"}], "schematics": [folders]}`.
+`settings.deliver(source, folder, known=())` — copy a schematic into a folder, replacing only our own earlier copy.
 `render.textures.set_default_pack(path)` — remember the user's textures for every later render, lint and `paint` call (also `mcbuild pack <path>`); `None` goes back to the bundled pack.
 `render.textures.default_pack()` — the current choice, or `None`. The `BLOCKWRIGHT_PACK` variable overrides it.
 

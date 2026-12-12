@@ -17,6 +17,7 @@ AIRS = {"air", "cave_air", "void_air", "structure_void", "barrier", "light"}
 
 # Hand-written texture choices that the generic rules get wrong.
 TEXTURE_OVERRIDES: Dict[str, Dict[str, str]] = {
+    "brittle_ice": {"all": "brittle_ice_0"},
     "grass_block": {"up": "grass_block_top", "down": "dirt", "side": "grass_block_side"},
     "dried_kelp_block": {"up": "dried_kelp_top", "down": "dried_kelp_bottom", "side": "dried_kelp_side"},
     "podzol": {"up": "podzol_top", "down": "dirt", "side": "podzol_side"},
@@ -55,6 +56,9 @@ NO_TINT = ("pale_oak_leaves", "cherry_leaves", "azalea_leaves", "flowering_azale
 TINTS = {"water_still": (63, 118, 228), "mangrove_leaves": (146, 198, 72), "spruce_leaves": (97, 153, 97), "birch_leaves": (128, 167, 85)}
 TINTABLE = ("leaves", "grass_block_top", "short_grass", "tall_grass", "fern", "vine", "lily_pad",
             "sugar_cane", "water_still")
+
+
+SPIKES = {"icicle", "pointed_dripstone", "sulfur_spike", "ice_crystal"}
 
 
 class Box:
@@ -422,6 +426,12 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
         tex = _first(chain, [short])
         y0 = 1 if props.get("hanging") == "true" else 0
         return [_box((5, y0, 5), (11, y0 + 8, 11), tex, chain)] if tex else None
+    if short in SPIKES:
+        thick = props.get("thickness", "tip")
+        way = props.get("vertical_direction", "up")
+        tex = _first(chain, [f"{short}_{thick}", f"{short}_{way}_{thick}", f"{short}_tip", short])
+        w = {"base": 5, "middle": 4, "frustum": 3.5}.get(thick, 2.5)
+        return [_box((8 - w, 0, 8 - w), (8 + w, 16, 8 + w), tex, chain)] if tex else None
     if short == "bamboo":
         tex = _first(chain, ["bamboo_stalk", "bamboo_block"])
         leaf = _first(chain, ["bamboo_large_leaves", "bamboo_small_leaves"])

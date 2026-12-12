@@ -17,7 +17,9 @@ CALL_LINE = re.compile(r"^`((?:[A-Za-z_]+\.)+)([A-Za-z_]\w*)\(([^`]*)\)`")
 TOOLKIT = ["shapes", "roofs", "elements", "nature", "compose", "paint", "interiors", "study"]
 EXTRA = [("families", "family"), ("workflow", "finish"), ("lint", "lint"), ("render", "render"),
          ("render", "render_set"), ("formats", "save"), ("formats", "load"), ("formats", "save_all"),
-         ("connect", "finalize"), ("live", "connect"), ("live", "open_file")]
+         ("connect", "finalize"), ("live", "connect"), ("live", "open_file"), ("render", "sheet"),
+         ("settings", "get"), ("settings", "update"), ("settings", "find_game"), ("settings", "deliver"), ("versions", "needs"),
+         ("versions", "block_version")]
 
 
 def doc_files(include_readme=False):
@@ -164,7 +166,7 @@ class DocsTests(unittest.TestCase):
 
     def test_styles_complete(self):
         from mcbuild.material import resolve
-        for style in ("medieval", "fantasy", "japanese", "modern", "alpine", "nordic", "desert"):
+        for style in ("medieval", "fantasy", "japanese", "modern", "alpine", "nordic", "desert", "frozen"):
             path = os.path.join(REFS, "styles", style + ".md")
             with self.subTest(style=style):
                 with open(path, encoding="utf-8") as f:

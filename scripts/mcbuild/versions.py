@@ -4,7 +4,9 @@ Source: https://minecraft.wiki/w/Data_version (read 2026-12-09).
 A newer game upgrades older data automatically; the reverse is not true,
 so pick the oldest version your players use when sharing files.
 """
-from typing import Dict, Optional
+import functools
+import os
+from typing import Dict, List, Optional, Tuple
 
 VERSIONS: Dict[str, int] = {
     "1.20.1": 3465,
@@ -80,3 +82,50 @@ def for_version(build, version: Optional[str]):
         if old != state:
             out.blocks[pos] = old
     return out
+
+
+# --- which version brought each block ---------------------------------------------------------------
+@functools.lru_cache(maxsize=None)
+def _blocks() -> Dict[str, Optional[str]]:
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, "..", "..", "textures", "block_ids.txt"), encoding="utf-8") as f:
+        pairs = [line.split() for line in f if line.strip()]
+    return {p[0]: (p[1] if len(p) > 1 else None) for p in pairs}
+
+
+def block_names() -> List[str]:
+    """Every block of the game, up to the latest version known here."""
+    return sorted(_blocks())
+
+
+def block_version(name: str) -> Optional[str]:
+    """The release that brought a block; None when 1.20.1 already had it, or for an unknown block."""
+    return _blocks().get(name.partition("[")[0].rpartition(":")[2])
+
+
+def _numbers(version: str) -> Tuple[int, ...]:
+    return tuple(int(n) for n in version.split("."))
+
+
+def newer(a: Optional[str], b: Optional[str]) -> bool:
+    """Is release a later than release b? None stands for "any version"."""
+    if a is None:
+        return False
+    return b is None or _numbers(a) > _numbers(b)
+
+
+def needs(build) -> Tuple[Optional[str], List[str]]:
+    """The oldest release that has every block of `build` (a Build, or block states), and the blocks
+    that ask for it: ("26.4", ["snow_bricks"]). (None, []) when 1.20.1 is enough."""
+    states = set(build.blocks.values()) if hasattr(build, "blocks") else set(build)
+    best, blocks = None, set()
+    for state in states:
+        name = state.partition("[")[0]
+        if not name.startswith("minecraft:"):
+            continue
+        v = block_version(name)
+        if newer(v, best):
+            best, blocks = v, set()
+        if v is not None and v == best:
+            blocks.add(name[len("minecraft:"):])
+    return best, sorted(blocks)

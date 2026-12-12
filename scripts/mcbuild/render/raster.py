@@ -7,6 +7,7 @@ Every view is rendered from one canonical camera after turning the build:
 """
 import math
 import os
+import re
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from ..blockstate import AIR
@@ -25,7 +26,7 @@ VISIBLE = {"iso": ("up", "south", "west"), "south": ("south",), "top": ("up",)}
 SHADE = {"up": 1.0, "north": 0.8, "south": 0.8, "east": 0.6, "west": 0.6, "down": 0.5}
 NEIGHBOUR = {"up": (0, 1, 0), "down": (0, -1, 0), "north": (0, 0, -1), "south": (0, 0, 1),
              "east": (1, 0, 0), "west": (-1, 0, 0)}
-TRANSLUCENT = ("glass", "water", "ice", "slime", "honey_block")
+TRANSLUCENT = re.compile(r"glass|water|slime|honey_block|/(frosted_|brittle_)?ice(_\d)?$")
 
 MAX_SCALE = 64
 COS30 = math.cos(math.radians(30))
@@ -153,7 +154,7 @@ def collect_faces(world: Build, camera: str, chain: TextureChain) -> list:
     models: Dict[str, Optional[List[Box]]] = {s: model_for(s, chain) for s in set(blocks.values())}
 
     def translucent_tex(name: str) -> bool:
-        return any(t in name for t in TRANSLUCENT)
+        return TRANSLUCENT.search(name) is not None
 
     def opaque_full(state: str) -> bool:
         boxes = models[state]
@@ -278,3 +279,31 @@ def render_set(build: Build, out_dir: str, views: Sequence[str] = ("sw", "ne"), 
     os.makedirs(out_dir, exist_ok=True)
     return [render(build, os.path.join(out_dir, f"{build.name}_{v}.png"), view=v, scale=scale,
                    cut=cut, chain=chain) for v in views]
+
+
+def sheet(builds: Sequence[Build], path: str, columns: int = 4, cell: int = 420, view: str = "sw",
+          pack: Optional[str] = None, cut=None, background=(232, 236, 240, 255)) -> str:
+    """Several builds side by side in one picture, each scaled to its square: compare designs,
+    styles or variants at a glance."""
+    from .png import read_png
+    if not builds:
+        raise ValueError("no builds to show")
+    chain = TextureChain(pack)
+    rows = -(-len(builds) // columns)
+    width, height = columns * cell, rows * cell
+    out = bytearray(bytes(background) * (width * height))
+    for i, build in enumerate(builds):
+        w, h, l = build.bounds()[1]
+        scale = max(1, min(16, int(cell / max((w + l) * 0.75, h * 0.9 + (w + l) * 0.4))))
+        render(build, path, view=view, scale=scale, cut=cut, chain=chain)
+        with open(path, "rb") as f:
+            pw, ph, px = read_png(f.read())
+        left, top = i % columns * cell + (cell - pw) // 2, i // columns * cell + (cell - ph) // 2
+        for y in range(max(0, -top), min(ph, height - top)):
+            for x in range(max(0, -left), min(pw, width - left)):
+                j = (y * pw + x) * 4
+                if px[j + 3] > 20:
+                    k = ((top + y) * width + left + x) * 4
+                    out[k:k + 4] = bytes((px[j], px[j + 1], px[j + 2], 255))
+    write_png(path, width, height, out)
+    return path

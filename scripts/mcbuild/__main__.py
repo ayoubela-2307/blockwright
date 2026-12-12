@@ -1,4 +1,4 @@
-"""Command line: python scripts/mcbuild <render|convert|info|lint|study|pack|live> ...  (or python -m mcbuild)."""
+"""Command line: python scripts/mcbuild <render|convert|info|lint|study|setup|pack|live> ...  (or python -m mcbuild)."""
 import argparse
 import collections
 import os
@@ -11,6 +11,7 @@ if __package__ in (None, ""):                      # run as `python scripts/mcbu
 from mcbuild.formats import load, save  # noqa: E402
 from mcbuild.render import VIEWS, render  # noqa: E402
 from mcbuild.render.textures import TextureChain  # noqa: E402
+from mcbuild.versions import needs  # noqa: E402
 
 
 class CliError(Exception):
@@ -32,6 +33,8 @@ def cmd_info(args):
     counts = collections.Counter(s for _, s in b)
     print(f"{b.name}: {w} x {h} x {l} (x, y, z), {sum(counts.values())} blocks, "
           f"{len(counts)} block states")
+    least, recent = needs(b)
+    print(f"needs Minecraft {least or '1.20.1'} or later" + (f" ({', '.join(recent[:8])})" if recent else ""))
     for state, n in counts.most_common():
         print(f"  {n:6d}  {state}")
 
@@ -68,6 +71,16 @@ def cmd_lint(args):
 def cmd_study(args):
     from mcbuild.study import report, study
     print(report(study(load(args.file))))
+
+
+def cmd_setup(args):
+    from mcbuild import settings
+    given = {"pack": args.pack, "formats": args.formats.split(",") if args.formats else None,
+             "version": args.version, "game_folder": args.game_folder}
+    given = {k: (None if v in ("none", ["none"]) else v) for k, v in given.items() if v}
+    if given:
+        settings.update(**given)
+    settings.show()
 
 
 def cmd_pack(args):
@@ -109,6 +122,13 @@ def main(argv=None):
     s = sub.add_parser("study", help="measure relief, detail, glass, materials and interior")
     s.add_argument("file")
     s.set_defaults(func=cmd_study)
+
+    u = sub.add_parser("setup", help="what is remembered about the user, and the Minecraft found here")
+    u.add_argument("--pack", help="textures of every render: folder, .zip or client .jar ('none' to forget)")
+    u.add_argument("--formats", help="what finish() writes, e.g. litematic or schem,nbt ('none' to forget)")
+    u.add_argument("--version", help="the Minecraft version they play, e.g. 26.3 ('none' to forget)")
+    u.add_argument("--game-folder", help="the schematics folder of their game: builds are copied there ('none')")
+    u.set_defaults(func=cmd_setup)
 
     k = sub.add_parser("pack", help="show or choose the textures every render uses")
     k.add_argument("path", nargs="?", help="resource pack folder, .zip or client .jar; 'bundled' to go back")

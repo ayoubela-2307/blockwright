@@ -7,6 +7,7 @@ The default for houses, villages, castles and bridges when the user gives no sty
 - **Foundation:** cobblestone, stone and mossy cobblestone, mossier at the bottom, for stone buildings and a low plinth (1–2 blocks) under timber houses; none when the user wants an all-wood build.
 - **Walls:** light plaster infill (calcite with a little white concrete and polished diorite; white terracotta is pink next to them in the vanilla textures) or stone bricks for stone buildings.
 - **Frame:** dark oak or spruce logs, posts and beams proud of the infill. Logs only as frame, never as panel infill; closed frames (`elements.timber_frame`).
+- **Pale masonry (26.4):** `calcite`, `polished_calcite`, `polished_calcite_bricks` with their own stairs, slabs and walls: towers, cornices and battlements in one stone.
 - **Roof:** spruce or dark oak stairs, or deepslate tiles for richer buildings, with the verges and the ridge in a second wood (`roofs.pitched(..., trim=)`).
 - **Accent:** bricks for chimneys, lanterns, red or green banners, flower boxes.
 
