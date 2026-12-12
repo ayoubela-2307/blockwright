@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.1 (2026-12-12)
 
 - Every release from 1.20.1 to 26.4 is accepted as a version (1.21, 1.21.7, 1.21.9, 26.1.1... were refused).
 - Heads, copper chests and golem statues, wall and hanging signs, candle cakes, wall corals and cocoa are drawn with their shape instead of as plain cubes.
