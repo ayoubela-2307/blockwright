@@ -10,6 +10,12 @@ Techniques learnt from studying professional builds and building guides.
 - `nature.crag`, `nature.rock_slopes`, `nature.undergrowth`: rocky hills, rock only where it is steep, planting in drifts.
 - Principles section 12, checklist, castle and tower recipes updated; the gallery castle is rebuilt.
 - One shared folder for every build (`~/Blockwright`, or `BLOCKWRIGHT_DIR`): schematics at the top, scripts in `scripts/`, renders in `previews/`; `finish(..., formats=)` saves only the wanted formats; the schematic is the deliverable, not the script.
+- `study`: measure any schematic (relief, detail, glass, materials, interior), also on the command line; principles section 13 gives the ranges found in about 400 real buildings.
+- `interiors.furnish` (eight kinds of room, always walkable) and `interiors.staircase`.
+- `roofs.pitched` (low, classic, steep, swept; trims, shades, timbered gables), `roofs.irimoya`, `roofs.dormer`; `elements.flower_box`; stripped logs in `timber_frame` and `door`.
+- Styles: alpine, nordic, desert, each with a gallery build; a Japanese house; the house recipe has stairs, furnished rooms, timbered gables and a trimmed roof.
+- Fixed: structure `.nbt` files for 26.3 and later use the new palette keys (`id`, `properties`), and those files can be read.
+- Fixed: plaster mixes no longer turn pink and white in the vanilla textures; large spruces end in a point; water, bamboo and furniture render properly.
 - Fixed: the tips of large spruces could float.
 
 ## 0.2.0 (2026-12-10)

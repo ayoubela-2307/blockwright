@@ -9,7 +9,8 @@ from mcbuild.render import render
 
 EXAMPLES = ("cottage", "tower", "grove")
 GALLERY = ("deepslate_tower", "medieval_house", "stone_bridge", "japanese_pagoda", "fishing_village",
-           "giant_tree", "castle_on_hill", "modern_house")
+           "giant_tree", "castle_on_hill", "modern_house", "alpine_chalet",
+           "nordic_longhouse", "desert_house", "japanese_house")
 
 
 def load(name, folder="examples"):

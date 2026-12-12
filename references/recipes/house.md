@@ -11,12 +11,13 @@ pitched roofs. Read the style file first; this recipe uses the medieval palette 
 3. **Walls:** infill one block **behind** the frame, so the frame and every opening have depth.
 4. **Frame:** posts on the outer ring every 3–4 blocks (an odd number of bays, so the door gets the middle one), a beam at every floor level.
 5. **Openings:** door in the middle bay of the front; one window per bay and storey, with sill and shutters when the bay is wide enough.
-6. **Roof:** gable along the long side, overhang 1, gable ends filled; a beam across each gable.
-7. **Details:** chimney with smoke on a gable end, a hanging lantern by the door, a step in front of the door.
-8. **Surroundings:** a path to the door, bushes at the corners, a tree to the side or back.
+6. **Roof:** `roofs.pitched` along the long side, with a second wood for the verges and the ridge (`trim`), overhang 1, gable ends filled and timbered (`gable_frame`).
+7. **Interior:** a straight `interiors.staircase` against the back wall between storeys, then `interiors.furnish` for each room: living room and kitchen below, bedrooms above.
+8. **Details:** chimney with smoke on a gable end, flower boxes under some windows, a hanging lantern by the door, a step in front of the door.
+9. **Surroundings:** a path to the door, bushes at the corners, a tree to the side or back.
 
 ```python
-from mcbuild import Build, Material, elements, nature, roofs
+from mcbuild import Build, Material, elements, interiors, nature, roofs
 
 
 def _bays(n, step=3.5):
@@ -42,14 +43,36 @@ def _openings(posts, n):
     return out
 
 
-def build(width=11, depth=9, storeys=1, palette=None, seed=0, bay=3.5, windows=None):
-    """windows(facing, storey, index) -> bool picks which windows to keep (default: all)."""
+def _interior(b, W, L, floor, storeys, wood, seed):
+    """Stairs along the back (then front) wall, two rooms per storey in wide houses."""
+    keep = [set() for _ in range(storeys)]
+    for s in range(storeys - 1):
+        if W < 11:
+            break                                   # too short for a straight flight: use a ladder
+        z, facing, x = ((L - 3, "east", 3) if s % 2 == 0 else (2, "west", W - 4))
+        cells = interiors.staircase(b, x, floor + 1 + 4 * s, z, facing, 4, wood)
+        keep[s] |= cells
+        keep[s + 1] |= cells
+    for s in range(storeys):
+        rooms = ("kitchen", "living") if s == 0 else ("bedroom", "library" if s % 2 else "workshop")
+        half = W // 2
+        zones = [(2, half, rooms[0]), (half + 1, W - 3, rooms[1])] if W >= 13 else [(2, W - 3, rooms[s == 0])]
+        for i, (xa, xb, room) in enumerate(zones):
+            interiors.furnish(b, xa, 2, xb, L - 3, floor + 1 + 4 * s, room, wood=wood, keep=keep[s],
+                              seed=seed + 10 * s + i)
+
+
+def build(width=11, depth=9, storeys=1, palette=None, seed=0, bay=3.5, windows=None,
+          pitch="classic", furnished=True):
+    """windows(facing, storey, index) -> bool picks which windows to keep (default: all).
+    pitch: the slope of the roof, see roofs.pitched."""
     p = palette or {
         "foundation": Material([("cobblestone", 3), ("stone", 1), ("andesite", 1)], seed=seed,
                                gradient=(-2, 1, [("mossy_cobblestone", 2), ("cobblestone", 1)])),
-        "wall": Material([("white_terracotta", 5), ("calcite", 2), ("mushroom_stem", 1)], scale=2.0, seed=seed + 1),
+        "wall": Material([("calcite", 5), ("white_concrete", 2), ("polished_diorite", 1)], scale=2.0, seed=seed + 1),
         "frame_family": "dark_oak",
         "roof_family": "spruce",
+        "trim_family": "dark_oak",
         "accent": Material([("bricks", 4), ("mud_bricks", 1)], seed=seed + 2),
     }
     W, L, FLOOR = width, depth, 1
@@ -96,6 +119,8 @@ def build(width=11, depth=9, storeys=1, palette=None, seed=0, bay=3.5, windows=N
                     continue
                 elements.window(b, start, y, z, facing, width=w, sill="spruce",
                                 shutters=shutters if shut else None)
+                if facing == "north" and s == storeys - 1:
+                    elements.flower_box(b, start, y, z, facing, width=w)
         for i, (start, w, shut) in enumerate(_openings(pz, L)):
             for x, facing in ((1, "west"), (W - 2, "east")):
                 if not keep(facing, s, i):
@@ -104,18 +129,18 @@ def build(width=11, depth=9, storeys=1, palette=None, seed=0, bay=3.5, windows=N
                                 shutters=shutters if shut else None)
 
     ridge = "x" if W >= L else "z"
-    roofs.gable(b, 0, 0, W - 1, L - 1, TOP + 1, p["roof_family"], ridge=ridge, overhang=1,
-                gable_fill=p["wall"])
-    rise = (min(W, L) + 1) // 2
-    if ridge == "x":
-        for x in (0, W - 1):
-            elements.beam(b, (x, TOP + rise // 2 + 1, 2), (x, TOP + rise // 2 + 1, L - 3), wood)
-        cx, cz = W, L // 2
-    else:
-        for z in (0, L - 1):
-            elements.beam(b, (2, TOP + rise // 2 + 1, z), (W - 3, TOP + rise // 2 + 1, z), wood)
-        cx, cz = W // 2, L
-    elements.chimney(b, cx, cz, ground[(cx, cz)] - 1, TOP + rise + 2, p["accent"], smoke=True)
+    roofs.pitched(b, 0, 0, W - 1, L - 1, TOP + 1, p["roof_family"], ridge=ridge, pitch=pitch,
+                  trim=p.get("trim_family"), gable_fill=p["wall"], gable_frame=wood)
+    rise = max(y for (_, y, _), _ in b) - TOP       # iterating a Build skips air
+    mid, light = (L if ridge == "x" else W) // 2, TOP + 1
+    for a in ((0, W - 1) if ridge == "x" else (0, L - 1)):      # a small window in each gable
+        at = (a, light, mid) if ridge == "x" else (mid, light, a)
+        b.set(*at, "glass_pane")
+    cx, cz = (W, pz[1] - 1) if ridge == "x" else (px[1] - 1, L)
+    elements.chimney(b, cx, cz, ground[(cx, cz)] - 1, TOP + rise + 1, p["accent"], smoke=True)
+
+    if furnished:
+        _interior(b, W, L, FLOOR, storeys, p["roof_family"], seed + 7)
 
     nature.path(b, [(door_x, -1), (door_x, -5), (door_x - 2, -10)], 3, ground=ground)
     nature.bush(b, -2, ground[(-2, -2)] + 1, -2, seed=seed + 3)
@@ -131,12 +156,16 @@ def build(width=11, depth=9, storeys=1, palette=None, seed=0, bay=3.5, windows=N
 - **Stone house:** replace `wall` with the style's `stone_wall` and drop the frame posts except at corners.
 - **Other styles:** pass `palette=` from a style file (`frame_family`, `roof_family`, `wall`, `foundation`, `accent`).
 - **L-shaped house:** build two houses (`build(...)`) and `paste` the second turned with `rotated(1)`, so the roofs meet in a cross gable.
-- **Hip roof:** swap `roofs.gable` for `roofs.hip` (no gable fill, no gable beams).
+- **Other roof lines:** `pitch="swept"` for a storybook cottage, `"steep"` for the north, `"low"` for the Alps; give the roof a list of two shades (`["cobbled_deepslate", "deepslate_brick"]`).
+- **Attic window:** `roofs.dormer(b, x, TOP + 3, 2, "north", roof, wall)` on the long slope.
+- **Hip roof:** swap `roofs.pitched` for `roofs.hip` (no gable fill or frame).
 
 ## Common mistakes
 
 - Walls flush with the frame: everything looks flat. Keep the infill one block behind.
 - A door bay that falls on a post: use an odd number of bays (`_bays` does it).
+- An empty inside: real houses have 20 to 50 furnishings per 100 floor cells. Render with `cut="y:4"` to check.
+- A roof of one single block: trim the verges and the ridge in a second wood.
 - Roof ridge along the short side: the roof looks too tall and narrow.
 - Forgetting the foundation: the house floats on uneven terrain (`lint` reports `floating`).
 - Chimney inside the roof slope without rising above the ridge.

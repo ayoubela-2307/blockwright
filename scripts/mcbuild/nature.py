@@ -107,17 +107,25 @@ def tree(b: Build, x: int, y: int, z: int, kind: str = "oak", height: Optional[i
             R = max(R, 1.0 if two and ly <= top - 1 else 0.0)   # 2x2 trunk stays wrapped
             if two:
                 R = max(R, 0.3)                                  # never an empty layer under the tip
+            if two and ly >= top - 2 and ly >= y + trunk_h:       # a one-block point, off the 2x2 trunk
+                cells = [(x, z)] if ly > top - 1 else [(x, z), (x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)]
+                if ly == top - 2:
+                    cells = [(x + i, z + j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
+                for lx, lz in cells:
+                    if _free(b, (lx, ly, lz)):
+                        b.blocks[(lx, ly, lz)] = leaf
+                        count += 1
+                continue
             for lx in range(math.floor(cx - R - 1), math.ceil(cx + R + 1) + 1):
                 for lz in range(math.floor(cz - R - 1), math.ceil(cz + R + 1) + 1):
                     if (lx - cx) ** 2 + (lz - cz) ** 2 <= (R + 0.5) ** 2 and \
                             _free(b, (lx, ly, lz)):
                         b.blocks[(lx, ly, lz)] = leaf
                         count += 1
-        for dx in ((0, 1) if two else (0,)):
-            for dz in ((0, 1) if two else (0,)):
-                if _free(b, (x + dx, top + 1, z + dz)):
-                    b.blocks[(x + dx, top + 1, z + dz)] = leaf
-        return count + (4 if two else 1)
+        if _free(b, (x, top + 1, z)):
+            b.blocks[(x, top + 1, z)] = leaf
+            count += 1
+        return count
 
     scale = BLOB_SCALE[size]
     ends = []

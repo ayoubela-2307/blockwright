@@ -10,13 +10,15 @@ No Minecraft, mod or Python package needed to generate them: only Python 3.8+.
 
 ## Gallery
 
-Eight test requests, four precise and four vague, built by the skill as is (scripts in [examples/gallery](examples/gallery), requests in [docs/test-requests.md](docs/test-requests.md)).
+Test requests, precise and vague, built with the skill (scripts in [examples/gallery](examples/gallery), requests in [docs/test-requests.md](docs/test-requests.md)).
 
 <table>
 <tr><td width="50%" align="center"><img src="docs/gallery/deepslate_tower_sw.png" alt="deepslate_tower_sw"><br><sub>“A 30-block-tall round deepslate tower with a spiral staircase inside and a conical roof.”</sub></td><td width="50%" align="center"><img src="docs/gallery/medieval_house_ne.png" alt="medieval_house_ne"><br><sub>“A 15×11 two-storey medieval house: cobblestone base, oak frame, gable roof, 6 windows.”</sub></td></tr>
 <tr><td width="50%" align="center"><img src="docs/gallery/stone_bridge_sw.png" alt="stone_bridge_sw"><br><sub>“A stone arch bridge spanning 24 blocks over a river, 5 wide, lanterns every 6 blocks.”</sub></td><td width="50%" align="center"><img src="docs/gallery/japanese_pagoda_sw.png" alt="japanese_pagoda_sw"><br><sub>“A three-tier Japanese pagoda, 9×9 at the base, dark-oak posts, deepslate-tile roofs with upturned eaves.”</sub></td></tr>
 <tr><td width="50%" align="center"><img src="docs/gallery/fishing_village_sw.png" alt="fishing_village_sw"><br><sub>“A small fishermen's village.” (subagent mode: four parts built in parallel)</sub></td><td width="50%" align="center"><img src="docs/gallery/giant_tree_sw.png" alt="giant_tree_sw"><br><sub>“A giant tree.”</sub></td></tr>
 <tr><td width="50%" align="center"><img src="docs/gallery/castle_on_hill_close.png" alt="castle_on_hill_close"><br><sub>“A castle on a hill.”</sub></td><td width="50%" align="center"><img src="docs/gallery/modern_house_sw.png" alt="modern_house_sw"><br><sub>“A cozy modern house.”</sub></td></tr>
+<tr><td width="50%" align="center"><img src="docs/gallery/alpine_chalet_sw.png" alt="alpine_chalet_sw"><br><sub>“A chalet in the mountains.”</sub></td><td width="50%" align="center"><img src="docs/gallery/nordic_longhouse_sw.png" alt="nordic_longhouse_sw"><br><sub>“A viking longhouse.”</sub></td></tr>
+<tr><td width="50%" align="center"><img src="docs/gallery/desert_house_sw.png" alt="desert_house_sw"><br><sub>“A desert house with terraces.”</sub></td><td width="50%" align="center"><img src="docs/gallery/japanese_house_sw.png" alt="japanese_house_sw"><br><sub>“A traditional Japanese house with a garden.”</sub></td></tr>
 </table>
 
 ## Install
@@ -73,13 +75,13 @@ python scripts/mcbuild lint    build.nbt
 ## Python toolkit
 
 `scripts/mcbuild` offers shapes (cylinders, domes, arches, curves), block families
-(`family("spruce").stairs`), textured materials, roofs (gable, hip, mansard, cone), architectural
+(`family("spruce").stairs`), textured materials, roofs (gables of four slopes, hip, irimoya, dormers, spires), furnished interiors, architectural
 elements (windows, doors, beams, battlements, spiral stairs…), nature (trees, rocks, terrain,
 paths), composition helpers, an automatic critic (`lint`), and `finish()` which saves, renders
 and checks in one call. See [references/api.md](references/api.md).
 
 The building knowledge Claude reads lives in [references/](references/): principles, a critique
-checklist, four styles (medieval, fantasy, japanese, modern) and five tested recipes (house,
+checklist, seven styles (medieval, fantasy, japanese, modern, alpine, nordic, desert) and five tested recipes (house,
 tower, castle, bridge, giant tree).
 
 ## Contributing

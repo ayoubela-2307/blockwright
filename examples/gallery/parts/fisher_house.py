@@ -13,7 +13,7 @@ from mcbuild import Build, Material, elements, roofs
 # Shared palette (scene-wide).
 FOUNDATION = Material([("cobblestone", 3), ("mossy_cobblestone", 2), ("stone", 1)], seed=1)
 WALL = Material([("spruce_planks", 4), ("stripped_spruce_wood[axis=y]", 1)], scale=2.0, seed=2)
-PLASTER = Material([("white_terracotta", 5), ("calcite", 2), ("mushroom_stem", 1)], scale=2.0, seed=3)
+PLASTER = Material([("calcite", 5), ("white_concrete", 2), ("polished_diorite", 1)], scale=2.0, seed=3)
 FRAME = "spruce"
 ROOF = "dark_oak"
 # Ground-floor stone (stone bricks / cobblestone mix, mossy foot).

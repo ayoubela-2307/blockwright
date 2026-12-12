@@ -6,13 +6,13 @@ question honestly; every "no" is a fix.
 
 1. **Is any wall a single flat material?** (lint `flat_wall`) → use a `Material` with variants and a gradient, or add a frame, trims or recesses. Conversely, does any wall or slope look like random confetti or camouflage? → `paint.weather` with an ordered palette, `paint.jumps` to check it.
 2. **Does every facade have at least two depths?** → frame proud of the wall, recessed windows with sills, a trim under the roof.
-3. **Is the roof pitched, with an overhang, and are its stairs facing up the slope?** (lint `flat_roof` outside the modern style; a walkway behind battlements is fine) → use `roofs.*` with `overhang=1`; check that no stair looks upside down or sideways at the ridge and the corners.
+3. **Is the roof pitched, with an overhang, and are its stairs facing up the slope?** (lint `flat_roof` outside the modern style; a walkway behind battlements is fine) → use `roofs.pitched` with a `trim`, and the slope of the style; check that no stair looks upside down or sideways at the ridge and the corners.
 4. **Is the roof big enough?** → roof height about ½ to 1× the wall height.
 5. **Does the silhouette have more than one volume or height?** → add an annex, a chimney, a dormer, a tower; break long ridges. One clear highest point; towers of different heights; slender spires, no onion roofs.
 6. **Do proportions match the style file?** → storey 4–5 blocks, windows about a third of a bay, towers 3–5× as tall as wide.
 7. **Does the build sit on the ground, with nothing floating?** (lint `floating`) → connect or remove floating parts; sink the foundation; fill gaps under walls on uneven terrain.
 8. **Are all block ids real?** (lint `unknown_block`) → use `family(...)` instead of typed ids.
-9. **Do doors, windows and paths make sense?** → a door at ground level reachable by a path, windows on every side that has rooms, nothing blocked.
+9. **Do doors, windows and paths make sense?** → a door at ground level reachable by a path, windows on every side that has rooms, nothing blocked. Cut the build (`cut="y:N"`) on every storey: is each room furnished, lit and reachable by stairs?
 10. **Is the palette 2–3 materials + 1 accent, with light/dark contrast, even in the small render?** → frame darker or lighter than infill, roof darker than walls.
 11. **Is the terrain alive?** → bare rock only where it is steep (`nature.rock_slopes`), planting in drifts (`nature.undergrowth`), relief, a path, plants and rocks at the foot of walls, trees framing (not hiding) the facade.
 12. **Is there detail where the eye goes?** → entrance, corners, roof edges, window frames; scale of detail fits the size of the build.

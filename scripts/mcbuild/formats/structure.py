@@ -7,6 +7,7 @@ from ..versions import data_version
 from ._common import entry_state, grid, palette_entry, prepare
 
 STRUCTURE_BLOCK_LIMIT = 48
+MODERN_KEYS = 5023                                # 26.3: palette entries use id / properties
 
 
 def save_structure(build: Build, path: str, version=None, include_air: bool = True,
@@ -25,10 +26,11 @@ def save_structure(build: Build, path: str, version=None, include_air: bool = Tr
     if max(w, h, l) > STRUCTURE_BLOCK_LIMIT:
         warnings.warn(f"{path}: larger than {STRUCTURE_BLOCK_LIMIT} blocks; the structure "
                       "block will refuse it, use /place template instead")
+    dv = data_version(version)
     root = {
-        "DataVersion": Int(data_version(version)),
+        "DataVersion": Int(dv),
         "size": List(TAG_INT, [Int(w), Int(h), Int(l)]),
-        "palette": List(TAG_COMPOUND, [palette_entry(s) for s in palette]),
+        "palette": List(TAG_COMPOUND, [palette_entry(s, dv >= MODERN_KEYS) for s in palette]),
         "blocks": blocks,
         "entities": List(TAG_COMPOUND),
     }

@@ -59,11 +59,11 @@ You build everything yourself in one script. Best for one or a few buildings (up
 # no-run
 import os, sys
 sys.path.insert(0, os.path.join("<skill dir>", "scripts"))
-from mcbuild import Build, Material, finish, shapes, roofs, elements, nature, compose
+from mcbuild import Build, Material, finish, shapes, roofs, elements, interiors, nature, compose
 from mcbuild.families import family
 
 b = Build("cabin")
-# terrain, foundation, walls, frame, openings, roof, details, surroundings
+# terrain, foundation, walls, frame, openings, roof, details, interior, surroundings
 result = finish(b, "cabin")              # ~/Blockwright/cabin.* + previews/ + lint
 ```
 
@@ -115,7 +115,10 @@ about 60 blocks wide: more detail per part, slower and costlier.
 [medieval](references/styles/medieval.md) (`references/styles/medieval.md`, the default),
 [fantasy](references/styles/fantasy.md) (`references/styles/fantasy.md`),
 [japanese](references/styles/japanese.md) (`references/styles/japanese.md`),
-[modern](references/styles/modern.md) (`references/styles/modern.md`).
+[modern](references/styles/modern.md) (`references/styles/modern.md`),
+[alpine](references/styles/alpine.md) (`references/styles/alpine.md`),
+[nordic](references/styles/nordic.md) (`references/styles/nordic.md`),
+[desert](references/styles/desert.md) (`references/styles/desert.md`).
 For another style, start from the closest one and change the palette and roof shapes.
 
 **Recipes** (steps, a complete tested `build()` function, variations, common mistakes):
@@ -135,6 +138,7 @@ python "<skill dir>/scripts/mcbuild" render  build.schem --out out/ --views sw,n
 python "<skill dir>/scripts/mcbuild" convert build.schem build.litematic
 python "<skill dir>/scripts/mcbuild" info    build.litematic
 python "<skill dir>/scripts/mcbuild" lint    build.nbt
+python "<skill dir>/scripts/mcbuild" study   build.litematic
 ```
 
 Use `formats.load(path)` to open a user's existing file, change it with the toolkit, and save it again.
@@ -146,6 +150,8 @@ Use `formats.load(path)` to open a user's existing file, change it with the tool
   `paint.weather` with a light-to-dark palette that passes `paint.jumps`.
 - **Pale walls, dark roofs (or the reverse), one highest point, slender spires** (principles, section 12).
 - **No flat single-block walls or roofs** outside the styles that want them; no floating blocks.
+- **No empty houses:** furnish every room (`interiors.furnish`), link storeys with stairs, unless the user wants a shell.
+- **Match an existing style by measuring it:** `study` on the user's schematic before building next to it.
 - **Real block ids only**: use `family("spruce").stairs` and the cheat sheet rather than guessing.
 - **Textures:** renders use the bundled free pack; pass `pack=` (folder, zip or client jar)
   when the user gives their own. Never download a pack without asking.

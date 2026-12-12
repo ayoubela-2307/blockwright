@@ -9,9 +9,10 @@ def make_medieval_house():
     palette = {
         "foundation": Material([("cobblestone", 4), ("mossy_cobblestone", 1), ("andesite", 1)], seed=11,
                                gradient=(-2, 1, [("mossy_cobblestone", 2), ("cobblestone", 1)])),
-        "wall": Material([("white_terracotta", 5), ("calcite", 2), ("mushroom_stem", 1)], scale=2.0, seed=12),
+        "wall": Material([("calcite", 5), ("white_concrete", 2), ("polished_diorite", 1)], scale=2.0, seed=12),
         "frame_family": "oak",
         "roof_family": "spruce",
+        "trim_family": "dark_oak",
         "accent": Material([("bricks", 4), ("mud_bricks", 1)], seed=13),
     }
 

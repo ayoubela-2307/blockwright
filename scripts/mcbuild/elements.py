@@ -41,6 +41,13 @@ def _family_or_none(spec):
     return None
 
 
+def _log(wood: str) -> str:
+    """The log of a wood family; 'stripped_spruce' gives the stripped log."""
+    if wood.startswith("stripped_") and wood[len("stripped_"):] in WOODS:
+        return family(wood[len("stripped_"):]).get("stripped_log")
+    return family(wood).get("log") if _family_or_none(wood) is not None else wood
+
+
 def column(b: Build, x, y, z, height: int, spec, base=None, capital=None) -> int:
     """Vertical column; optional base (bottom cell) and capital (top cell)."""
     if height < 1:
@@ -59,10 +66,7 @@ def beam(b: Build, p0, p1, wood: str) -> int:
     if len(diffs) > 1:
         raise ValueError("beam must be straight along x, y or z")
     axis = "xyz"[diffs[0]] if diffs else "y"
-    if wood.startswith("stripped_"):
-        log = family(wood[len("stripped_"):]).get("stripped_log")
-    else:
-        log = family(wood).get("log")
+    log = _log(wood) if wood.startswith("stripped_") else family(wood).get("log")
     state = f"{log}[axis={axis}]"
     lo = [min(p0[i], p1[i]) for i in range(3)]
     hi = [max(p0[i], p1[i]) for i in range(3)]
@@ -122,6 +126,21 @@ def window(b: Build, x, y, z, facing: str, width: int = 1, height: int = 2,
     return count
 
 
+def flower_box(b: Build, x, y, z, facing: str, width: int = 1, wood: str = "spruce",
+               flowers=("poppy", "dandelion", "azure_bluet", "oxeye_daisy")) -> int:
+    """Potted flowers on a wooden ledge outside a window whose lowest pane is at y: same
+    position, facing and width as window(). Replaces the window's own sill."""
+    fx, fz = _dir(facing)
+    ax, az = _along(facing)
+    stairs = family(wood).get("stairs")
+    start = -((width - 1) // 2)
+    for i in range(width):
+        cx, cz = x + ax * (start + i) + fx, z + az * (start + i) + fz
+        b.set(cx, y - 1, cz, f"{stairs}[facing={OPPOSITE[facing]},half=top,shape=straight]")
+        b.set(cx, y, cz, f"potted_{flowers[(cx + cz + i) % len(flowers)]}")
+    return 2 * width
+
+
 def door(b: Build, x, y, z, facing: str, wood: str = "oak", hinge: str = "left",
          step=None, frame=None) -> int:
     """Two-block door in the wall cell (x, y, z); `facing` is the wall's outside.
@@ -133,7 +152,7 @@ def door(b: Build, x, y, z, facing: str, wood: str = "oak", hinge: str = "left",
     inward = OPPOSITE[facing]
     count = 0
     if frame is not None:
-        log = family(frame).get("log")
+        log = _log(frame)
         ax, az = _along(facing)
         for side in (-1, 1):
             b.fill(x + ax * side, y, z + az * side, x + ax * side, y + 2, z + az * side, f"{log}[axis=y]")
@@ -154,7 +173,7 @@ def timber_frame(b: Build, x0, z0, x1, z1, y0, y1, frame: str, infill, step: int
     every `step` blocks running the full height y0..y1, log beams along the bottom (y0)
     and top (y1), and `infill` in the panels. Logs only for the frame, never as infill.
     A post that would leave a one-block bay next to a corner is skipped."""
-    log = family(frame).get("log") if _family_or_none(frame) is not None else frame
+    log = _log(frame)
     fill = resolve(infill)
 
     def posts(a, c):

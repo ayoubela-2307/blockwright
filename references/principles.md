@@ -19,11 +19,11 @@ Do: frame, recess, trim. Don't: a 9×5 rectangle of one block with holes for win
 ```python
 from mcbuild import Build, Material, elements
 b = Build("depth")
-b.walls(1, 0, 1, 9, 4, 7, Material([("white_terracotta", 4), ("calcite", 1)]))   # infill, set back
+b.walls(1, 0, 1, 9, 4, 7, Material([("calcite", 4), ("white_concrete", 1)]))   # infill, set back
 for x in (0, 5, 10):                                                              # frame in front
     elements.beam(b, (x, 0, 0), (x, 4, 0), "dark_oak")
 elements.beam(b, (0, 5, 0), (10, 5, 0), "dark_oak")
-b.fill(1, 0, 2, 9, 4, 2, "white_terracotta")                                      # thicker wall behind the window
+b.fill(1, 0, 2, 9, 4, 2, "calcite")                                               # thicker wall behind the window
 elements.window(b, 3, 1, 1, "north", width=2, sill="spruce", shutters="spruce")
 ```
 
@@ -44,7 +44,7 @@ age a wall.
 from mcbuild import Material
 stone_wall = Material([("stone_bricks", 6), ("cracked_stone_bricks", 1), ("andesite", 1)], seed=3,
                       gradient=(0, 4, [("mossy_stone_bricks", 2), ("mossy_cobblestone", 1)]))
-plaster = Material([("white_terracotta", 5), ("calcite", 2), ("diorite", 1)], scale=2.0)
+plaster = Material([("calcite", 5), ("white_concrete", 2), ("polished_diorite", 1)], scale=2.0)
 roof = Material([("dark_oak_planks", 4), ("spruce_planks", 1)])
 ```
 
@@ -197,3 +197,31 @@ paint.weather(b, "white_wool", ["calcite", "polished_diorite", "diorite", "stone
 paint.weather(b, "gray_wool", ["stone", "cobblestone", "stone_bricks", "mossy_stone_bricks"])
 nature.undergrowth(b, ground)
 ```
+
+## 13. What real schematics measure
+
+Medians by style, from about 400 published buildings (Mojang's villages and open-licensed structure packs,
+medieval, alpine, nordic, japanese, desert), measured with `study.study`. Use them as a range to
+aim for, never as designs to copy.
+
+| Measure | Real builds | If yours is lower |
+|---|---|---|
+| Facade relief (neighbours at different depths) | 20–50% | posts one block proud, jetties, recessed windows |
+| Small detail on facades (stairs, slabs, trapdoors, fences) | 40–70%, less on plain stone and adobe | sills, shutters, brackets, eaves |
+| Roof made of stairs and slabs | 70–100%, except log and flat roofs | `roofs.pitched` |
+| Roofs with two materials | half of them | `trim=` on verges and ridge, a list of shades |
+| Glass | 0–4% of the facade | leave it: small windows are normal |
+| Furnishings per 100 floor cells | 5–110, mostly 25–75 in houses | `interiors.furnish` |
+| Lights per 1000 ground cells | 25–90 | lanterns at doors, under eaves, in every room |
+
+- **Windows are small:** 80% are one block wide and nearly all one or two high. Several narrow
+  windows beat one big one, except in the modern style.
+- **Ceilings** are mostly 3 or 4 blocks above the floor, 5 in halls.
+- **Three roles for wood:** one for the frame, one for the panels, one for the roof edge. The
+  contrast between them draws the house from far away.
+- **The slope says where you are:** low and wide for the Alps, steep for the north, curved for
+  Japan and storybooks, flat with a parapet for the desert. Change it before changing the palette.
+- **Ground floor heavier than the floors above:** stone below, wood above, the upper floor out by one.
+- **Nobody walks in an empty house.** Give every room a use, a light and a path through it.
+- **Check mixes in the user's textures.** A block can match in one pack and not in another: white
+  terracotta is cream in the bundled pack and pink in vanilla (`paint.jumps(palette, pack=...)`).

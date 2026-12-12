@@ -4,6 +4,7 @@ what is in their way. Each function returns how many cells it set.
 """
 import math
 
+from .blockstate import AIR
 from .build import Build
 from .families import family
 from .material import resolve
@@ -213,4 +214,224 @@ def spire(b: Build, cx, cz, y, r, spec, height=None, overhang: int = 1, flare: f
         tx, tz = min(top, key=lambda c: ((c[0] - cx) ** 2 + (c[1] - cz) ** 2, c))
         b.set(tx, y + height, tz, tip)
         count += 1
+    return count
+
+
+PITCHES = ("low", "classic", "steep", "swept")
+
+
+def _rises(pitch: str, n: int):
+    """Rise of each of the n columns from the eaves to the ridge, in half blocks."""
+    if pitch == "low":
+        return [1] * n
+    if pitch == "classic":
+        return [2] * n
+    if pitch == "steep":
+        return [4] * n
+    foot = 2 if n >= 4 else 0                        # two slab courses at the eaves
+    top = max(1, round((n - foot) * 0.45)) if n > foot else 0
+    return [1] * foot + [2] * (n - foot - top) + [4] * top
+
+
+def _slopes(b: Build, ridge, A0, A1, C0, C1, y, bands, pitch, trim, under) -> int:
+    """The two slopes over the rectangle (A along the ridge, C across it). `under`: cells of A
+    whose verge gets a finished underside. Returns the number of cells set."""
+    low_face, high_face = ("south", "north") if ridge == "x" else ("east", "west")
+    span = C1 - C0 + 1
+    n = span // 2
+    rises = _rises(pitch, n)
+    total = sum(rises) or 1
+
+    def put(a, yy, c, state):
+        b.set(*((a, yy, c) if ridge == "x" else (c, yy, a)), state)
+        return 1
+
+    def slab(fam, s):
+        return f"{fam.get('slab')}[type={'top' if s % 2 else 'bottom'}]"
+
+    count, s = 0, 0
+    for k in range(n + span % 2):
+        centre = k == n                              # the single middle row of odd spans
+        rise = 1 if centre else rises[k]
+        cell = y + (s // 2 if rise == 1 else (s + rise - 2) // 2)
+        foot = y + s // 2
+        field = bands[min(len(bands) - 1, int(len(bands) * s / total))]
+        rows = [(C0 + k, low_face, high_face)] if centre else [(C0 + k, low_face, high_face), (C1 - k, high_face, low_face)]
+        for c, face, back in rows:
+            for a in range(A0, A1 + 1):
+                crest = centre or k == n - 1 and span % 2 == 0
+                fam = trim if trim is not None and (a in (A0, A1) or crest) else field
+                if rise == 1:
+                    count += put(a, cell, c, slab(fam, s))
+                else:
+                    for yy in range(foot, cell):
+                        count += put(a, yy, c, fam.block)
+                    count += put(a, cell, c, _stairs(fam, face))
+                if a in under and trim is not None and foot - 1 >= y and not centre:
+                    count += put(a, foot - 1, c, _stairs(trim, back, "top"))
+        s += rise
+    return count
+
+
+def _bands(material):
+    return [family(m) for m in ([material] if isinstance(material, str) else material)]
+
+
+def pitched(b: Build, x0, z0, x1, z1, y, material, ridge: str = "x", pitch: str = "classic", overhang: int = 1,
+            trim=None, gable_fill=None, gable_frame=None) -> int:
+    """Gable roof with a choice of slope and a finished edge. pitch: "low" (slabs, 1 in 2),
+    "classic" (45 degrees), "steep" (2 in 1) or "swept" (flat eaves curving up to a steep ridge).
+    `material`: a family name, or a list of them from the eaves to the ridge. `trim`: a second
+    family for the verges (with their underside) and the ridge. gable_frame: a wood family that
+    draws posts and a tie beam in the filled gables."""
+    if ridge not in ("x", "z"):
+        raise ValueError("ridge must be 'x' or 'z'")
+    if pitch not in PITCHES:
+        raise ValueError(f"pitch must be one of {', '.join(PITCHES)}")
+    xa, xb, za, zb = min(x0, x1), max(x0, x1), min(z0, z1), max(z0, z1)
+    a0, a1, c0, c1 = (xa, xb, za, zb) if ridge == "x" else (za, zb, xa, xb)
+    A0, A1 = a0 - overhang, a1 + overhang
+    under = {A0, A1} if overhang else set()
+    count = _slopes(b, ridge, A0, A1, c0 - overhang, c1 + overhang, y, _bands(material), pitch,
+                    family(trim) if trim is not None else None, under)
+    if gable_fill is not None:
+        fill = resolve(gable_fill)
+        if gable_frame is not None:
+            fill = _gable_timber(fill, gable_frame, ridge, c0, c1, y, sum(_rises(pitch, (c1 - c0 + 1) // 2)) // 2)
+        count += _gable_ends(b, ridge, (a0, a1), c0, c1, y, fill)
+    return count
+
+
+def _gable_timber(fill, wood, ridge, c0, c1, y, height):
+    """`fill` with a timber pattern: a tie beam at about a third, posts below it, a king post above."""
+    stripped = wood.startswith("stripped_")
+    log = family(wood[9:] if stripped else wood).get("stripped_log" if stripped else "log")
+    across = "z" if ridge == "x" else "x"
+    tie = y + max(2, round(height * 0.4))
+    mids = {(c0 + c1) // 2, (c0 + c1 + 1) // 2}
+    posts = {c for m in mids for c in range(c0, c1 + 1) if abs(c - m) % 3 == 0 and c != m and (c < m) == (m == min(mids))
+             or len(mids) == 1 and c != m and abs(c - m) % 3 == 0}
+
+    def timber(x, yy, z):
+        c = z if ridge == "x" else x
+        if yy == tie and height >= 4:
+            return f"{log}[axis={across}]"
+        if c in posts and yy < tie or c in mids and yy > tie and height >= 4:
+            return f"{log}[axis=y]"
+        return fill(x, yy, z)
+    return timber
+
+
+def _gable_ends(b: Build, ridge, planes, c0, c1, y, fill) -> int:
+    """Fill the wall planes from y up to the roof above them."""
+    count = 0
+    for a in planes:
+        for c in range(c0, c1 + 1):
+            yy = y
+            cells = []
+            while yy < y + 256:
+                p = (a, yy, c) if ridge == "x" else (c, yy, a)
+                if b.get(*p) != AIR:
+                    break
+                cells.append(p)
+                yy += 1
+            else:
+                cells = []                           # no roof above: leave it open
+            for p in cells:
+                b.blocks[p] = fill(*p)
+                count += 1
+    return count
+
+
+def irimoya(b: Build, x0, z0, x1, z1, y, material, ridge: str = "x", overhang: int = 2, skirt: int = 4,
+            trim=None, gable_fill=None) -> int:
+    """Japanese hip-and-gable roof: a wide hipped skirt with flat eaves and lifted corners,
+    carrying a smaller gable roof. `skirt`: how many rows are hipped (3 or more)."""
+    if ridge not in ("x", "z"):
+        raise ValueError("ridge must be 'x' or 'z'")
+    if skirt < 3:
+        raise ValueError("skirt must be >= 3")
+    bands = _bands(material)
+    fam, edge = bands[0], family(trim) if trim is not None else None
+    X0, X1 = min(x0, x1) - overhang, max(x0, x1) + overhang
+    Z0, Z1 = min(z0, z1) - overhang, max(z0, z1) + overhang
+    skirt = min(skirt, (min(X1 - X0, Z1 - Z0) + 1) // 2 - 1)
+    count = 0
+    for k in range(skirt):
+        ring = (X0 + k, X1 - k, Z0 + k, Z1 - k)
+        if k < 2:
+            state = f"{fam.get('slab')}[type={'top' if k else 'bottom'}]"
+            count += _ring(b, *ring, y, lambda side, state=state: state)
+        else:
+            count += _ring(b, *ring, y + k - 1, lambda side: _stairs(fam, _FACE_IN[side]))
+    lift = edge or fam
+    for x, dx in ((X0, 1), (X1, -1)):                # eaves curve up towards each corner
+        for z, dz in ((Z0, 1), (Z1, -1)):
+            for cx, cz in ((x + dx, z), (x, z + dz)):
+                b.set(cx, y, cz, f"{fam.get('slab')}[type=double]")
+            b.set(x, y, z, f"{fam.get('slab')}[type=top]")
+            b.set(x, y + 1, z, f"{lift.get('slab')}[type=bottom]")
+            count += 1
+    up = y + skirt - 1
+    if ridge == "x":
+        a0, a1, c0, c1 = X0 + skirt, X1 - skirt, Z0 + skirt, Z1 - skirt
+    else:
+        a0, a1, c0, c1 = Z0 + skirt, Z1 - skirt, X0 + skirt, X1 - skirt
+    count += _slopes(b, ridge, a0 - 1, a1 + 1, c0, c1, up, bands, "classic", edge, {a0 - 1, a1 + 1})
+    return count + _gable_ends(b, ridge, (a0, a1), c0, c1, up, resolve(gable_fill or fam.block))
+
+
+def dormer(b: Build, x, y, z, facing: str, material: str, wall, glass: str = "glass_pane", trim=None) -> int:
+    """A small gabled window, 3 wide, on a roof slope that falls towards `facing`. (x, y, z) is
+    the middle of its front wall at the lowest pane; y is raised when the slope is higher there.
+    It runs back until the roof swallows it, and the roof behind the window is opened."""
+    if facing not in _FACE_IN:
+        raise ValueError("facing must be north, south, east or west")
+    fam, edge, fill = family(material), family(trim or material), resolve(wall)
+    fx, fz = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}[facing]
+    ax, az = (1, 0) if fz else (0, 1)
+    faces = ("east", "west") if ax else ("south", "north")
+    tops = {}
+    for (bx, by, bz) in b.blocks:
+        if (bx, bz) not in tops or by > tops[(bx, bz)]:
+            tops[(bx, bz)] = by
+    y = max([y] + [tops[c] + 1 for c in ((x - ax, z - az), (x, z), (x + ax, z + az)) if c in tops])
+    count = 0
+
+    def cell(side, up, back):
+        return x + ax * side - fx * back, y + up, z + az * side - fz * back
+
+    def above(p):
+        return tops.get((p[0], p[2]), p[1]) < p[1]
+
+    for back in range(-1, 24):
+        roof = [(-2, 1, 0), (-1, 2, 0), (0, 3, None), (1, 2, 1), (2, 1, 1)]
+        if back >= 1 and not any(above(cell(s, u, back)) for s, u, _ in roof):
+            break
+        for side, up, face in roof:
+            p = cell(side, up, back)
+            if back < 1 or above(p):
+                f = edge if back == -1 or side == 0 else fam
+                b.set(*p, f"{f.get('slab')}[type=bottom]" if face is None else _stairs(f, faces[face]))
+                count += 1
+        if back < 0:
+            continue
+        for side in (-1, 1):                         # cheeks stand on the roof
+            for up in (-1, 0, 1):
+                p = cell(side, up, back)
+                if above(p) or back == 0:
+                    b.blocks[p] = fill(*p)
+                    count += 1
+        if back == 0:
+            for up in (-1, 2):
+                p = cell(0, up, 0)
+                b.blocks[p] = fill(*p)
+            for up in (0, 1):
+                b.set(*cell(0, up, 0), glass)
+            count += 4
+        else:
+            for up in (0, 1, 2):
+                p = cell(0, up, back)
+                if p in b.blocks and up < 2 or p in b.blocks and not above(p) and back < 3:
+                    del b.blocks[p]
     return count

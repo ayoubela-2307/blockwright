@@ -52,9 +52,9 @@ NOT_CROSS = {"mangrove_roots", "muddy_mangrove_roots", "chorus_flower", "mushroo
 GRASS_TINT = (145, 189, 89)
 FOLIAGE_TINT = (119, 171, 47)
 NO_TINT = ("pale_oak_leaves", "cherry_leaves", "azalea_leaves", "flowering_azalea_leaves")
-TINTS = {"mangrove_leaves": (146, 198, 72), "spruce_leaves": (97, 153, 97), "birch_leaves": (128, 167, 85)}
+TINTS = {"water_still": (63, 118, 228), "mangrove_leaves": (146, 198, 72), "spruce_leaves": (97, 153, 97), "birch_leaves": (128, 167, 85)}
 TINTABLE = ("leaves", "grass_block_top", "short_grass", "tall_grass", "fern", "vine", "lily_pad",
-            "sugar_cane")
+            "sugar_cane", "water_still")
 
 
 class Box:
@@ -258,6 +258,50 @@ def _thin_by_side(side: str, thickness: float):
 OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
 
 
+def _furniture(short: str, props: Dict[str, str], chain: TextureChain) -> Optional[List[Box]]:
+    """Furniture that is not a cube; None when the block is something else or has no texture."""
+    def boxes(*parts):
+        out = []
+        for frm, to, names in parts:
+            tex = _first(chain, names)
+            if tex is None:
+                return None
+            out.append(_box(frm, to, tex, chain))
+        return out
+    planks, iron = ["oak_planks"], ["cauldron_side", "anvil", "iron_block"]
+    x_wide = props.get("facing", "north") in ("north", "south")
+    if short in ("chest", "trapped_chest", "ender_chest"):
+        wood = ["obsidian"] if short == "ender_chest" else planks
+        return boxes(((1, 0, 1), (15, 14, 15), wood))
+    if short.endswith("candle"):
+        n = int(props.get("candles", "1"))
+        spots = ((7, 7, 6), (4, 8, 5), (9, 5, 4), (8, 10, 3))[:n]
+        return boxes(*(((x, 0, z), (x + 2, h, z + 2), [short, "white_wool"]) for x, z, h in spots))
+    if short == "cake":
+        return boxes(((1, 0, 1), (15, 8, 15), ["cake_top", "white_wool"]))
+    if short == "decorated_pot":
+        return boxes(((1, 0, 1), (15, 14, 15), ["terracotta"]), ((4, 14, 4), (12, 16, 12), ["terracotta"]))
+    if short == "water_cauldron":
+        return boxes(((0, 3, 0), (16, 15, 16), iron), ((2, 15, 2), (14, 15.5, 14), ["water_still"]))
+    if short == "stonecutter":
+        return boxes(((0, 0, 0), (16, 9, 16), ["stonecutter_side", "smooth_stone", "stone"]))
+    if short == "lectern":
+        wood = ["lectern_base", "lectern_sides"] + planks
+        return boxes(((0, 0, 0), (16, 2, 16), wood), ((4, 2, 4), (12, 13, 12), wood),
+                     ((1, 13, 2), (15, 16, 14), ["lectern_top"] + planks))
+    if short.endswith("anvil"):
+        top = ((3, 10, 0), (13, 16, 16)) if x_wide else ((0, 10, 3), (16, 16, 13))
+        return boxes(((2, 0, 2), (14, 4, 14), ["anvil"] + iron), ((5, 4, 5), (11, 10, 11), ["anvil"] + iron),
+                     (*top, ["anvil"] + iron))
+    if short == "grindstone":
+        wheel = ((4, 4, 2), (12, 16, 14))
+        return boxes((*wheel, ["grindstone_side", "smooth_stone", "stone"]),
+                     ((2, 0, 6), (4, 13, 10), ["dark_oak_log"]), ((12, 0, 6), (14, 13, 10), ["dark_oak_log"]))
+    if short == "brewing_stand":
+        return boxes(((1, 0, 1), (15, 2, 15), ["brewing_stand_base", "stone"]), ((7, 2, 7), (9, 14, 9), ["brewing_stand", "gold_block"]))
+    return None
+
+
 def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
     name, props = parse_state(state)
     namespace, _, short = name.partition(":")
@@ -362,6 +406,9 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
         faces = _faces_all(log)
         faces["up"] = "block/" + top
         return [Box((0, 0, 0), (16, 7, 16), faces, None)]
+    furniture = _furniture(short, props, chain)
+    if furniture:
+        return furniture
     if short.endswith("_button"):
         tex = _material(short, chain)
         return [_box((5, 0, 6), (11, 2, 10), tex, chain)] if tex else None
@@ -375,6 +422,13 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
         tex = _first(chain, [short])
         y0 = 1 if props.get("hanging") == "true" else 0
         return [_box((5, y0, 5), (11, y0 + 8, 11), tex, chain)] if tex else None
+    if short == "bamboo":
+        tex = _first(chain, ["bamboo_stalk", "bamboo_block"])
+        leaf = _first(chain, ["bamboo_large_leaves", "bamboo_small_leaves"])
+        out = [_box((6.5, 0, 6.5), (9.5, 16, 9.5), tex, chain)] if tex else None
+        if out and leaf and props.get("leaves", "none") != "none":
+            out.append(_box((0, 0, 7.5), (16, 16, 8.5), leaf, chain))
+        return out
     if short.endswith("torch") or short == "end_rod":
         tex = _first(chain, [short.replace("wall_", ""), short])
         return [_box((7, 0, 7), (9, 10, 9), tex, chain)] if tex else None

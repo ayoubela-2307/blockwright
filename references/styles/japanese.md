@@ -28,7 +28,7 @@ def palette():
 ## Shapes and roofs
 
 - Buildings stand on a platform 1–3 blocks high, with a veranda (engawa) of slabs around them.
-- **Hip roofs** with a 2-block overhang; for pagodas, one roof per tier, each tier 2 blocks narrower.
+- Houses and halls: **hip-and-gable roof** (`roofs.irimoya`, overhang 2–3), pale gable ends. **Hip roofs** on small pavilions; for pagodas, one roof per tier, each tier 2 blocks narrower.
 - **Upturned eaves:** at each roof corner, put the last 1–2 stairs one layer higher (upside-down stairs under them), so the corners lift.
 - Torii gates: two posts and two beams, the top one longer with upturned ends.
 

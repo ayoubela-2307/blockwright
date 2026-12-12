@@ -23,14 +23,16 @@ def grid(build: Build) -> Tuple[Tuple[int, int, int], List[str], Callable[[int, 
     return size, palette, at
 
 
-def palette_entry(state: str) -> dict:
+def palette_entry(state: str, modern: bool = False) -> dict:
+    """modern: the lower-case keys of structure files since 26.3 (Litematica keeps the old ones)."""
     name, props = parse_state(state)
-    entry = {"Name": name}
+    entry = {"id" if modern else "Name": name}
     if props:
-        entry["Properties"] = dict(props)
+        entry["properties" if modern else "Properties"] = dict(props)
     return entry
 
 
 def entry_state(entry: dict) -> str:
-    props = {str(k): str(v) for k, v in entry.get("Properties", {}).items()}
-    return format_state(str(entry["Name"]), props)
+    props = entry.get("properties", entry.get("Properties", {}))
+    name = entry["id"] if "id" in entry else entry["Name"]
+    return format_state(str(name), {str(k): str(v) for k, v in props.items()})

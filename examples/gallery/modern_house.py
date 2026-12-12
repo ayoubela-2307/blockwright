@@ -2,7 +2,7 @@
 Choices: two offset volumes (white ground floor, wood-clad upper floor cantilevered 4 blocks),
 a glass garden side facing a pool and deck, warm lights, a planted roof terrace and a green roof on top."""
 from _common import run, style_palette
-from mcbuild import Build, Material, nature
+from mcbuild import Build, Material, interiors, nature
 
 
 def glass_wall(b, xs, z, y0, y1, frame="black_concrete", glass="glass_pane", step=5):
@@ -80,13 +80,12 @@ def make_modern_house():
         b.set(x, 5, 9, "ochre_froglight") if b.get(x, 5, 9) == "minecraft:air" else None
         b.set(x, 10, 10, "ochre_froglight")
 
-    # interior hints seen through the glass
-    b.fill(2, 1, 7, 5, 1, 7, "white_wool")                           # sofa
-    b.fill(2, 1, 6, 2, 1, 6, "white_wool")
-    b.set(8, 1, 6, "spruce_slab[type=top]")                           # table
-    b.fill(12, 1, 2, 14, 3, 2, "bookshelf")
-    b.set(10, 6, 7, "light_gray_bed[facing=south,part=head]")
-    b.set(10, 6, 6, "light_gray_bed[facing=south,part=foot]")
+    # inside: an open ground floor, a bedroom and a study above
+    keep = interiors.staircase(b, 7, 1, 1, "east", 5, "birch")
+    interiors.furnish(b, 1, 1, 6, 8, 1, "kitchen", wood="birch", keep=keep, seed=1)
+    interiors.furnish(b, 7, 1, 14, 8, 1, "living", wood="birch", accent="light_gray", hearth="smooth_quartz", keep=keep, seed=2)
+    interiors.furnish(b, 7, 2, 12, 8, 6, "library", wood="birch", accent="light_gray", keep=keep, seed=3)
+    interiors.furnish(b, 13, 2, 18, 8, 6, "bedroom", wood="birch", accent="light_gray", keep=keep, seed=4)
 
     # pool and deck on the garden side
     b.fill(0, 0, 11, 17, 0, 18, "stripped_birch_wood[axis=x]")
