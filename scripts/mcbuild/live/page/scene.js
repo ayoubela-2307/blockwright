@@ -56,6 +56,7 @@ class Scene {
     this.yaw = -0.75; this.pitch = 0.5; this.dist = 40; this.target = [0, 0, 0];
     this.cut = Infinity;
     this.keys = new Set();
+    this.speed = [0, 0, 0];                   // forward, right, up, in blocks per second
     this.marks = new Map();                   // name -> {buffer, count, color, born, life}
     this.onclick = this.onhover = () => {};
     this.reset();
@@ -425,7 +426,7 @@ class Scene {
       const dx = e.clientX - down.x, dy = e.clientY - down.y;
       down.x = e.clientX; down.y = e.clientY;
       if (down.button === 0) {
-        const {eye} = this.basis(), flying = this.keys.size > 0;
+        const {eye} = this.basis(), flying = this.speed.some(v => v);
         this.yaw += dx * 0.006;
         this.pitch = Math.max(-1.55, Math.min(1.55, this.pitch + dy * 0.006));
         if (flying) {                          // look around from where you are, as in the game
@@ -460,39 +461,56 @@ class Scene {
       this.target = this.target.map((v, i) => v + (d[i] / ahead - f[i]) * (old - this.dist) + (old === this.dist ? f[i] * go : 0));
       this.draw();
     }, {passive: false});
-    addEventListener("blur", () => { this.keys.clear(); this.onkeys?.(this.keys); });
+    addEventListener("blur", () => { this.keys.clear(); this.onkeys?.(this.keys); this.draw(); });
   }
 
   /** Hold or release a movement key (named by its place on a QWERTY keyboard). */
   hold(code, on) {
+    if (this.keys.has(code) === on) return;    // a held key repeats
     if (on) this.keys.add(code); else this.keys.delete(code);
     this.onkeys?.(this.keys);
     this.draw();
   }
 
+  /** Move by dt seconds; speed builds up and dies down quickly rather than at once. */
   walk(dt) {
-    const k = this.keys;
-    if (!k.size) return false;
-    const {f, r} = this.basis(), n = Math.hypot(f[0], f[2]) || 1, v = Math.max(7, this.dist * 0.7) * dt;
-    const go = (k.has("KeyW") - k.has("KeyS")) * v, side = (k.has("KeyD") - k.has("KeyA")) * v;
+    const k = this.keys, full = Math.max(9, this.dist * 0.65);
+    const want = [k.has("KeyW") - k.has("KeyS"), k.has("KeyD") - k.has("KeyA"), k.has("Space") - k.has("ShiftLeft")];
+    const size = Math.hypot(...want) || 1, ease = 1 - Math.exp(-dt * 11);
+    this.speed = this.speed.map((v, i) => v + (want[i] / size * full - v) * ease);
+    if (!k.size && Math.hypot(...this.speed) < full * 0.01) {
+      const stopped = this.speed.some(v => v);
+      this.speed = [0, 0, 0];
+      if (stopped) this.hovering = true;       // look again at what is under the pointer
+      return false;
+    }
+    const {f, r} = this.basis(), n = Math.hypot(f[0], f[2]) || 1, [go, side, up] = this.speed.map(v => v * dt);
     this.target[0] += f[0] / n * go + r[0] * side;
     this.target[2] += f[2] / n * go + r[2] * side;
-    this.target[1] += (k.has("Space") - k.has("ShiftLeft")) * v;
-    this.hovering = true;
-    return true;                               // even on the first frame, when no time has passed yet
+    this.target[1] += up;
+    this.hovering = false;
+    if (this.marks.has("hover")) this.onhover(null);
+    return true;
   }
 
   // --- drawing -----------------------------------------------------------------------------
+  /** Ask for one picture at the next refresh of the screen. */
   draw() {
     if (this.asked) return;
     this.asked = true;
-    const go = () => { if (this.asked) { this.asked = false; this.frame(); } };
-    requestAnimationFrame(go);
-    setTimeout(go, 120);                       // a page that is not shown still keeps up
+    const go = now => {
+      cancelAnimationFrame(next);
+      clearTimeout(late);
+      this.asked = false;
+      this.frame(now);
+    };
+    const next = requestAnimationFrame(go);
+    const late = setTimeout(() => go(performance.now()), 250);   // a page that is not shown still keeps up
   }
 
-  frame() {
-    const gl = this.gl, el = this.canvas, now = performance.now(), dt = Math.min(0.05, (now - (this.before ?? now)) / 1000);
+  frame(now = performance.now()) {
+    const gl = this.gl, el = this.canvas;
+    const dt = this.before === undefined ? 1 / 60 : Math.max(0, Math.min(0.1, (now - this.before) / 1000));
     this.before = now;
     const ratio = Math.min(2, devicePixelRatio || 1), w = Math.round(el.clientWidth * ratio), h = Math.round(el.clientHeight * ratio);
     if (!w || !h) return;
@@ -530,7 +548,7 @@ class Scene {
     gl.useProgram(this.mark.p);
     gl.uniformMatrix4fv(this.mark.m, false, m);
     for (const [name, k] of this.marks) {
-      const left = k.life ? 1 - (now - k.born) / k.life : 1;
+      const left = k.life ? Math.min(1, 1 - (now - k.born) / k.life) : 1;
       if (left <= 0) { gl.deleteBuffer(k.buffer); gl.deleteVertexArray(k.vao); this.marks.delete(name); continue; }
       fading ||= k.life > 0;
       const see = Math.min(1, left * 2);
