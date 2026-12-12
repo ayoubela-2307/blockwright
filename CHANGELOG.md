@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Live 3D editor: `mcbuild live open <file>` shows a build in the browser; the user selects and edits blocks, Claude sees every change (`live status`) and pushes its own (`live.connect()`). Undo, redo, layer by layer view, block list, automatic backups. No dependency.
+- With a client jar, the page draws Minecraft's own block models.
+- Fixed: textures in grey with one transparent level (leaves overlay, grass sides) were read as opaque.
 - Your own textures by default: `mcbuild pack <folder, zip or client jar>` once, and every render, lint and palette check uses them; `pack="bundled"` for the free pack.
 
 ## 0.3.0 (2026-12-12)

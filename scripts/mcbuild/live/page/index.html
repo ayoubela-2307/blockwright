@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blockwright</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1l7 3.5v7L8 15l-7-3.5v-7z' fill='%23d97757'/%3E%3Cpath d='M8 8l7-3.5v7L8 15z' fill='%239c4a30'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<canvas id="view" tabindex="0"></canvas>
+
+<header class="bar">
+  <strong id="name"></strong>
+  <span id="state" role="status"></span>
+  <span class="gap"></span>
+  <button id="undo" data-tip="undo"><svg viewBox="0 0 16 16"><path d="M6 3 2.5 6.5 6 10M3 6.5h6a4 4 0 0 1 0 8H7"/></svg></button>
+  <button id="redo" data-tip="redo"><svg viewBox="0 0 16 16"><path d="m10 3 3.5 3.5L10 10M13 6.5H7a4 4 0 0 0 0 8h2"/></svg></button>
+  <button id="save" class="main" data-text="save"></button>
+</header>
+
+<div class="left">
+<nav class="tools" id="tools">
+  <button data-tool="select" data-tip="select"><svg viewBox="0 0 16 16"><path d="M2.5 2.5h3M8 2.5h3m2.5 0v3M13.5 8v1M2.5 5.5v3m0 2.5v2.5h3M8 13.5h1"/><path d="m9 9 5 2-2.200.8L11 14z" fill="currentColor"/></svg></button>
+  <button data-tool="place" data-tip="place"><svg viewBox="0 0 16 16"><path d="M7 3 2 5.5v5L7 13l5-2.5M2 5.5 7 8l3-1.5M7 8v5M12.5 2v5M10 4.5h5"/></svg></button>
+  <button data-tool="break" data-tip="break"><svg viewBox="0 0 16 16"><path d="M7 3 2 5.5v5L7 13l5-2.5v-3M2 5.5 7 8M7 8v5M10 4.5h5"/></svg></button>
+  <button data-tool="swap" data-tip="swap"><svg viewBox="0 0 16 16"><path d="M3 9.5 9.5 3l3.5 3.5L6.5 13H3zM8 4.5 11.5 8"/></svg></button>
+  <hr>
+  <button id="home" data-tip="home"><svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+</nav>
+
+<label class="layers" data-tip="layers">
+  <svg viewBox="0 0 16 16"><path d="m8 2 6 3-6 3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3"/></svg>
+  <input id="cut" type="range" orient="vertical">
+  <output id="cutAt"></output>
+</label>
+</div>
+
+<aside id="side">
+  <section id="picked">
+    <h2 data-text="selection"></h2>
+    <p id="pickedWhat"></p>
+    <ul id="pickedBlocks"></ul>
+    <div class="actions" id="actions">
+      <button data-act="swap" data-text="doSwap"></button>
+      <button data-act="fill" data-text="doFill"></button>
+      <button data-act="rotate" data-text="doRotate"></button>
+      <button data-act="remove" data-text="doRemove"></button>
+      <button data-act="clear" data-text="doClear"></button>
+    </div>
+  </section>
+  <section id="journal">
+    <h2 data-text="journal"></h2>
+    <ol id="log"></ol>
+  </section>
+</aside>
+<button id="toggle" data-tip="panel"><svg viewBox="0 0 16 16"><path d="M2 3h12v10H2zM10 3v10"/></svg></button>
+
+<footer class="hotbar" id="hotbar"></footer>
+<div id="tip" role="status"></div>
+
+<dialog id="blocks">
+  <div class="head">
+    <input id="search" type="search" autocomplete="off" spellcheck="false">
+    <button id="close" data-text="close"></button>
+  </div>
+  <div id="list"></div>
+</dialog>
+
+<div id="toast" role="alert"></div>
+<script src="/scene.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

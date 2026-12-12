@@ -73,6 +73,14 @@ class _Source:
     def read(self, name: str) -> Optional[bytes]:
         raise NotImplementedError
 
+    def read_file(self, path: str) -> Optional[bytes]:
+        """Any file below assets/minecraft/, such as a block model."""
+        return None
+
+    def list(self, folder: str) -> list:
+        """File names in a folder below assets/minecraft/."""
+        return []
+
 
 class _DirSource(_Source):
     def __init__(self, root: str):
@@ -84,6 +92,18 @@ class _DirSource(_Source):
             with open(path, "rb") as f:
                 return f.read()
         return None
+
+
+    def read_file(self, path):
+        full = os.path.join(self.root, "assets", "minecraft", *path.split("/"))
+        if os.path.isfile(full):
+            with open(full, "rb") as f:
+                return f.read()
+        return None
+
+    def list(self, folder):
+        full = os.path.join(self.root, "assets", "minecraft", *folder.split("/"))
+        return os.listdir(full) if os.path.isdir(full) else []
 
 
 class _ZipSource(_Source):
@@ -101,6 +121,14 @@ class _ZipSource(_Source):
     def read(self, name):
         key = self.base + PREFIX + name + ".png"
         return self.zip.read(key) if key in self.names else None
+
+    def read_file(self, path):
+        key = f"{self.base}assets/minecraft/{path}"
+        return self.zip.read(key) if key in self.names else None
+
+    def list(self, folder):
+        start = f"{self.base}assets/minecraft/{folder}/"
+        return [n[len(start):] for n in self.names if n.startswith(start) and not n.endswith("/")]
 
 
 def _open_source(path: str) -> _Source:
@@ -194,6 +222,7 @@ class TextureChain:
         self._where: Dict[str, int] = {}
         self._real: Dict[str, str] = {}
         self._variants: Dict[str, list] = {}
+        self._json: Dict[str, Optional[dict]] = {}
 
     def get(self, name: str) -> Optional[Texture]:
         """Texture like 'block/oak_planks', or None if no source has it.
@@ -212,6 +241,21 @@ class TextureChain:
                     break
             self._cache[name] = tex
         return self._cache[name]
+
+    def json(self, path: str) -> Optional[dict]:
+        """A .json file below assets/minecraft/ (block model or block state), or None."""
+        if path not in self._json:
+            self._json[path] = None
+            for src in self.sources:
+                data = src.read_file(path)
+                try:
+                    found = json.loads(data.decode("utf-8-sig")) if data is not None else None
+                except ValueError:
+                    found = None
+                if isinstance(found, dict):
+                    self._json[path] = found
+                    break
+        return self._json[path]
 
     def variants(self, name: str) -> list:
         """[name, name1, name2, ...]: random variants some packs ship

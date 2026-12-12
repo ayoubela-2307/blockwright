@@ -186,6 +186,13 @@ result = finish(b, "out/hut", scale=4)
 assert result["files"]
 ```
 
+## Live editor (`from mcbuild import live`)
+
+`live.connect()` — the running session (`mcbuild live open <file>` starts one). `.build`: the `Build` as it is now, to change with the toolkit; `.selection`: the cells the user selected; `.push(label)`: show your changes in the page, returns `{"seq", "count", "kept"}`; `.refresh()`: read the build again; `.select(cells)`: point at cells in the page; `.save(path=None)`; `.report(mark=True)`: selection and user changes as a dict.
+`live.open_file(path, copy_to=None, port=None)` — open a schematic, starting the server when needed.
+
+Command line: `mcbuild live open FILE [--copy-to FOLDER]`, `status [--all] [--keep] [--json]`, `save [OUT]`, `undo`, `stop`.
+
 ## Rendering and files
 
 `render.render(build, path, view='sw', scale=8, pack=None, cut=None, background=(0, 0, 0, 0), chain=None)` — one PNG. Views: `sw, se, ne, nw` (3/4), `south, east, north, west`, `top`.

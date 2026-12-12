@@ -1,4 +1,4 @@
-"""Command line: python scripts/mcbuild <render|convert|info|lint|study|pack> ...  (or python -m mcbuild)."""
+"""Command line: python scripts/mcbuild <render|convert|info|lint|study|pack|live> ...  (or python -m mcbuild)."""
 import argparse
 import collections
 import os
@@ -113,6 +113,9 @@ def main(argv=None):
     k = sub.add_parser("pack", help="show or choose the textures every render uses")
     k.add_argument("path", nargs="?", help="resource pack folder, .zip or client .jar; 'bundled' to go back")
     k.set_defaults(func=cmd_pack)
+
+    from mcbuild.live import client
+    client.add_commands(sub)
 
     args = p.parse_args(argv)
     try:

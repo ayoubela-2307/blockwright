@@ -17,7 +17,7 @@ CALL_LINE = re.compile(r"^`((?:[A-Za-z_]+\.)+)([A-Za-z_]\w*)\(([^`]*)\)`")
 TOOLKIT = ["shapes", "roofs", "elements", "nature", "compose", "paint", "interiors", "study"]
 EXTRA = [("families", "family"), ("workflow", "finish"), ("lint", "lint"), ("render", "render"),
          ("render", "render_set"), ("formats", "save"), ("formats", "load"), ("formats", "save_all"),
-         ("connect", "finalize")]
+         ("connect", "finalize"), ("live", "connect"), ("live", "open_file")]
 
 
 def doc_files(include_readme=False):

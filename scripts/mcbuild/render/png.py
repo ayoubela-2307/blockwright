@@ -78,6 +78,8 @@ def read_png(data: bytes) -> Tuple[int, int, bytearray]:
         raise ValueError(f"unsupported PNG colour type {ctype}")
     if depth != 8 and not (ctype in (0, 3) and depth in (1, 2, 4)):
         raise ValueError(f"unsupported PNG bit depth {depth} for colour type {ctype}")
+    # One grey level or colour may stand for "transparent".
+    hole = struct.unpack(f">{len(trns) // 2}H", trns) if trns and ctype in (0, 2) else None
     channels = _CHANNELS[ctype]
     bits_pp = depth * channels
     stride = (width * bits_pp + 7) // 8
@@ -99,15 +101,15 @@ def read_png(data: bytes) -> Tuple[int, int, bytearray]:
                 r, g, b = palette[i * 3:i * 3 + 3]
                 a = trns[i] if i < len(trns) else 255
             elif ctype == 0:
-                v = values[x] * 255 // ((1 << depth) - 1) if depth < 8 else row[x]
-                r = g = b = v
-                a = 255
+                v = values[x] if depth < 8 else row[x]
+                a = 0 if hole == (v,) else 255
+                r = g = b = v * 255 // ((1 << depth) - 1)
             elif ctype == 4:
                 r = g = b = row[x * 2]
                 a = row[x * 2 + 1]
             elif ctype == 2:
                 r, g, b = row[x * 3:x * 3 + 3]
-                a = 255
+                a = 0 if hole == (r, g, b) else 255
             else:
                 r, g, b, a = row[x * 4:x * 4 + 4]
             out[o:o + 4] = bytes((r, g, b, a))

@@ -58,6 +58,13 @@ Every build comes with renders (`_sw.png`, `_ne.png`) that Claude checks before 
 
 Files target the latest Minecraft Java by default; ask for an older version (e.g. 1.20.4) if you need it.
 
+### Edit together, in 3D
+
+Ask Claude to open the build in 3D. A page in your browser shows it with your textures: turn around
+it, look inside layer by layer, select, place, break or replace blocks. Claude sees your selection
+and each of your changes, and what you ask in the chat appears in the page at once. Undo, redo and
+saving are there too, and your original file is never overwritten. Everything stays on your computer.
+
 ### Your own texture pack
 
 Renders use the bundled Pixel Perfection Fidelity textures. To preview in your own pack, give
@@ -71,6 +78,7 @@ python scripts/mcbuild render  build.schem --views sw,ne --pack MyPack.zip
 python scripts/mcbuild convert build.schem build.litematic
 python scripts/mcbuild info    build.litematic
 python scripts/mcbuild lint    build.nbt
+python scripts/mcbuild live open build.litematic
 ```
 
 ## Python toolkit

@@ -157,42 +157,68 @@ def _add_missing_halves(out: Dict[Pos, str], src: Dict[Pos, str]) -> None:
             raise ValueError(f"cannot complete {state} at {(x, y, z)}: {pos} holds {other}")
 
 
+def _connected(src: Dict[Pos, str], pos: Pos, state: str, keep: bool = True) -> Optional[str]:
+    """The state with its connections and stair shape worked out; None when it has none.
+    keep: connection properties already present win."""
+    kind = _kind(state)
+    if kind is None or kind == "gate":
+        return None
+    name, props = parse_state(state)
+    if not keep and kind != "stairs":
+        props = {k: v for k, v in props.items() if k not in DIRS and k != "up"}
+    new = dict(props)
+    x, y, z = pos
+    if kind == "stairs":
+        new["shape"] = _stairs_shape(src, pos, props)
+        new.setdefault("facing", "north")
+        new.setdefault("half", "bottom")
+        return format_state(name, new)
+    linked = {}
+    for d, (dx, dy, dz) in DIRS.items():
+        neighbour = src.get((x + dx, y + dy, z + dz), AIR)
+        linked[d] = neighbour != AIR and _connects(kind, state, neighbour, d)
+    if kind == "wall":
+        above = src.get((x, y + 1, z), AIR)
+        tall = is_full(above) or _kind(above) == "wall"
+        for d, on in linked.items():
+            if d not in props:
+                new[d] = ("tall" if tall else "low") if on else "none"
+        if "up" not in props:
+            sides = {d for d in DIRS if new[d] != "none"}
+            straight = sides in ({"north", "south"}, {"east", "west"})
+            new["up"] = "false" if straight else "true"
+    else:
+        for d, on in linked.items():
+            if d not in props:
+                new[d] = "true" if on else "false"
+    return format_state(name, new)
+
+
+def refresh(blocks: Dict[Pos, str], cells) -> Dict[Pos, str]:
+    """What the game would update after the blocks at `cells` changed: the connections and stair
+    shapes there and next to them, as {position: new state}."""
+    around = set(cells)
+    for x, y, z in list(around):
+        around.update(((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1)))
+    out = {}
+    for pos in around:
+        state = blocks.get(pos)
+        if state is not None:
+            new = _connected(blocks, pos, state, keep=False)
+            if new is not None and new != state:
+                out[pos] = new
+    return out
+
+
 def finalize(build: Build) -> Build:
     """Return a copy of `build` with connection and multi-block states fixed."""
     build.bounds()                                   # raises on an empty build
     src = build.blocks
     out: Dict[Pos, str] = dict(src)
     for pos, state in src.items():
-        kind = _kind(state)
-        if kind is None or kind == "gate":
-            continue
-        name, props = parse_state(state)
-        new = dict(props)
-        x, y, z = pos
-        if kind == "stairs":
-            new["shape"] = _stairs_shape(src, pos, props)
-            new.setdefault("facing", "north")
-            new.setdefault("half", "bottom")
-        else:
-            linked = {}
-            for d, (dx, dy, dz) in DIRS.items():
-                neighbour = src.get((x + dx, y + dy, z + dz), AIR)
-                linked[d] = neighbour != AIR and _connects(kind, state, neighbour, d)
-            if kind == "wall":
-                above = src.get((x, y + 1, z), AIR)
-                tall = is_full(above) or _kind(above) == "wall"
-                for d, on in linked.items():
-                    if d not in props:
-                        new[d] = ("tall" if tall else "low") if on else "none"
-                if "up" not in props:
-                    sides = {d for d in DIRS if new[d] != "none"}
-                    straight = sides in ({"north", "south"}, {"east", "west"})
-                    new["up"] = "false" if straight else "true"
-            else:
-                for d, on in linked.items():
-                    if d not in props:
-                        new[d] = "true" if on else "false"
-        out[pos] = format_state(name, new)
+        new = _connected(src, pos, state)
+        if new is not None:
+            out[pos] = new
     _add_missing_halves(out, src)
     result = build.copy()
     result.blocks = out

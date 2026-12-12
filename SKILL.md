@@ -81,6 +81,38 @@ result = finish(b, "cabin")              # ~/Blockwright/cabin.* + previews/ + l
    `.nbt` for a structure block; `.nbt` is skipped above 48 blocks per side), and one or two
    variations they could ask for. Offer a cut view (`cut="y:N"`) if the build has interiors.
 
+## Live 3D editor
+
+A page in the user's browser shows the build in 3D, with their textures. They turn around it,
+select blocks, place, break, replace; you see every change, and yours appear there at once.
+It needs a computer where you can run a local server (Claude Code); not claude.ai.
+
+1. **Open it** when the user wants to see, adjust or discuss a build:
+   `python "<skill dir>/scripts/mcbuild" live open <file.litematic>` prints the address. Show the
+   page if you have a browser tool, else give the link. `--copy-to <folder>` also copies each save
+   into that folder, such as the game's schematics.
+2. **While it is open, start every turn with** `live status`: the selection, and each block the
+   user changed since your last look, with coordinates. "Here", "this", "these blocks" mean the
+   selection. Their edits also tell you their taste: follow it in the rest of the build.
+3. **Change the build** in a short script, then push it with a label in the user's language:
+
+```python
+# no-run
+from mcbuild import live
+s = live.connect()
+b, cells = s.build, s.selection          # the build as it is now; [(x, y, z), ...]
+for x, y, z in cells:
+    b.set(x, y, z, "stone_bricks")
+print(s.push("stone bricks here"))       # one step, the user can undo it
+```
+
+   Use the whole toolkit on `s.build`. Work in visible steps rather than one huge push. Never
+   undo or repaint what the user placed unless they ask; `push` leaves alone the cells they
+   changed meanwhile and returns them in `kept`.
+4. **Check** with `render` on `s.build` as usual, and `lint`.
+5. **Save** when the user asks, or at the end: `live save` (they also have a button). A file from
+   elsewhere is never overwritten: the copy goes to the shared folder. `live stop` saves and closes.
+
 ## Subagent mode
 
 You plan the scene and split it into parts; one subagent builds each part in parallel;
