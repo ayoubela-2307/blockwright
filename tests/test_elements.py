@@ -2,7 +2,7 @@ import unittest
 
 import _paths  # noqa: F401
 from mcbuild import Build
-from mcbuild import elements
+from mcbuild import elements, roofs
 from mcbuild.blockstate import parse_state
 
 
@@ -98,10 +98,24 @@ class ElementTests(unittest.TestCase):
         elements.trim(c, 0, 0, 3, 3, 2, "oak_planks")
         self.assertEqual(c.get(-1, 2, 0), "minecraft:oak_planks")
 
+    def test_chimney_comes_out_of_the_roof(self):
+        b = Build()
+        b.walls(0, 0, 0, 10, 4, 8, "stone")
+        roofs.gable(b, 0, 0, 10, 8, 5, "spruce", ridge="x")
+        ridge = b.bounds()[0][1] + b.bounds()[1][1] - 1
+        elements.chimney(b, 7, 5, spec="bricks")
+        ys = [y for (_, y, _), s in b if s == "minecraft:bricks"]
+        self.assertGreater(min(ys), 5)
+        self.assertEqual(max(ys), ridge + 1)
+        with self.assertRaises(ValueError):
+            elements.chimney(Build(), 0, 0)
+
     def test_chimney_smoke_hidden(self):
         b = Build()
         elements.chimney(b, 3, 3, 0, 8, "bricks", smoke=True)
-        self.assertEqual(b.get(3, 9, 3), "minecraft:cobblestone_wall")
+        self.assertEqual(b.get(3, 9, 3), "minecraft:air")                   # the smoke goes out
+        for dx, dz in ((0, -1), (0, 1), (1, 0), (-1, 0)):
+            self.assertIn("trapdoor", b.get(3 + dx, 8, 3 + dz))             # the fire does not show
         self.assertEqual(bid(b.get(3, 8, 3)), "minecraft:campfire")
         self.assertEqual(props(b.get(3, 8, 3))["signal_fire"], "true")
         self.assertEqual(b.get(3, 4, 3), "minecraft:bricks")

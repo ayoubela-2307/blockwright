@@ -65,9 +65,9 @@ def make_cottage() -> Build:
     elements.beam(b, (0, TOP + 3, 2), (0, TOP + 3, L - 3), "dark_oak")
     elements.beam(b, (W - 1, TOP + 3, 2), (W - 1, TOP + 3, L - 3), "dark_oak")
 
-    # Chimney on the east gable
+    # Chimney, out of the roof
     bricks = Material([("bricks", 4), ("mud_bricks", 1)], seed=4)
-    elements.chimney(b, W, 4, ground[(W, 4)] + 1, TOP + 7, bricks, smoke=True)
+    elements.chimney(b, W - 3, L // 2 + 1, spec=bricks, smoke=True)
 
     # Garden: path to the door, bushes, a tree
     nature.path(b, [(5, -1), (5, -5), (3, -8), (2, -12)], 3, ground=ground)

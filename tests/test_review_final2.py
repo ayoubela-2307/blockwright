@@ -47,9 +47,16 @@ class FinalReviewTests(unittest.TestCase):
     def test_mangrove_roots_grounded(self):
         b = Build()
         nature.tree(b, 0, 0, 0, kind="mangrove", seed=1)
-        for (x, y, z), s in b:
-            if "mangrove_roots" in s and y > 0:
-                self.assertNotEqual(b.get(x, y - 1, z), "minecraft:air", (x, y, z))
+        roots = {p for p, s in b if "mangrove_roots" in s}                  # they arch, and all reach the ground
+        todo = [p for p in roots if p[1] == 0]
+        self.assertGreaterEqual(len(todo), 3)
+        seen = set(todo)
+        for x, y, z in todo:
+            for n in ((x + i, y + j, z + k) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)):
+                if n in roots and n not in seen:
+                    seen.add(n)
+                    todo.append(n)
+        self.assertEqual(seen, roots)
 
     def test_single_block_material_is_constant(self):
         m = Material(["stone"])

@@ -63,6 +63,8 @@ You build everything yourself in one script. Best for one or a few buildings (up
    recipe that fit (lists below), and [references/api.md](references/api.md) for exact
    signatures. Check [references/block-states.md](references/block-states.md) when placing
    stairs, logs, doors or anything with properties.
+   For anything outdoors, also read [references/nature.md](references/nature.md) (`references/nature.md`):
+   trees, woods, trails, ponds, overgrowth and the small things that make a place lived in.
 2. **Plan** in a few lines: footprint, heights, volumes, palette (from the style file),
    signature details, surroundings.
 3. **Write the script** as `~/Blockwright/scripts/<name>.py`:
@@ -71,7 +73,7 @@ You build everything yourself in one script. Best for one or a few buildings (up
 # no-run
 import os, sys
 sys.path.insert(0, os.path.join("<skill dir>", "scripts"))
-from mcbuild import Build, Material, finish, shapes, roofs, elements, interiors, nature, compose
+from mcbuild import Build, Material, finish, shapes, roofs, elements, interiors, nature, props, compose
 from mcbuild.families import family
 
 b = Build("cabin")
@@ -149,6 +151,7 @@ about 60 blocks wide: more detail per part, slower and costlier.
 - Subagent brief template: [references/subagent-brief.md](references/subagent-brief.md)
 - The user's textures, formats and folders, changing their builds: [references/user-setup.md](references/user-setup.md)
 - The live 3D editor: [references/live-editor.md](references/live-editor.md)
+- Trees, woods, ground and outdoor details: [references/nature.md](references/nature.md)
 - Recent blocks, up to 26.4, their version and substitutes: [references/new-blocks.md](references/new-blocks.md)
 - Learning from real schematics: [references/studying-builds.md](references/studying-builds.md)
 
@@ -196,6 +199,8 @@ Use `formats.load(path)` to open a user's existing file, change it with the tool
   `paint.weather` with a light-to-dark palette that passes `paint.jumps`.
 - **Pale walls, dark roofs (or the reverse), one highest point, slender spires** (principles, section 12).
 - **No flat single-block walls or roofs** outside the styles that want them; no floating blocks.
+- **No bare surroundings:** trees of several kinds and sizes (never twice the same seed), a worn trail to the door, planting in
+  drifts, and three or four signs of life where they are used (`props`).
 - **No empty houses:** furnish every room (`interiors.furnish`), link storeys with stairs, unless the user wants a shell.
 - **Match an existing style by measuring it:** `study` on the user's schematic before building next to it.
 - **Real block ids only**: use `family("spruce").stairs` and the cheat sheet rather than guessing.

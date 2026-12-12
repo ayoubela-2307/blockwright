@@ -1,26 +1,20 @@
-"""Nature: trees, rocks, bushes, terrain, paths and ponds (all deterministic by seed)."""
+"""Nature: trees, woods, rocks, bushes, terrain, trails, ponds and overgrowth (all deterministic by seed)."""
 import math
-from typing import Dict, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from .build import Build
 from .families import family
 from .material import Material, resolve
 from .noise import fbm2, hash01, value_noise3
-from .shapes import bezier, line_cells
+from .shapes import line_cells
+from .trees import KINDS, tree  # noqa: F401
 
-SIZES = {"small": (5, 6), "medium": (7, 9), "large": (11, 14), "huge": (16, 22)}
-BLOB_SCALE = {"small": 0.75, "medium": 1.0, "large": 1.3, "huge": 1.7}
-KINDS = {
-    "oak": dict(branches=(2, 4), spread=0.45, blob=(2.0, 3.0), flat=0.75),
-    "birch": dict(branches=(1, 2), spread=0.25, blob=(1.6, 2.2), flat=0.85, height_mul=1.15),
-    "spruce": dict(cone=True),
-    "dark_oak": dict(branches=(3, 5), spread=0.5, blob=(2.5, 3.4), flat=0.7, trunk2=True, height_mul=0.8),
-    "pale_oak": dict(branches=(3, 5), spread=0.5, blob=(2.5, 3.4), flat=0.7, trunk2=True, height_mul=0.85),
-    "cherry": dict(branches=(3, 5), spread=0.6, blob=(2.4, 3.2), flat=0.65, height_mul=0.85),
-    "jungle": dict(branches=(2, 4), spread=0.4, blob=(2.5, 3.4), flat=0.7, height_mul=1.4),
-    "acacia": dict(branches=(2, 3), spread=0.65, blob=(2.6, 3.4), flat=0.4, height_mul=0.9),
-    "mangrove": dict(branches=(2, 4), spread=0.45, blob=(2.0, 3.0), flat=0.75, roots=True),
-}
+LEAF_KINDS = ("oak", "birch", "spruce", "dark_oak", "pale_oak", "cherry", "jungle", "acacia", "mangrove", "azalea",
+              "flowering_azalea", "orange_poplar", "yellow_poplar", "red_poplar")
+# Darker leaves for the shaded underside of a bush or a crown.
+SHADE = {"oak": "spruce", "birch": "oak", "azalea": "oak", "flowering_azalea": "azalea", "jungle": "dark_oak", "acacia": "dark_oak",
+         "dark_oak": "spruce", "mangrove": "jungle"}
+
 WOOD_MARKERS = ("_log", "_wood", "_stem", "_hyphae", "mangrove_roots")
 
 
@@ -68,111 +62,34 @@ def _blob(b: Build, cx, cy, cz, rx, ry, rz, leaf: str, seed: int, y_min: int) ->
     return count
 
 
-def tree(b: Build, x: int, y: int, z: int, kind: str = "oak", height: Optional[int] = None,
-         seed: int = 0, size: str = "medium") -> int:
-    """An organic tree standing on (x, y - 1, z). Returns cells set."""
-    if kind not in KINDS:
-        raise ValueError(f"unknown tree kind {kind!r} (use {', '.join(KINDS)})")
-    if size not in SIZES:
-        raise ValueError(f"size must be one of {', '.join(SIZES)}")
-    p = KINDS[kind]
-    rng = _Rng(seed, list(KINDS).index(kind), list(SIZES).index(size))
-    lo, hi = SIZES[size]
-    if height is not None and height < 1:
-        raise ValueError("tree height must be >= 1")
-    h = height if height is not None else int(round(rng.between(lo, hi + 0.99) * p.get("height_mul", 1.0)))
-    two = p.get("trunk2", False) or size in ("large", "huge")
-    log = family(kind).get("log")
-    leaf = _leaf(kind)
-    cx = x + 0.5 if two else x
-    cz = z + 0.5 if two else z
+def bush(b: Build, x: int, y: int, z: int, size: int = 1, seed: int = 0, kind: str = "oak", shade: bool = True) -> int:
+    """A bush sitting on (x, y - 1, z): two or three uneven lobes, darker leaves underneath
+    (shade=False for one kind of leaves)."""
+    if kind not in LEAF_KINDS:
+        raise ValueError(f"unknown leaves kind {kind!r} (use {', '.join(LEAF_KINDS)})")
+    rng, part = _Rng(seed, 41, size), Build()
+    _blob(part, x, y, z, size * 0.75 + 0.3, max(size, 1) * 0.8, size * 0.75 + 0.3, _leaf(kind), seed, y)
+    for i in range(1 + (size > 1)):
+        a, d = rng() * 2 * math.pi, size * rng.between(0.6, 1.0)
+        r = size * rng.between(0.45, 0.7) + 0.2
+        _blob(part, x + math.cos(a) * d, y, z + math.sin(a) * d, r, r * rng.between(0.6, 1.0), r, _leaf(kind), seed + i + 1, y)
+    under = _leaf(SHADE[kind]) if shade and kind in SHADE else None
     count = 0
-
-    trunk_h = h - max(2, h // 5) if p.get("cone") else max(3, int(h * 0.75))
-    for dy in range(trunk_h):
-        for dx in ((0, 1) if two else (0,)):
-            for dz in ((0, 1) if two else (0,)):
-                b.blocks[(x + dx, y + dy, z + dz)] = f"{log}[axis=y]"
-                count += 1
-
-    if p.get("cone"):
-        base = y + max(2, int(h * 0.25))
-        top = y + h
-        r0 = {"small": 2, "medium": 3, "large": 4, "huge": 5}[size]
-        for ly in range(base, top + 1):
-            t = (ly - base) / max(1, top - base)
-            R = r0 * (1 - t) + 0.4
-            if (ly - base) % 2 == 1:
-                R -= 0.9
-            R = max(R, 1.0 if two and ly <= top - 1 else 0.0)   # 2x2 trunk stays wrapped
-            if two:
-                R = max(R, 0.3)                                  # never an empty layer under the tip
-            if two and ly >= top - 2 and ly >= y + trunk_h:       # a one-block point, off the 2x2 trunk
-                cells = [(x, z)] if ly > top - 1 else [(x, z), (x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)]
-                if ly == top - 2:
-                    cells = [(x + i, z + j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
-                for lx, lz in cells:
-                    if _free(b, (lx, ly, lz)):
-                        b.blocks[(lx, ly, lz)] = leaf
-                        count += 1
-                continue
-            for lx in range(math.floor(cx - R - 1), math.ceil(cx + R + 1) + 1):
-                for lz in range(math.floor(cz - R - 1), math.ceil(cz + R + 1) + 1):
-                    if (lx - cx) ** 2 + (lz - cz) ** 2 <= (R + 0.5) ** 2 and \
-                            _free(b, (lx, ly, lz)):
-                        b.blocks[(lx, ly, lz)] = leaf
-                        count += 1
-        if _free(b, (x, top + 1, z)):
-            b.blocks[(x, top + 1, z)] = leaf
-            count += 1
-        return count
-
-    scale = BLOB_SCALE[size]
-    ends = []
-    n = int(rng.between(p["branches"][0], p["branches"][1] + 0.99))
-    for i in range(n):
-        ang = 2 * math.pi * (i / n + rng() * 0.3)
-        hs = y + trunk_h * rng.between(0.55, 0.9)
-        L = h * p["spread"] * rng.between(0.7, 1.3)
-        ex, ez = cx + math.cos(ang) * L, cz + math.sin(ang) * L
-        ey = hs + L * rng.between(0.4, 0.8)
-        mid = (cx + math.cos(ang) * L * 0.5, hs + L * 0.15, cz + math.sin(ang) * L * 0.5)
-        dxh, dyv = math.hypot(ex - cx, ez - cz), ey - hs
-        axis = "y" if dyv > dxh else ("x" if abs(math.cos(ang)) >= abs(math.sin(ang)) else "z")
-        branch = Build()
-        bezier(branch, [(cx, hs, cz), mid, (ex, ey, ez)], f"{log}[axis={axis}]")
-        for pos, state in branch.blocks.items():
-            if _free(b, pos):
-                b.blocks[pos] = state
-                count += 1
-        ends.append((ex, ey, ez))
-    ends.append((cx, y + trunk_h + 0.5, cz))
-    for i, (ex, ey, ez) in enumerate(ends):
-        r = rng.between(*p["blob"]) * scale
-        count += _blob(b, ex, ey, ez, r, r * p["flat"], r, leaf, seed * 31 + i, y)
-    if p.get("roots"):
-        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            b.blocks[(x + dx, y, z + dz)] = "minecraft:mangrove_roots"
-            b.blocks[(x + dx, y + 1, z + dz)] = "minecraft:mangrove_roots"
-            b.blocks[(x + 2 * dx, y, z + 2 * dz)] = "minecraft:mangrove_roots"
-            count += 3
+    for pos, state in part.blocks.items():
+        if not _free(b, pos):
+            continue
+        covered = (pos[0], pos[1] + 1, pos[2]) in part.blocks
+        b.blocks[pos] = under if under and covered and pos[1] <= y + size * 0.5 else state
+        count += 1
     return count
-
-
-def bush(b: Build, x: int, y: int, z: int, size: int = 1, seed: int = 0, kind: str = "oak") -> int:
-    """Low, noisy blob of leaves sitting on (x, y - 1, z)."""
-    if kind not in KINDS and kind not in ("azalea", "flowering_azalea"):
-        raise ValueError(f"unknown leaves kind {kind!r} (use a tree kind, azalea or flowering_azalea)")
-    r = size + 0.5
-    return _blob(b, x, y, z, r, max(size, 1) * 0.8, r, _leaf(kind), seed, y)
 
 
 def canopy(b: Build, cx: float, cy: float, cz: float, r: float, kind: str = "oak", seed: int = 0,
            flat: float = 0.7) -> int:
     """A noisy blob of leaves centred on (cx, cy, cz), `r` blocks in radius and `flat`
     times as tall: crowns of big custom trees. Grows only into air."""
-    if kind not in KINDS and kind not in ("azalea", "flowering_azalea"):
-        raise ValueError(f"unknown leaves kind {kind!r} (use a tree kind, azalea or flowering_azalea)")
+    if kind not in LEAF_KINDS:
+        raise ValueError(f"unknown leaves kind {kind!r} (use {', '.join(LEAF_KINDS)})")
     return _blob(b, cx, cy, cz, r, r * flat, r, _leaf(kind), seed, math.floor(cy - r - 2))
 
 
@@ -191,18 +108,113 @@ def _default_rock(seed: int, cy: float, ry: float):
 
 
 def rock(b: Build, cx: float, cy: float, cz: float, size: float, seed: int = 0, palette=None) -> int:
-    """Noisy boulder about `size` blocks in radius."""
+    """A boulder about `size` blocks in radius: broken faces and edges rather than a ball, moss on
+    its upper side. Centre it at ground level, so that it looks half buried."""
     rng = _Rng(seed, 77)
-    rx, ry, rz = size * rng.between(0.8, 1.2), size * rng.between(0.7, 1.0), size * rng.between(0.8, 1.2)
+    rx, ry, rz = size * rng.between(0.85, 1.25), size * rng.between(0.75, 1.0), size * rng.between(0.85, 1.25)
+    faces = []
+    for i in range(7):                                   # planes that cut the round shape
+        a, tilt = i * 2.4 + rng.between(-0.5, 0.5), rng.between(-0.15, 0.9)
+        n = (math.cos(a) * math.cos(tilt), math.sin(tilt), math.sin(a) * math.cos(tilt))
+        faces.append((n, rng.between(0.62, 0.95)))
     fn = resolve(palette) if palette is not None else _default_rock(seed, cy, ry)
     count = 0
     for x in range(math.floor(cx - rx - 1), math.ceil(cx + rx + 1) + 1):
         for y in range(math.floor(cy - ry - 1), math.ceil(cy + ry + 1) + 1):
             for z in range(math.floor(cz - rz - 1), math.ceil(cz + rz + 1) + 1):
-                d = ((x - cx) / (rx + 0.5)) ** 2 + ((y - cy) / (ry + 0.5)) ** 2 + ((z - cz) / (rz + 0.5)) ** 2
-                if d <= 1 + (value_noise3(x, y, z, 2.0, seed) - 0.5) * 0.5:
+                u, v, w = (x - cx) / (rx + 0.5), (y - cy) / (ry + 0.5), (z - cz) / (rz + 0.5)
+                rough = (value_noise3(x, y, z, 2.0, seed) - 0.5) * 0.3
+                if u * u + v * v + w * w <= 1 + rough and all(n[0] * u + n[1] * v + n[2] * w <= d + rough * 0.6 for n, d in faces):
                     b.blocks[(x, y, z)] = fn(x, y, z)
                     count += 1
+    return count
+
+
+def boulders(b: Build, x: int, z: int, ground: Dict, size: float = 2.0, n: int = 3, seed: int = 0, palette=None) -> int:
+    """A group of rocks as nature leaves them: a big one half buried, smaller ones beside it, pebbles
+    and ferns at the foot. Rocks of one scene should share the same palette."""
+    rng, count = _Rng(seed, 78), 0
+    spots = [(x, z, size)]
+    turn = rng() * 2 * math.pi
+    for i in range(max(0, n - 1)):
+        r = size * rng.between(0.3, 0.6)
+        d = size + r * rng.between(0.6, 1.4)
+        a = turn + rng.between(-0.9, 0.9) + (math.pi if i % 3 == 2 else 0)
+        spots.append((round(x + math.cos(a) * d), round(z + math.sin(a) * d), r))
+    for i, (cx, cz, r) in enumerate(spots):
+        if (cx, cz) in ground:
+            count += rock(b, cx, ground[(cx, cz)] + r * 0.25, cz, r, seed + i, palette)
+    near = [(cx, cz) for cx in range(int(x - size * 2.5) - 1, int(x + size * 2.5) + 2) for cz in range(int(z - size * 2.5) - 1, int(z + size * 2.5) + 2)]
+    for cx, cz in near:
+        y = ground.get((cx, cz))
+        if y is None or not _is_air(b, cx, y + 1, cz) or _is_air(b, cx, y, cz):
+            continue
+        touching = any(b.get(cx + dx, y + 1, cz + dz) != "minecraft:air" and not _is_plant(b.get(cx + dx, y + 1, cz + dz))
+                       for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        v = hash01(cx, 8, cz, seed)
+        if touching and v < 0.5:
+            soft = b.get(cx, y, cz).partition("[")[0][10:] in _SOIL
+            b.set(cx, y + 1, cz, "stone_button[face=floor,facing=north]" if v < 0.18 else "fern" if soft and v < 0.4 else
+                  "short_grass" if soft else "stone_button[face=floor,facing=east]")
+            count += 1
+    return count
+
+
+def stump(b: Build, x: int, y: int, z: int, kind: str = "oak", height: int = 1, seed: int = 0) -> int:
+    """What is left of a felled tree: rings on top, a root or two, moss or mushrooms."""
+    fam, count = family(KINDS[kind]["wood"] if kind in KINDS else kind), 0
+    for k in range(height):
+        b.set(x, y + k, z, f"{fam.get('log')}[axis=y]")
+        count += 1
+    for i, (dx, dz) in enumerate(((1, 0), (0, 1), (-1, 0), (0, -1))):
+        if hash01(x + i, 1, z, seed) < 0.45 and _is_air(b, x + dx, y, z + dz) and not _is_air(b, x + dx, y - 1, z + dz):
+            b.set(x + dx, y, z + dz, f"{fam.get('wood') or fam.get('log')}[axis={'x' if dx else 'z'}]")
+            count += 1
+            if hash01(x + i, 2, z, seed) < 0.5:
+                b.set(x + dx, y + 1, z + dz, "moss_carpet")
+    if hash01(x, 3, z, seed) < 0.35:
+        b.set(x, y + height, z, ("brown_mushroom", "red_mushroom", "moss_carpet")[int(hash01(x, 4, z, seed) * 3)])
+    return count
+
+
+def fallen_log(b: Build, x: int, y: int, z: int, kind: str = "oak", length: Optional[int] = None, facing: str = "east", seed: int = 0,
+               with_stump: bool = True) -> int:
+    """A fallen tree: the stump at (x, y, z), then the trunk lying a block or two away, with moss,
+    mushrooms and ferns. It stops where the ground stops carrying it."""
+    from .elements import DIRS
+    if facing not in ("north", "south", "east", "west"):
+        raise ValueError("facing must be north, south, east or west")
+    dx, dz = DIRS[facing]
+    long = {"spruce": (6, 10), "pine": (6, 10), "birch": (5, 8), "jungle": (4, 11)}.get(kind, (4, 7))
+    n = length if length is not None else long[0] + int(hash01(x, 5, z, seed) * (long[1] - long[0] + 1))
+    fam = family(KINDS[kind]["wood"] if kind in KINDS else kind)
+    count = stump(b, x, y, z, kind, 1 + (hash01(x, 6, z, seed) < 0.4), seed) if with_stump else 0
+    start = (2 + (hash01(x, 7, z, seed) < 0.5)) if with_stump else 0
+    side = 1 if hash01(x, 8, z, seed) < 0.5 else -1     # it did not fall quite in line
+    ox, oz = (dz * side, dx * side) if with_stump else (0, 0)
+    cells, gap = [], 0
+    for i in range(start, start + n):
+        c = (x + dx * i + ox, y, z + dz * i + oz)
+        if not _free(b, c) and not _is_plant(b.get(*c)):
+            break
+        gap = gap + 1 if _is_air(b, c[0], y - 1, c[2]) else 0
+        if gap > 2:
+            break
+        cells.append(c)
+    while cells and _is_air(b, cells[-1][0], y - 1, cells[-1][2]):
+        cells.pop()
+    for c in cells:
+        b.set(*c, f"{fam.get('log')}[axis={'x' if dx else 'z'}]")
+        count += 1
+        v = hash01(*c, seed + 1)
+        if _is_air(b, c[0], y + 1, c[2]) and v < 0.5:
+            b.set(c[0], y + 1, c[2], "moss_carpet" if v < 0.36 else "brown_mushroom" if v < 0.45 else "red_mushroom")
+            count += 1
+        for s_ in (-1, 1):
+            q = (c[0] + dz * s_, y, c[2] + dx * s_)
+            if hash01(*q, seed + 2) < 0.3 and _is_air(b, *q) and b.get(q[0], y - 1, q[2]).partition("[")[0][10:] in _SOIL:
+                b.set(*q, "fern" if hash01(*q, seed + 3) < 0.6 else "short_grass")
+                count += 1
     return count
 
 
@@ -255,9 +267,10 @@ def path(b: Build, points_xz, width: int, spec=None, ground=None, y: Optional[in
     return count
 
 
-def pond(b: Build, cx: int, cz: int, r: float, ground: Dict, depth: int = 2, seed: int = 0) -> int:
+def pond(b: Build, cx: int, cz: int, r: float, ground: Dict, depth: int = 2, seed: int = 0, decor: bool = True) -> int:
     """Carve a noisy round pond into terrain and fill it with water (never above the
-    original ground). Updates `ground` to the new surface."""
+    original ground). Updates `ground` to the new surface. decor: reeds in clumps, lily pads, weeds under
+    water and a few stones on the bank."""
     def in_pond(x, z):
         return math.hypot(x - cx, z - cz) <= r + (value_noise3(x, 0, z, 4.0, seed) - 0.5) * 2
 
@@ -272,7 +285,7 @@ def pond(b: Build, cx: int, cz: int, r: float, ground: Dict, depth: int = 2, see
         return 0
     wl = min(ground[c] for c in pond_cells + shore)
     bed = Material([("sand", 3), ("clay", 1), ("gravel", 1)], seed=seed)
-    shore_mat = Material([("sand", 2), ("gravel", 1), ("grass_block", 2)], seed=seed + 1)
+    shore_mat = Material([("grass_block", 4), ("coarse_dirt", 2), ("sand", 1), ("gravel", 1)], scale=2.5, seed=seed + 1)
     count = 0
     for x, z in pond_cells:
         d = math.hypot(x - cx, z - cz)
@@ -288,6 +301,35 @@ def pond(b: Build, cx: int, cz: int, r: float, ground: Dict, depth: int = 2, see
         s = ground[(x, z)]
         b.blocks[(x, s, z)] = shore_mat(x, s, z)
         count += 1
+    if decor:
+        count += _pond_life(b, pond_cells, shore, ground, wl, seed)
+    return count
+
+
+def _pond_life(b: Build, pond_cells, shore, ground: Dict, wl: int, seed: int) -> int:
+    count = 0
+    for x, z in pond_cells:
+        v, patch = hash01(x, 1, z, seed), value_noise3(x, 1, z, 4.0, seed + 3)
+        if v < 0.34 * (patch > 0.55) and _is_air(b, x, wl + 1, z):
+            b.set(x, wl + 1, z, "lily_pad")
+            count += 1
+        elif v > 0.62 and wl - ground[(x, z)] >= 2:
+            b.set(x, ground[(x, z)] + 1, z, "seagrass")
+            count += 1
+    for x, z in shore:
+        y, v, patch = ground[(x, z)], hash01(x, 2, z, seed), value_noise3(x, 2, z, 5.0, seed + 4)
+        if not _is_air(b, x, y + 1, z):
+            continue
+        wet = y == wl and any(b.get(x + dx, wl, z + dz) == "minecraft:water" for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        if wet and patch > 0.56 and v < 0.7:
+            if b.get(x, y, z).partition("[")[0][10:] == "gravel":
+                b.set(x, y, z, "sand")
+            for k in range(1 + int(hash01(x, 3, z, seed) * 3)):
+                b.set(x, y + 1 + k, z, "sugar_cane")
+                count += 1
+        elif v > 0.93:
+            b.set(x, y + 1, z, "mossy_cobblestone" if v > 0.965 else "stone_button[face=floor,facing=north]")
+            count += 1
     return count
 
 
@@ -400,3 +442,176 @@ def icicles(b: Build, x, y, z, length: int, up: bool = False, kind: str = "icicl
         thick = "tip" if left == 0 else "frustum" if left == 1 else "base" if i == 0 else "middle"
         b.set(x, y + step * i, z, f"{kind}[thickness={thick},vertical_direction={'up' if up else 'down'}]")
     return n
+
+
+# --- trails, woods and overgrowth --------------------------------------------------------------------
+def trail(b: Build, points_xz, ground: Dict, width: int = 3, mix=("dirt_path", "dirt_path", "coarse_dirt", "rooted_dirt"),
+          stones="gravel", edge: bool = True, seed: int = 0) -> int:
+    """A path worn by feet: it curves through the points, its width wavers and its rim frays into
+    the grass. mix: from the trodden middle to the rim, in soft patches; stones: a few spots of
+    another block (None for none). edge: pebbles, tufts and low stones along it."""
+    if width < 1 or len(points_xz) < 2:
+        raise ValueError("a trail needs a width >= 1 and two points or more")
+    pts = [points_xz[0], *points_xz, points_xz[-1]]
+    line = []
+    for p0, p1, p2, p3 in zip(pts, pts[1:], pts[2:], pts[3:]):
+        n = max(2, int(math.hypot(p2[0] - p1[0], p2[1] - p1[1]) * 2))
+        for i in range(n):                               # Catmull-Rom: through every point
+            t = i / n
+            line.append(tuple(0.5 * (2 * q1 + (q2 - q0) * t + (2 * q0 - 5 * q1 + 4 * q2 - q3) * t * t + (3 * q1 - q0 - 3 * q2 + q3) * t ** 3)
+                              for q0, q1, q2, q3 in zip(p0, p1, p2, p3)))
+    near: Dict[Tuple[int, int], float] = {}
+    for px, pz in line:
+        half = width / 2 * (0.82 + 0.4 * value_noise3(px, 0, pz, 5.0, seed))
+        for x in range(math.floor(px - half - 1), math.ceil(px + half + 1) + 1):
+            for z in range(math.floor(pz - half - 1), math.ceil(pz + half + 1) + 1):
+                d = math.hypot(x - px, z - pz) / max(0.5, half)
+                near[(x, z)] = min(d, near.get((x, z), 9.0))
+    count = 0
+    for (x, z), d in sorted(near.items()):
+        y = ground.get((x, z))
+        if y is None or d > 1.5 or b.get(x, y, z).partition("[")[0][10:] not in _SOIL + ("dirt", "coarse_dirt", "sand", "gravel", "rooted_dirt", "dirt_path", "snow_block"):
+            continue
+        v = hash01(x, y, z, seed)
+        if d <= 1 and not (d > 0.72 and v < 0.35):
+            wear = d * 0.75 + 0.75 * (value_noise3(x, 3, z, 2.4, seed + 1) - 0.4) + 0.12 * (v - 0.5)
+            spot = stones and value_noise3(x, 4, z, 1.8, seed + 2) > 0.86
+            b.set(x, y, z, stones if spot else mix[min(len(mix) - 1, max(0, int(wear * len(mix))))])
+            if _is_plant(b.get(x, y + 1, z)) and "leaves" not in b.get(x, y + 1, z):
+                b.set(x, y + 1, z, "air")
+            count += 1
+        elif edge and d > 0.9 and _is_air(b, x, y + 1, z) and v < 0.24 and b.get(x, y, z).partition("[")[0][10:] in _SOIL:
+            b.set(x, y + 1, z, "short_grass" if v < 0.12 else "stone_button[face=floor,facing=north]" if v < 0.17 else "fern" if v < 0.22 else "mossy_cobblestone_slab[type=bottom]")
+            count += 1
+    return count
+
+
+_ROOM = {"small": 3.0, "medium": 5.0, "large": 8.0, "huge": 12.0}
+
+
+def woods(b: Build, ground: Dict, kinds=("oak", "birch"), density: float = 0.6, sizes=("small", "medium", "medium", "large"), keep=(),
+          clearings: float = 0.3, floor: bool = True, litter: Optional[bool] = None, seed: int = 0) -> List[tuple]:
+    """Plant a wood on `ground`: mixed ages, uneven spacing, clearings, and what lies under it (bare
+    earth, podzol under conifers, leaf litter, ferns, mushrooms, a fallen trunk or a rock). Trees keep
+    away from anything built, from slopes and from the (x, z) cells of `keep` (a path, a view).
+    density: 0.2 a park, 0.6 a wood, 1 a thicket. Returns [(x, y, z, kind, size), ...]."""
+    if litter is None:
+        from . import settings, versions
+        litter = not versions.newer("1.21.5", settings.get("version") or versions.DEFAULT_VERSION)
+    keep, placed = set(map(tuple, keep)), []
+    spots = sorted(ground, key=lambda c: hash01(c[0], 11, c[1], seed))
+    blocked = {c for c in ground if not _open(b, c, ground)}
+    for x, z in spots:
+        if density <= 0 or value_noise3(x, 5, z, 13.0, seed + 1) < clearings * 0.95:
+            continue
+        v = hash01(x, 12, z, seed)
+        size = sizes[int(v * len(sizes))]
+        room = _ROOM[size] / max(0.25, density) ** 0.5 * 0.8
+        y = ground[(x, z)]
+        m = {"small": 2, "medium": 2, "large": 4, "huge": 6}[size]             # roots need ground all round
+        near = [(x + dx, z + dz) for dx in (-1, 0, 1, 2) for dz in (-1, 0, 1, 2)]
+        if any((x + dx, z + dz) not in ground for dx in (-m, m) for dz in (-m, m)) or \
+                any(c not in ground or abs(ground[c] - y) > 1 for c in near) or b.get(x, y, z).partition("[")[0][10:] not in _SOIL + ("dirt", "coarse_dirt", "sand", "mud"):
+            continue
+        r = int(room * 0.45) + 1
+        if any((x + dx, z + dz) in blocked or (x + dx, z + dz) in keep for dx in range(-r, r + 1) for dz in range(-r, r + 1)):
+            continue
+        if any(math.hypot(x - q[0], z - q[2]) < (room + _ROOM[q[4]] * 0.8 / max(0.25, density) ** 0.5) / 2 for q in placed):
+            continue
+        grove = value_noise3(x, 6, z, 16.0, seed + 2)    # each kind keeps to its own groves
+        kind = kinds[min(len(kinds) - 1, int((0.75 * grove + 0.25 * hash01(x, 13, z, seed)) * len(kinds)))]
+        tree(b, x, y + 1, z, kind, size=size, seed=seed * 131 + len(placed))
+        placed.append((x, y + 1, z, kind, size))
+    if floor:
+        _under_trees(b, ground, placed, litter, seed)
+    return placed
+
+
+def _open(b: Build, cell, ground: Dict) -> bool:
+    x, z = cell
+    y = ground[cell]
+    return all(_is_air(b, x, y + k, z) or _is_plant(b.get(x, y + k, z)) for k in (1, 2, 3))
+
+
+def _under_trees(b: Build, ground: Dict, placed, litter: bool, seed: int) -> None:
+    conifer = ("spruce", "pine", "cypress")
+    for i, (tx, ty, tz, kind, size) in enumerate(placed):
+        reach = {"small": 1.5, "medium": 2.6, "large": 4.5, "huge": 6.0}[size]
+        for x in range(math.floor(tx - reach - 1), math.ceil(tx + reach + 1) + 1):
+            for z in range(math.floor(tz - reach - 1), math.ceil(tz + reach + 1) + 1):
+                y = ground.get((x, z))
+                if y is None or b.get(x, y, z).partition("[")[0][10:] != "grass_block":
+                    continue
+                d = math.hypot(x - tx, z - tz) / reach + 0.7 * (value_noise3(x, 7, z, 2.5, seed) - 0.5)
+                v, up = hash01(x, 14, z, seed), _is_air(b, x, y + 1, z)
+                if d < 1:
+                    if kind in conifer:
+                        b.set(x, y, z, "podzol" if v < 0.75 else "coarse_dirt")
+                    elif v < 0.4:
+                        b.set(x, y, z, "coarse_dirt" if v < 0.15 else "podzol" if v < 0.3 else "rooted_dirt")
+                if not up or d > 1.5:
+                    continue
+                w = hash01(x, 15, z, seed)
+                if litter and kind not in conifer and kind not in ("palm", "acacia", "cherry") and w < 0.3:
+                    b.set(x, y + 1, z, f"leaf_litter[facing={('north', 'south', 'east', 'west')[int(w * 40) % 4]},segment_amount={1 + int(w * 400) % 4}]")
+                elif kind == "cherry" and w < 0.35:
+                    b.set(x, y + 1, z, f"pink_petals[facing={('north', 'south', 'east', 'west')[int(w * 40) % 4]},flower_amount={1 + int(w * 400) % 4}]")
+                elif b.get(x, y, z).partition("[")[0][10:] in _SOIL and w < 0.46:
+                    b.set(x, y + 1, z, "fern" if w < 0.4 else "short_grass" if w < 0.445 else "brown_mushroom")
+        if i % 9 == 4:                                   # an old trunk on the ground now and then
+            for facing, (dx, dz) in (("east", (1, 0)), ("south", (0, 1)), ("west", (-1, 0)), ("north", (0, -1))):
+                a = (tx + dx * 2 + dz * 2, tz + dz * 2 + dx * 2)
+                run = [(a[0] + dx * k, a[1] + dz * k) for k in range(8)]
+                if all(c in ground and ground[c] == ground.get(a) and _open(b, c, ground) for c in run):
+                    fallen_log(b, a[0], ground[a] + 1, a[1], kind if kind not in ("palm", "dead") else "oak", facing=facing, seed=seed + i)
+                    break
+
+
+def overgrow(b: Build, box=None, amount: float = 0.35, seed: int = 0) -> int:
+    """Let nature take a wall back: vines hang from ledges and roofs in patches, leaves gather at the
+    foot and in corners, moss lies on sills. Only on built blocks, never over doors or glass.
+    box: ((x0, y0, z0), (x1, y1, z1)) to stay in one part. amount: 0.1 a hint, 0.35 old, 0.8 a ruin."""
+    from .connect import is_full
+    from .lint import _natural
+    full, count = {}, 0
+
+    def solid(pos):
+        state = b.blocks.get(pos)
+        if state is None or state == "minecraft:air":
+            return False
+        if state not in full:
+            full[state] = is_full(state) and not _natural(state.partition("[")[0]) and "glass" not in state
+        return full[state]
+    cells = [p for p in b.blocks if solid(p) and (box is None or all(min(box[0][i], box[1][i]) <= p[i] <= max(box[0][i], box[1][i]) for i in range(3)))]
+    sides = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
+    sky = {}
+    for x, y, z in b.blocks:
+        if b.blocks[(x, y, z)] != "minecraft:air":
+            sky[(x, z)] = max(y, sky.get((x, z), y))
+    for x, y, z in sorted(cells):
+        for side, (dx, dz) in sides.items():
+            pos = (x + dx, y, z + dz)
+            if not _is_air(b, *pos) or sky.get((pos[0], pos[2]), y - 99) > y + 3 and not _is_air(b, pos[0], y + 1, pos[2]):
+                continue
+            face = {"north": "south", "south": "north", "east": "west", "west": "east"}[side]
+            patch = value_noise3(x, y * 0.4, z, 4.5, seed + 1)
+            ledge = not solid((x, y + 1, z)) or not _is_air(b, pos[0], y + 1, pos[2])
+            wall = solid((x, y - 1, z)) and solid((x, y - 2, z)) and _is_air(b, pos[0], y - 1, pos[2])      # not a roof
+            if ledge and wall and patch < amount * 0.95 + 0.12 and hash01(*pos, seed) < 0.3 + amount * 0.6:
+                for k in range(1 + int(hash01(*pos, seed + 2) * (2 + amount * 9))):
+                    q = (pos[0], y - k, pos[2])
+                    if not _is_air(b, *q) or not solid((x, y - k, z)):
+                        break
+                    b.set(*q, f"vine[{face}=true]")
+                    count += 1
+            floor = not _is_air(b, pos[0], y - 1, pos[2]) and "vine" not in b.get(pos[0], y - 1, pos[2])
+            if floor and patch < amount + 0.05 and _is_air(b, *pos):
+                v = hash01(*pos, seed + 3)
+                door = any("door" in b.get(x + a, y + e, z + c) for a in (-1, 0, 1) for c in (-1, 0, 1) for e in (0, 1))
+                if v < amount * 0.5 and not door:
+                    b.set(*pos, _leaf("oak" if v < amount * 0.35 else "flowering_azalea"))
+                    count += 1
+        if _is_air(b, x, y + 1, z) and value_noise3(x, y, z, 3.0, seed + 4) < amount * 0.8 and sky.get((x, z)) == y and hash01(x, y, z, seed + 5) < 0.5:
+            b.set(x, y + 1, z, "moss_carpet")
+            count += 1
+    return count

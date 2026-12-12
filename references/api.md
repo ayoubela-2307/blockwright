@@ -121,7 +121,7 @@ paint.weather(b, "white_wool", pale)
 `elements.door(b, x, y, z, facing, wood='oak', hinge='left', step=None, frame=None)` — two-block door in the wall cell; `step="spruce"` puts a stair outside at `y - 1` when the floor is above the ground (always pass it when the floor is raised); `frame="spruce"` adds log posts on both sides and a lintel.
 `elements.timber_frame(b, x0, z0, x1, z1, y0, y1, frame, infill, step=4)` — `frame`: `"spruce"` or `"stripped_spruce"`; the four walls of one storey as a closed timber frame: log posts at the corners and every `step` blocks over the full height, log beams at `y0` and `y1`, `infill` (planks, a `Material`, plaster) in the panels. Stack storeys by sharing the beam row (`y1` of one = `y0` of the next). Put windows in the middle of the panels.
 `elements.balcony(b, x, y, z, facing, width, depth, floor, railing)`
-`elements.chimney(b, x, z, y0, y1, spec, cap='cobblestone_wall', smoke=False)` — `smoke=True` hides a signal campfire under the cap.
+`elements.chimney(b, x, z, y0=None, y1=None, spec='bricks', cap='auto', smoke=False)` — comes out of the roof at `(x, z)` (build the roof first) and ends just above the ridge; give `y0`, `y1` only for another height. `smoke=True` ends it with a smoking campfire hidden by trapdoors; otherwise a wall tops it.
 `elements.trim(b, x0, z0, x1, z1, y, spec, outward=1)` — cornice ring; a family name gives upside-down stairs facing inward.
 `elements.battlements(b, x0, z0, x1, z1, y, spec, merlon=1, gap=1)` — crenellations on a rectangle ring; corners always solid.
 `elements.battlements_ring(b, cx, cz, y, r, spec, merlon=1, gap=1)` — crenellations on a round tower.
@@ -151,8 +151,16 @@ interiors.furnish(b, 1, 1, 9, 7, 5, "bedroom", accent="blue", keep=stairs)
 
 ## Nature (`from mcbuild import nature`)
 
-`nature.tree(b, x, y, z, kind='oak', height=None, seed=0, size='medium')` — kinds: `oak, birch, spruce, dark_oak, cherry, jungle, acacia, pale_oak, mangrove`; sizes: `small, medium, large, huge` (2×2 trunk for large, huge and dark oak); stands on `(x, y - 1, z)`.
-`nature.bush(b, x, y, z, size=1, seed=0, kind='oak')` — kind: a tree kind, `azalea` or `flowering_azalea`.
+How to use it all: [nature.md](nature.md).
+
+`trees.tree(b, x, y, z, kind='oak', height=None, seed=0, size='medium', leaves=None, lean=None, details=True)` — also `nature.tree`. Kinds: `oak, birch, spruce, pine, dark_oak, pale_oak, cherry, azalea, jungle, acacia, mangrove, willow, palm, cypress, poplar` (26.3)`, dead`; sizes `small, medium, large, huge`; `height` up to 60 and more; `leaves`: other leaf kinds on the same shape. Stands on `(x, y - 1, z)`; never grows into a build.
+`nature.woods(b, ground, kinds=('oak', 'birch'), density=0.6, sizes=('small', 'medium', 'medium', 'large'), keep=(), clearings=0.3, floor=True, litter=None, seed=0)` — plant a wood with its floor; `keep`: `(x, z)` cells left open. Returns the trees placed.
+`nature.fallen_log(b, x, y, z, kind='oak', length=None, facing='east', seed=0, with_stump=True)` — stump and mossy trunk.
+`nature.stump(b, x, y, z, kind='oak', height=1, seed=0)`
+`nature.boulders(b, x, z, ground, size=2.0, n=3, seed=0, palette=None)` — a group of rocks set in the ground, with pebbles and ferns.
+`nature.trail(b, points_xz, ground, width=3, mix=('dirt_path', 'dirt_path', 'coarse_dirt', 'rooted_dirt'), stones='gravel', edge=True, seed=0)` — a curved, worn path; `mix` from the middle to the rim. Prefer it to `path`.
+`nature.overgrow(b, box=None, amount=0.35, seed=0)` — vines, leaves and moss on built walls.
+`nature.bush(b, x, y, z, size=1, seed=0, kind='oak', shade=True)` — kind: any leaves; darker ones below unless `shade=False`.
 `nature.canopy(b, cx, cy, cz, r, kind='oak', seed=0, flat=0.7)` — a noisy leaf crown centred on a point (for big custom trees); grows only into air.
 `nature.rock(b, cx, cy, cz, size, seed=0, palette=None)`
 `nature.terrain(b, x0, z0, x1, z1, base_y, amplitude, scale=24.0, seed=0, surface='grass_block', under='dirt', depth=3, fill='stone', heightmap=None)` — returns `ground`, a dict `{(x, z): surface_y}` that `path`, `pond` and `place_along` use.
@@ -161,7 +169,23 @@ interiors.furnish(b, 1, 1, 9, 7, 5, "bedroom", accent="blue", keep=stairs)
 `nature.icicles(b, x, y, z, length, up=False, kind='icicle')` — one icicle (or `"pointed_dripstone"`, `"sulfur_spike"`) from `(x, y, z)` down, with the right shape at each level; stops at what is in its way.
 `nature.undergrowth(b, ground, density=0.25, flowers=('oxeye_daisy', 'cornflower', 'poppy'), seed=0)` — grass, ferns, flowers and low bushes in drifts, denser at the foot of walls. Call it last.
 `nature.path(b, points_xz, width, spec=None, ground=None, y=None)` — replaces the ground surface along a polyline.
-`nature.pond(b, cx, cz, r, ground, depth=2, seed=0)` — carves and fills a pond; updates `ground`.
+`nature.pond(b, cx, cz, r, ground, depth=2, seed=0, decor=True)` — carves and fills a pond with a living bank; updates `ground`.
+
+## Outdoor props (`from mcbuild import props`)
+
+`(x, y, z)` is the first free block above the ground. Where to put them: [nature.md](nature.md).
+
+`props.well(b, x, y, z, wood='spruce', stone='cobblestone', seed=0)` — 5 wide with its roof.
+`props.lamp_post(b, x, y, z, style='hanging', wood='spruce', height=4, facing='south', light='lantern')` — styles: `lantern, hanging, double, stone`.
+`props.bench(b, x, y, z, facing='south', wood='spruce', length=2)`
+`props.cart(b, x, y, z, facing='south', wood='spruce', load='hay', seed=0)` — loads: `hay, barrels, pumpkins, logs, flowers, empty`.
+`props.woodpile(b, x, y, z, facing='south', kind='spruce', length=4, height=2, seed=0)`
+`props.crates(b, x, y, z, n=5, seed=0)`
+`props.garden_bed(b, x0, z0, x1, z1, y, crops=('wheat', 'carrots', 'potatoes', 'beetroots'), wood='spruce', seed=0)` — `y` is the soil layer.
+`props.flower_bed(b, x0, z0, x1, z1, y, back='north', edge=None, seed=0, tall=('rose_bush', 'peony', 'lilac'), middle=('allium', 'cornflower', 'oxeye_daisy', 'fern'), low=('azure_bluet', 'poppy', 'pink_petals[flower_amount=4,facing=north]'))` — tall plants at the `back`.
+`props.fence_line(b, points_xz, ground, wood='spruce', posts=5, worn=0.08, gates=(), seed=0)` — follows the ground.
+`props.campfire_ring(b, x, y, z, wood='spruce', seed=0)`
+`props.scarecrow(b, x, y, z, facing='south')`
 
 ## Composition (`from mcbuild import compose`)
 

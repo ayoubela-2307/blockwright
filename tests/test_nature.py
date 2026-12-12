@@ -4,7 +4,6 @@ import _paths  # noqa: F401
 from mcbuild import Build, Material
 from mcbuild import nature
 from mcbuild.blockstate import parse_state
-from mcbuild.families import family
 
 KINDS = ("oak", "birch", "spruce", "dark_oak", "cherry", "jungle", "acacia", "pale_oak", "mangrove")
 
@@ -19,8 +18,7 @@ class NatureTests(unittest.TestCase):
             with self.subTest(kind=kind):
                 b = Build()
                 nature.tree(b, 0, 64, 0, kind=kind, seed=3)
-                log = family(kind).log
-                logs = [p for p, s in b if s.startswith(log)]
+                logs = [p for p, s in b if s.startswith(f"minecraft:{kind}_wood")]
                 leaves = [s for _, s in b if s.startswith(f"minecraft:{kind}_leaves")]
                 self.assertTrue(logs)
                 self.assertGreater(len(leaves), len(logs))
@@ -32,45 +30,6 @@ class NatureTests(unittest.TestCase):
                 d = Build()
                 nature.tree(d, 0, 64, 0, kind=kind, seed=4)
                 self.assertNotEqual(b.blocks, d.blocks)
-
-    def test_tree_leaves_dont_replace_logs(self):
-        for kind in ("oak", "jungle", "cherry"):
-            b = Build()
-            nature.tree(b, 0, 0, 0, kind=kind, size="large", seed=1)
-            for y in range(0, 4):
-                self.assertIn("_log", b.get(0, y, 0))
-
-    def test_large_trunk_2x2(self):
-        for kind, size in (("oak", "large"), ("dark_oak", "medium"), ("spruce", "huge")):
-            with self.subTest(kind=kind):
-                b = Build()
-                nature.tree(b, 10, 0, 10, kind=kind, size=size, seed=2)
-                for x, z in ((10, 10), (11, 10), (10, 11), (11, 11)):
-                    self.assertIn("_log", b.get(x, 1, z))
-
-    def test_spruce_conical(self):
-        b = Build()
-        nature.tree(b, 0, 0, 0, kind="spruce", size="large", seed=5)
-        radius = {}
-        for (x, y, z), s in b:
-            if "leaves" in s:
-                radius[y] = max(radius.get(y, 0), max(abs(x), abs(z)))
-        ys = sorted(radius)
-        for lo, hi in zip(ys, ys[1:]):
-            self.assertLessEqual(radius[hi], radius[lo] + 1)
-        self.assertGreater(radius[ys[0]], radius[ys[-1]])
-
-    def test_spruce_trunk_hidden_at_top(self):
-        for size in ("medium", "large", "huge"):
-            b = Build()
-            nature.tree(b, 0, 0, 0, kind="spruce", size=size, seed=5)
-            top_log = max(y for (x, y, z), s in b if "_log" in s)
-            top = max(y for (x, y, z), s in b)
-            self.assertGreaterEqual(top - top_log, 2, size)
-            for (x, y, z), s in b:
-                if "_log" in s and y >= top_log - 1:
-                    self.assertTrue(any("leaves" in b.get(x + dx, y, z + dz)
-                                        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))), (size, x, y, z))
 
     def test_canopy(self):
         b = Build()

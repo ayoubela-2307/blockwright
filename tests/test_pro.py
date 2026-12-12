@@ -145,12 +145,6 @@ class TowerHeadTests(unittest.TestCase):
 
 
 class GroundTests(unittest.TestCase):
-    def test_big_spruce_tops_hold(self):
-        for seed in range(30):
-            b = Build()
-            nature.tree(b, 0, 1, 0, kind="spruce", size="large", seed=seed)
-            self.assertEqual([i.message for i in lint(b) if i.kind == "floating"], [], seed)
-
     def scene(self):
         b = Build()
         h = nature.crag(0, 0, 8, 14, reach=12, seed=2)

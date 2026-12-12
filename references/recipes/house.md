@@ -13,7 +13,7 @@ pitched roofs. Read the style file first; this recipe uses the medieval palette 
 5. **Openings:** door in the middle bay of the front; one window per bay and storey, with sill and shutters when the bay is wide enough.
 6. **Roof:** `roofs.pitched` along the long side, with a second wood for the verges and the ridge (`trim`), overhang 1, gable ends filled and timbered (`gable_frame`).
 7. **Interior:** a straight `interiors.staircase` against the back wall between storeys, then `interiors.furnish` for each room: living room and kitchen below, bedrooms above.
-8. **Details:** chimney with smoke on a gable end, flower boxes under some windows, a hanging lantern by the door, a step in front of the door.
+8. **Details:** a smoking chimney that comes out of the roof near the ridge (never a stack up the wall from the ground), flower boxes under some windows, a hanging lantern by the door, a step in front of the door.
 9. **Surroundings:** a path to the door, bushes at the corners, a tree to the side or back.
 
 ```python
@@ -136,8 +136,8 @@ def build(width=11, depth=9, storeys=1, palette=None, seed=0, bay=3.5, windows=N
     for a in ((0, W - 1) if ridge == "x" else (0, L - 1)):      # a small window in each gable
         at = (a, light, mid) if ridge == "x" else (mid, light, a)
         b.set(*at, "glass_pane")
-    cx, cz = (W, pz[1] - 1) if ridge == "x" else (px[1] - 1, L)
-    elements.chimney(b, cx, cz, ground[(cx, cz)] - 1, TOP + rise + 1, p["accent"], smoke=True)
+    cx, cz = (W - 3, mid + 2) if ridge == "x" else (mid + 2, L - 3)      # out of the roof, beside the ridge
+    elements.chimney(b, cx, cz, None, TOP + rise + 1, p["accent"], smoke=True)
 
     if furnished:
         _interior(b, W, L, FLOOR, storeys, p["roof_family"], seed + 7)

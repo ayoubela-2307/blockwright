@@ -64,7 +64,7 @@ def make_alpine_chalet():
     interiors.furnish(b, 1, 8, W - 1, L - 1, 1, "living", accent="red", hearth="cobblestone", seed=4)
     interiors.furnish(b, 0, 1, W, 7, 6, "library", keep=keep, seed=5)
     interiors.furnish(b, 0, 8, W, L - 1, 6, "bedroom", accent="white", seed=6)
-    elements.chimney(b, W - 2, 5, 10, 15, "cobblestone", smoke=True)
+    elements.chimney(b, W - 2, 5, None, 15, "cobblestone", smoke=True)
 
     # firewood, bench, path, spruces
     for x in (-1, -2):

@@ -4,7 +4,7 @@ from mcbuild import Build, Material, elements, roofs
 from mcbuild.families import family
 
 # Hut walls x 2..8, z 2..6 (7 x 5); roof overhang reaches x 1..9, z 1..7.
-# Chimney x 9..10, z 3..5 on the east gable. Yard (rack, barrels, logs) z 7..9.
+# Stack x 5..6, z 3..5 out of the roof. Yard (rack, barrels, logs) z 7..9.
 X0, X1, Z0, Z1 = 2, 8, 2, 6
 DOOR_X = 5
 BEAM_Y = 5
@@ -14,7 +14,6 @@ ROOF_Y = 6
 def make_part() -> Build:
     foundation = Material([("cobblestone", 3), ("mossy_cobblestone", 2), ("stone", 1)], seed=1)
     wall = Material([("spruce_planks", 4), ("stripped_spruce_wood[axis=y]", 1)], scale=2.0, seed=2)
-    roof_fam = family("dark_oak")
     spruce = family("spruce")
 
     b = Build("smokehouse")
@@ -41,8 +40,9 @@ def make_part() -> Build:
     # west gable wall: bays recessed
     for z in (3, 5):
         b.fill(X0 + 1, 3, z, X0 + 1, 4, z, wall)
-    # east wall (behind the chimney): flush
-    b.fill(X1, 3, 3, X1, 4, 5, wall)
+    # east gable wall: bays recessed
+    for z in (3, 5):
+        b.fill(X1 - 1, 3, z, X1 - 1, 4, z, wall)
 
     # beams at the eaves
     for z in (Z0, Z1):
@@ -61,34 +61,22 @@ def make_part() -> Build:
     for z in (3, 5):
         b.set(X0 + 1, 4, z, "spruce_trapdoor[facing=west,half=top,open=false]")
 
-    # --- roof: dark oak gable along x, smoke vent on the ridge ---
+    # --- roof: dark oak gable along x ---
     roofs.gable(b, X0, Z0, X1, Z1, ROOF_Y, "dark_oak", ridge="x", overhang=1, gable_fill=wall)
     for x in (X0, X1):
         elements.beam(b, (x, ROOF_Y, Z0), (x, ROOF_Y, Z1), "spruce")
-    ridge_y = ROOF_Y + 3
-    b.set(4, ridge_y, 4, "spruce_fence")
-    b.set(6, ridge_y, 4, "spruce_fence")
-    b.set(5, ridge_y, 4, "air")
-    b.set(5, ridge_y - 1, 4, "campfire[facing=north,lit=false,signal_fire=false,waterlogged=false]")
-    for x in (4, 5, 6):
-        b.set(x, ridge_y + 1, 3, f"{roof_fam.stairs}[facing=south,half=bottom,shape=straight]")
-        b.set(x, ridge_y + 1, 5, f"{roof_fam.stairs}[facing=north,half=bottom,shape=straight]")
-        b.set(x, ridge_y + 1, 4, f"{roof_fam.slab}[type=bottom]")
 
-    # --- big stone smoke chimney on the east gable ---
-    b.fill(9, -3, 3, 10, 10, 5, foundation)
-    b.fill(9, 11, 3, 10, 11, 5, "stone_bricks")
-    b.set(9, 11, 4, "campfire[facing=north,lit=true,signal_fire=true,waterlogged=false]")
-    b.set(9, 10, 4, "hay_block")
-    for x in (9, 10):
+    # --- big stone smoke stack: it comes out of the roof, over a hearth in the middle of the hut ---
+    for x in (5, 6):
+        for z in (3, 4, 5):
+            b.fill(x, max(y for (a, y, c), _ in b if (a, c) == (x, z)), z, x, 11, z, foundation)
+    b.fill(5, 12, 3, 6, 12, 5, "stone_bricks")
+    b.set(5, 12, 4, "campfire[facing=north,lit=true,signal_fire=true,waterlogged=false]")
+    b.set(5, 11, 4, "hay_block")
+    for x in (5, 6):
         for z in (3, 5):
-            b.set(x, 12, z, "cobblestone_wall")
-    # stone band where the chimney clears the roof
-    b.walls(9, 7, 3, 10, 7, 5, "stone_bricks")
-    # hearth: opening from the hut into the chimney, smoking fire inside
-    b.fill(X1, 2, 4, X1, 3, 4, "air")
-    b.set(9, 2, 4, "campfire[facing=west,lit=true,signal_fire=false,waterlogged=false]")
-    b.set(9, 3, 4, "air")
+            b.set(x, 13, z, "cobblestone_wall")
+    b.set(5, 2, 4, "campfire[facing=west,lit=true,signal_fire=false,waterlogged=false]")
 
     # --- details on the hut ---
     b.set(DOOR_X + 1, BEAM_Y, Z1 + 1, "lantern[hanging=true]")
@@ -113,7 +101,7 @@ def make_part() -> Build:
     for x, y, z in ((7, 1, 8), (8, 1, 8), (7, 1, 9), (7, 2, 8)):
         b.set(x, y, z, "barrel[facing=up,open=false]")
 
-    # --- chopping block and log pile by the chimney ---
+    # --- chopping block and log pile by the east wall ---
     b.fill(10, 1, 6, 10, 1, 8, "spruce_log[axis=z]")
     b.fill(10, 2, 6, 10, 2, 7, "spruce_log[axis=z]")
     b.set(9, 1, 8, "stripped_spruce_log[axis=y]")

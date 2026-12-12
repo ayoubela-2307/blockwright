@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+Nature and small details, learnt from about 190 hand-made trees, Mojang's features and builders' tutorials.
+
+- **Trees grow:** uneven roots, trunks that lean and taper, boughs that fork, small tufts with sky between them, bark on every side. Sixteen kinds (new: pine, willow, palm, cypress, azalea, poplar, dead), four sizes or any height up to 60 and more, other leaves with `leaves=`. They never grow into a build.
+- `nature.woods`: mixed ages, groves, clearings, and the right floor (podzol, leaf litter, petals, fallen trunks).
+- `nature.trail`, `boulders`, `fallen_log`, `stump`, `overgrow`; ponds with reeds, lily pads and natural banks; two-tone bushes; rocks with broken faces.
+- `props`: wells, lamp posts, benches, carts, woodpiles, crates, garden and flower beds, fences that follow the ground, campfires, scarecrows.
+- **Chimneys come out of the roof** instead of climbing the wall from the ground: `elements.chimney(b, x, z)` finds the roof and the ridge by itself; house recipe and examples corrected.
+- Guide `references/nature.md`, giant tree recipe rewritten, new gallery build: a cottage in the woods.
+
 ## 0.4.1 (2026-12-12)
 
 - Every release from 1.20.1 to 26.4 is accepted as a version (1.21, 1.21.7, 1.21.9, 26.1.1... were refused).

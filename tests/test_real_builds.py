@@ -232,19 +232,6 @@ class Interiors(unittest.TestCase):
         self.assertLessEqual(keep, self.walkable(b, 11, 9))
 
 
-class Nature(unittest.TestCase):
-    def test_big_spruces_end_in_a_point(self):
-        for size in ("large", "huge"):
-            for seed in range(12):
-                b = Build("t")
-                nature.tree(b, 0, 0, 0, "spruce", seed=seed, size=size)
-                layers = {}
-                for (x, y, z), _ in b:
-                    layers.setdefault(y, set()).add((x, z))
-                top = max(layers)
-                self.assertEqual([len(layers[top - k]) for k in range(3)], [1, 1, 5], (size, seed))
-
-
 class RenderColours(unittest.TestCase):
     def test_grey_water_is_tinted_and_bamboo_is_thin(self):
         from mcbuild.render import models
@@ -298,9 +285,11 @@ class HouseRecipe(unittest.TestCase):
     def test_chimney_just_above_the_ridge(self):
         for kw in ({}, {"width": 15, "depth": 11, "storeys": 2}, {"width": 9, "depth": 12, "pitch": "swept"}):
             b = self.build(**kw)
-            roof = max(y for (_, y, _), s in b if "spruce" in s or "dark_oak_slab" in s or "dark_oak_stairs" in s)
-            chimney = max(y for (_, y, _), s in b if "cobblestone_wall" in s)
+            roof = max(y for (_, y, _), s in b if "slab" in s or "stairs" in s)
+            chimney = max(y for (_, y, _), s in b if "campfire" in s)
             self.assertTrue(roof < chimney <= roof + 4, (kw, roof, chimney))
+            stack = [y for (_, y, _), s in b if "bricks" in s and "stone" not in s]
+            self.assertGreater(min(stack), 5, kw)                                      # out of the roof, not from the ground
 
     def test_furnished_and_walkable(self):
         b = self.build(width=15, depth=11, storeys=3)

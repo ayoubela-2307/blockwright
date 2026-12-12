@@ -3,8 +3,8 @@
 Local footprint x 1..13, z 1..12 (1-block margin kept on every side inside 15 x 14).
 Stone ground floor (x 1..13, z 1..11, walls 2 thick), timber-framed plaster upper floor
 (x 1..13, z 1..12) jutting 1 block south over the door on upside-down stair brackets,
-dark-oak gable roof (ridge east-west) with a south cross gable, brick chimney on the
-east gable end. Door on the south side at x = 7.
+dark-oak gable roof (ridge east-west) with a south cross gable, brick chimney out
+of the roof near the east gable. Door on the south side at x = 7.
 """
 from _part import run
 
@@ -91,7 +91,7 @@ def make_part() -> Build:
         _win(b, [(x, Z0) for x in xs], 3, 2, (0, 1))       # north
     for z in (4, 8):
         _win(b, [(X0, z)], 3, 2, (1, 0))                    # west
-    _win(b, [(X1, 4)], 3, 2, (-1, 0))                       # east (chimney at z 6..7)
+    _win(b, [(X1, 4)], 3, 2, (-1, 0))                       # east
     _win(b, [(X1, 9)], 3, 2, (-1, 0))
 
     # door, south, middle; thick wall cleared behind it
@@ -182,14 +182,15 @@ def make_part() -> Build:
         b.set(x, ROOF_Y, ZU + 1, "air")
     b.set(7, cy + 2, ZU + 1, "blue_wall_banner[facing=south]")
 
-    # ---- chimney on the east gable end ---------------------------------------------
-    for (x, z) in ((12, 6), (13, 6), (12, 7), (13, 7)):
-        b.fill(x, -1, z, x, 20, z, BRICK)
-    b.set(13, 20, 6, "campfire[facing=north,lit=true,signal_fire=true,waterlogged=false]")
-    b.set(12, 20, 7, "campfire[facing=north,lit=true,signal_fire=true,waterlogged=false]")
-    for (x, z) in ((12, 6), (13, 6), (12, 7), (13, 7)):
+    # ---- chimney, out of the roof near the east gable ---------------------------------------------
+    stack = ((10, 6), (11, 6), (10, 7), (11, 7))
+    for (x, z) in stack:
+        b.fill(x, max(y for (a, y, c), _ in b if (a, c) == (x, z)), z, x, 20, z, BRICK)
+    b.set(11, 20, 6, "campfire[facing=north,lit=true,signal_fire=true,waterlogged=false]")
+    b.set(10, 20, 7, "campfire[facing=north,lit=true,signal_fire=true,waterlogged=false]")
+    for (x, z) in (stack[0], stack[3]):                      # the two others smoke
         b.set(x, 21, z, "brick_wall")
-    # keep the east ground-floor fireplace opening inside
+    # the hearth on the ground floor, below
     b.set(11, 2, 6, "campfire[facing=west,lit=true,signal_fire=false,waterlogged=false]")
 
     # ---- porch details under the jetty ----------------------------------------------

@@ -64,6 +64,8 @@ The outline against the sky is what people see first.
 
 - No flat roofs outside the modern style. Use gable, hip, mansard or cone roofs with a 1-block overhang.
 - Break long ridges: chimneys, dormers, a cross gable, a small tower.
+- A chimney **comes out of the roof**, near the ridge and above the hearth, and rises 1–3 blocks over it. Do not run a stack
+  up the outside wall from the ground unless the user asks for one.
 - Vary heights: a main volume and smaller annexes; never one big box.
 - Asymmetry is fine and often better (a chimney on one side, an extension on the other).
 
@@ -74,7 +76,7 @@ b.walls(0, 0, 0, 10, 4, 6, Material(["spruce_planks", "stripped_spruce_wood[axis
 roofs.gable(b, 0, 0, 10, 6, 5, "deepslate_tile", ridge="x", overhang=1, gable_fill="spruce_planks")
 b.walls(10, 0, 2, 14, 3, 6, "spruce_planks")                                   # lower annex
 roofs.gable(b, 10, 2, 14, 6, 4, "deepslate_tile", ridge="z", overhang=1)
-elements.chimney(b, 3, 7, 0, 11, Material(["bricks", "mud_bricks"]), smoke=True)
+elements.chimney(b, 3, 4, spec=Material(["bricks", "mud_bricks"]), smoke=True)   # out of the roof
 ```
 
 ## 5. Detail at the right scale

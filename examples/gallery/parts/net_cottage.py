@@ -69,8 +69,8 @@ def make_part() -> Build:
     b.set(DOOR_X, TOP + 3, Z0, "glass_pane")
     b.set(DOOR_X, TOP + 2, Z1 + 1, "spruce_trapdoor[facing=south,half=top,open=false]")
 
-    # chimney on the north gable, cobble from the palette
-    elements.chimney(b, DOOR_X, Z0 - 1, 0, TOP + 7, foundation, smoke=True)
+    # chimney out of the roof near the north gable, cobble from the palette
+    elements.chimney(b, DOOR_X + 1, Z0 + 2, spec=foundation, smoke=True)
 
     # --- lean-to net shed on the east side -------------------------------------------------
     for x, y in ((9, TOP), (10, TOP - 1), (11, TOP - 2)):

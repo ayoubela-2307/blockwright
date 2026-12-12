@@ -1,97 +1,71 @@
 # Recipe: giant tree
 
-A custom tree 30–60 blocks tall, much bigger than `nature.tree`: a flared trunk with
-roots, a few thick branches split into smaller ones, and big noisy leaf crowns. Built from
-`shapes.bezier` (with radius) and `nature.canopy`.
+A landmark tree 35–65 blocks tall: `nature.tree` grows it, the recipe gives it its ground, long
+roots, its small world at the foot, and something for scale. Read [../nature.md](../nature.md) for the
+other kinds and sizes.
 
 ## Steps
 
-1. **Ground:** a gentle terrain patch large enough for the roots (radius ≈ height / 2).
-2. **Roots:** 5–7 curves from the trunk base outwards and down into the ground, thick at the trunk, thin at the tip.
-3. **Trunk:** a stack of discs whose radius shrinks from the base to about 2/3 of the height, with a slight lean.
-4. **Branches:** 4–6 main branches leaving the upper trunk at different heights and angles, each splitting into 2 smaller ones.
-5. **Crowns:** a `canopy` at the end of every branch, plus a big one on the top; crowns overlap so the outline is lumpy, not a sphere.
-6. **Details:** moss and grass at the foot, a few rocks between roots, hanging vines or lanterns for fantasy.
+1. **Ground:** a gentle patch, radius ≈ height / 2 + 6.
+2. **The tree:** `nature.tree(..., size="huge", height=H)`. Change `seed` and look: the outline matters more than anything else.
+3. **Long roots:** 5–7 curves that leave the trunk, crawl over the ground and dive into it.
+4. **The foot:** moss, podzol and litter in the shade, rocks caught between the roots, ferns, mushrooms.
+5. **Scale:** a few ordinary trees at the edge, a lantern, a door or a bench. Without them nobody sees that it is giant.
 
 ```python
 import math
 
-from mcbuild import Build, Material, nature, shapes
-from mcbuild.noise import hash01
+from mcbuild import Build, nature, shapes
+from mcbuild.noise import hash01, value_noise3
 
 
-def build(height=40, kind="oak", seed=0):
-    H = height
-    log = f"minecraft:{kind}_log" if kind not in ("crimson", "warped") else f"minecraft:{kind}_stem"
-    bark = f"minecraft:{kind}_wood" if kind not in ("crimson", "warped") else f"minecraft:{kind}_hyphae"
-    wood = Material([(f"{log}[axis=y]", 3), (f"{bark}[axis=y]", 2)], scale=2.0, seed=seed)
+def build(height=44, kind="oak", seed=0, company=True):
     b = Build("giant_tree")
-    m = H // 2 + 6
-    ground = nature.terrain(b, -m, -m, m, m, 0, 2, scale=20, seed=seed)
+    m = height // 2 + 8
+    ground = nature.terrain(b, -m, -m, m, m, 0, 2, scale=22, seed=seed)
+    wood = nature.KINDS[kind]["wood"]
+    foot = min(ground[(x, z)] for x in range(-3, 4) for z in range(-3, 4))
 
-    def rnd(i):
-        return hash01(i, 7, 3, seed)
-
-    r0 = max(3, H // 8)                                              # trunk radius at the base
-    trunk_top = int(H * 0.65)
-    lean_x, lean_z = (rnd(1) - 0.5) * 4, (rnd(2) - 0.5) * 4
-    for y in range(0, trunk_top + 1):
-        t = y / trunk_top
-        r = r0 * (1 - 0.55 * t) + (2.0 if y < 3 else 0) * (1 - y / 3)
-        shapes.cylinder(b, lean_x * t, lean_z * t, y, y, r, wood)
-
-    n_roots = 6
-    for i in range(n_roots):
-        a = 2 * math.pi * (i + rnd(10 + i) * 0.5) / n_roots
-        L = r0 * 2.5 + rnd(20 + i) * r0 * 2
-        ex, ez = math.cos(a) * L, math.sin(a) * L
+    r0, n = height / 13, 6
+    for i in range(n):                                   # roots crawl, then dive
+        a = 2 * math.pi * (i + 0.6 * hash01(i, 1, 0, seed)) / n
+        L = r0 * (3 + 2.6 * hash01(i, 2, 0, seed))
+        bend = a + 0.9 * (hash01(i, 3, 0, seed) - 0.5)
+        ex, ez = math.cos(bend) * L, math.sin(bend) * L
         gy = ground.get((round(ex), round(ez)), 0)
-        shapes.bezier(b, [(math.cos(a) * r0 * 0.6, 3, math.sin(a) * r0 * 0.6),
-                          (math.cos(a) * L * 0.6, 2, math.sin(a) * L * 0.6), (ex, gy - 1, ez)],
-                      f"{bark}[axis=y]", radius=1.2)
+        shapes.bezier(b, [(math.cos(a) * r0 * 0.5, foot + 1 + r0 * 0.9, math.sin(a) * r0 * 0.5),
+                          (math.cos(a) * L * 0.55, foot + 1.6, math.sin(a) * L * 0.55), (ex, gy - 1, ez)],
+                      f"{wood}_wood[axis=y]", radius=0.9)
+    nature.tree(b, 0, foot + 1, 0, kind, height=height, size="huge", seed=seed)
 
-    tops = []
-    for i in range(5):
-        a = 2 * math.pi * (i / 5 + rnd(30 + i) * 0.15)
-        hy = trunk_top * (0.7 + 0.3 * rnd(40 + i))
-        L = H * (0.25 + 0.15 * rnd(50 + i))
-        sx, sz = lean_x * hy / trunk_top, lean_z * hy / trunk_top
-        ex, ey, ez = sx + math.cos(a) * L, hy + L * 0.55, sz + math.sin(a) * L
-        shapes.bezier(b, [(sx, hy, sz), (sx + math.cos(a) * L * 0.5, hy + L * 0.15, sz + math.sin(a) * L * 0.5),
-                          (ex, ey, ez)], f"{bark}[axis=y]", radius=1.4)
-        for j, da in enumerate((-0.5, 0.5)):
-            L2 = L * 0.45
-            fx, fy, fz = ex + math.cos(a + da) * L2, ey + L2 * 0.4, ez + math.sin(a + da) * L2
-            shapes.bezier(b, [(ex, ey, ez), (fx, fy, fz)], f"{log}[axis=y]", radius=0.6)
-            tops.append((fx, fy, fz, H * 0.14 + rnd(60 + 2 * i + j) * 2))
-        tops.append((ex, ey + 1, ez, H * 0.16))
-    tops.append((lean_x, trunk_top + H * 0.15, lean_z, H * 0.22))
-    shapes.bezier(b, [(lean_x, trunk_top, lean_z), (lean_x, trunk_top + H * 0.15, lean_z)],
-                  f"{log}[axis=y]", radius=1.5)
-    for k, (x, y, z, r) in enumerate(tops):
-        nature.canopy(b, x, y, z, r, kind=kind, seed=seed + k, flat=0.6)
-
-    for i in range(10):
-        a, d = 2 * math.pi * rnd(70 + i), r0 + 2 + rnd(80 + i) * (m - r0 - 4)
-        x, z = round(math.cos(a) * d), round(math.sin(a) * d)
-        if b.get(x, ground[(x, z)] + 1, z) == "minecraft:air":
-            if i < 3:
-                nature.rock(b, x, ground[(x, z)], z, 1.2, seed=seed + i)
-            else:
-                b.set(x, ground[(x, z)] + 1, z, ("fern", "short_grass", "moss_carpet")[i % 3])
+    for (x, z), y in ground.items():                     # the shade has its own soil
+        d = math.hypot(x, z) / (height * 0.4) + 0.5 * (value_noise3(x, 0, z, 4.0, seed) - 0.5)
+        if d < 1 and b.get(x, y, z) == "minecraft:grass_block":
+            v = value_noise3(x, 1, z, 3.0, seed + 1)
+            b.set(x, y, z, "moss_block" if v < 0.4 else "podzol" if v < 0.58 else "rooted_dirt" if v < 0.64 else "grass_block")
+    for i in range(3):
+        a, d = 2.1 * i + seed, r0 * 2.2 + 3 * i
+        nature.boulders(b, round(math.cos(a) * d), round(math.sin(a) * d), ground, 1.4 + 0.5 * (i == 1), 3, seed=seed + i)
+    if company:                                          # ordinary trees, for scale
+        near = {(x, z) for x, z in ground if math.hypot(x, z) < height * 0.36}
+        nature.woods(b, ground, ("oak", "birch"), 0.35, ("small", "medium"), keep=near, seed=seed + 5)
+    nature.undergrowth(b, ground, 0.2, flowers=("lily_of_the_valley", "azure_bluet"), seed=seed + 6)
     return b
 ```
 
 ## Variations
 
-- **Ancient dark tree:** `kind="dark_oak"`, height 50, more roots (8) and lower, wider crowns.
-- **Cherry giant:** `kind="cherry"`, flatter crowns (`flat=0.45`), petals (pink petals) on the ground.
-- **Tree house:** add platforms of planks around the trunk at 1/3 and 2/3 height with `shapes.cylinder` (disc of radius `r + 3`), fences and a ladder; link them with a `spiral_stairs`-like ring of slabs.
-- **Mangrove or swamp tree:** roots arching above water (`bezier` going up then down), `kind="mangrove"`.
+- **Weeping giant** over water: `kind="willow"`, a `nature.pond` under one side of its crown.
+- **Jungle emergent:** `kind="jungle"`, height 60, low dark undergrowth, vines.
+- **Cherry giant:** `kind="cherry"`, height 35, petals on the ground come with `nature.woods`.
+- **Autumn:** `leaves=["orange_poplar", "yellow_poplar"]` (26.3) on an oak.
+- **Dead giant:** `kind="dead"`, lightning-struck, with `nature.overgrow` on its foot.
+- **Tree house:** platforms around the trunk at 1/3 and 2/3 of the height (`shapes.cylinder`, radius of the trunk + 3), braced
+  by upside-down stairs, with fences, hanging lanterns, a rope bridge to a second tree.
 
 ## Common mistakes
 
-- A straight cylinder trunk with a sphere on top (lollipop): flare the base, taper the trunk, split the crown into many blobs.
-- Leaves replacing the trunk or branches: `canopy` only grows into air, so place wood first, leaves last.
-- Roots floating above uneven ground: end each root below the ground height at its tip.
-- Branches that are lines of single logs on a 40-block tree: give them a radius (1–1.5).
+- A straight cylinder with a ball on top: the trunk must lean, taper and split, the crown be many tufts with sky between.
+- The same tree copied around: change the seed, the size and the kind.
+- No scale: a giant alone on a lawn looks like a normal tree seen from close.
+- Roots that end in the air: they must dive below the ground at their tips.

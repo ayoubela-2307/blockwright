@@ -219,14 +219,37 @@ def balcony(b: Build, x, y, z, facing: str, width: int, depth: int, floor, raili
     return count
 
 
-def chimney(b: Build, x, z, y0, y1, spec, cap="cobblestone_wall", smoke: bool = False) -> int:
-    """Column from y0 to y1 with a cap on top; smoke=True hides a signal campfire under the cap."""
+def chimney(b: Build, x, z, y0=None, y1=None, spec="bricks", cap="auto", smoke: bool = False) -> int:
+    """Chimney stack. smoke=True ends it with a signal campfire, hidden by open trapdoors around it; otherwise
+    a cobblestone wall tops it. `cap`: another block on top, or None.
+
+    y0=None: it comes out of the roof at (x, z), so build the roof first. y1=None: one block above
+    the highest roof within 5 blocks. A y0 on the ground gives a stack along the whole wall:
+    only when the user asks for one."""
+    def top(i, k):
+        ys = [y for (a, y, c), s in b if a == i and c == k and "leaves" not in s and "vine" not in s]
+        return max(ys, default=None)
+
+    if y0 is None:
+        y0 = top(x, z)
+        if y0 is None:
+            raise ValueError(f"no roof at x={x}, z={z}: build the roof before its chimney")
+    if y1 is None:
+        near = {(a, c) for a in range(x - 5, x + 6) for c in range(z - 5, z + 6)}
+        y1 = max([y for (a, y, c), s in b if (a, c) in near and "leaves" not in s and "vine" not in s] + [y0 + 1]) + 1
     b.fill(x, y0, z, x, y1, z, spec)
     if smoke:
         b.set(x, y1, z, "campfire[facing=north,lit=true,signal_fire=true,waterlogged=false]")
-    if cap is not None:
-        b.set(x, y1 + 1, z, cap)
-    return y1 - y0 + 1 + (1 if cap is not None else 0)
+    n = y1 - y0 + 1
+    if smoke and cap == "auto":
+        for dx, dz, facing in ((0, -1, "north"), (0, 1, "south"), (1, 0, "east"), (-1, 0, "west")):
+            if b.get(x + dx, y1, z + dz) == "minecraft:air":
+                b.set(x + dx, y1, z + dz, f"spruce_trapdoor[facing={facing},half=bottom,open=true]")
+                n += 1
+    elif cap is not None:
+        b.set(x, y1 + 1, z, "cobblestone_wall" if cap == "auto" else cap)
+        n += 1
+    return n
 
 
 def trim(b: Build, x0, z0, x1, z1, y, spec, outward: int = 1) -> int:

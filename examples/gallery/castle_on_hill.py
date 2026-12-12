@@ -133,7 +133,7 @@ def make_castle_on_hill():
     elements.trim(b, hx0, hz0, hx1, hz1, G + 9, "stone_brick")
     roofs.gable(b, hx0, hz0, hx1, hz1, G + 10, "deepslate_tile", ridge="z", gable_fill=STONE)
     elements.window(b, 10, G + 11, hz0, "north", height=3)
-    elements.chimney(b, 13, 8, G + 10, G + 19, Material(["stone_bricks", "cobblestone"]), smoke=True)
+    elements.chimney(b, 13, 8, None, G + 19, Material(["stone_bricks", "cobblestone"]), smoke=True)
     elements.door(b, hx0, G + 1, -2, "west", wood="dark_oak", frame="dark_oak")
 
     # keep: the tallest mass, pavilion spire, with a stair turret that tops everything

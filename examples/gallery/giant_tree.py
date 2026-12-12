@@ -1,10 +1,10 @@
-"""Request 6 (vague): "A giant tree." Direct mode. Choices: a 45-block oak with a flared,
-rooted trunk and a lumpy crown, on a mossy patch with rocks."""
+"""Request 6 (vague): "A giant tree." Direct mode, the giant tree recipe. Choices: a 46-block
+oak with crawling roots and forked boughs, mossy ground, ordinary trees around it for scale."""
 from _common import recipe, run
 
 
 def make_giant_tree():
-    return recipe("giant-tree")(height=45, kind="oak", seed=12)
+    return recipe("giant-tree")(height=46, kind="oak", seed=5)
 
 
 if __name__ == "__main__":
