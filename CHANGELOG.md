@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (2026-12-12)
 
 Talk to Claude without leaving the 3D page.
 
