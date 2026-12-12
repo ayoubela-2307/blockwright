@@ -29,6 +29,8 @@ Pass these with keywords when in doubt.
 | `shapes.cylinder` | `cx, cz, y0, y1, r` — centre is **x, z**, then the **y range**, then radius |
 | `shapes.cone` | `cx, cz, y0, height, r` — **height**, not top y |
 | `shapes.ellipsoid` / `sphere` / `dome` | `cx, cy, cz, ...` — centre is **x, y, z** |
+| `roofs.spire` | `cx, cz, y, r` — **y before r** |
+| `elements.machicolation_ring` | `cx, cz, r, y` — **r before y** (`battlements_ring` is `cx, cz, y, r`) |
 | `elements.column` | `x, y, z, height` |
 | `elements.chimney` | `x, z, y0, y1` — no y in the position |
 
@@ -60,6 +62,25 @@ b = Build("demo")
 b.walls(0, 0, 0, 8, 6, 6, wall)
 ```
 
+## Painting (`from mcbuild import paint`)
+
+Build in placeholder blocks (one per surface type, e.g. `"white_wool"` for walls), then paint.
+
+`paint.weather(b, targets, palette, box=None, reach=4, strength=1.0, scale=4.0, seed=0)` — repaint every `targets` block with a palette ordered light to dark: darker at the foot, in drips below openings and at corners; touching cells never differ by more than one step. Do it after the openings are cut.
+`paint.order(blocks, pack=None)` — sort blocks from light to dark.
+`paint.jumps(palette, pack=None)` — the neighbours in a palette that will not blend (tint or lightness too far apart); empty when it is fine.
+`paint.shade(block, pack=None)` — lightness of a block, 0 to 255.
+
+```python
+from mcbuild import Build, elements, paint
+b = Build("painted")
+b.fill(0, 0, 0, 12, 8, 1, "white_wool")
+elements.window(b, 6, 4, 0, "north", width=2, sill="stone_brick")
+pale = ["calcite", "polished_diorite", "diorite", "stone", "cobblestone", "stone_bricks"]
+assert paint.jumps(pale) == []
+paint.weather(b, "white_wool", pale)
+```
+
 ## Shapes (`from mcbuild import shapes`)
 
 `shapes.line(b, p0, p1, spec, radius=0.0)` — straight line between two `(x, y, z)` points; `radius > 0` makes it thick.
@@ -86,6 +107,8 @@ b.walls(0, 0, 0, 8, 6, 6, wall)
 `roofs.mansard(b, x0, z0, x1, z1, y, material, steep_height=3, top='hip')` — steep lower part, then `"hip"` or `"flat"`.
 `roofs.cone_roof(b, cx, cz, y, r, spec, overhang=1, tip=None, rise=1)` — round tower roof; `rise=2` or `3` makes a steep spire; `tip` is a block placed on top.
 
+`roofs.spire(b, cx, cz, y, r, spec, height=None, overhang=1, flare=0.25, tip=None, square=False)` — slender tower roof with flared eaves; default height about 3.5× the radius; `square=True` for square towers (`r` = half the width). Prefer it to `cone_roof`.
+
 ## Architectural elements (`from mcbuild import elements`)
 
 `elements.column(b, x, y, z, height, spec, base=None, capital=None)`
@@ -98,6 +121,8 @@ b.walls(0, 0, 0, 8, 6, 6, wall)
 `elements.trim(b, x0, z0, x1, z1, y, spec, outward=1)` — cornice ring; a family name gives upside-down stairs facing inward.
 `elements.battlements(b, x0, z0, x1, z1, y, spec, merlon=1, gap=1)` — crenellations on a rectangle ring; corners always solid.
 `elements.battlements_ring(b, cx, cz, y, r, spec, merlon=1, gap=1)` — crenellations on a round tower.
+`elements.machicolation(b, x0, z0, x1, z1, y, spec, corbel='stone_brick', spacing=2, battlement=True)` — corbelled head of a square tower: a parapet one block out on upside-down stairs with shadow gaps. `y` = first layer above the wall; it uses `y .. y + 2`, merlons at `y + 3`. With `battlement=False` put a `spire` at `y + 3`.
+`elements.machicolation_ring(b, cx, cz, r, y, spec, corbel='stone_brick', spacing=2, battlement=True)` — the same on a round tower of radius `r`.
 `elements.spiral_stairs(b, cx, cz, y0, y1, r, material, core=None, clockwise=True)` — one step per layer around a centre column (integer centre only); put it in a hollow tower of radius `r + 1` so steps rest on the wall.
 
 ## Nature (`from mcbuild import nature`)
@@ -107,6 +132,9 @@ b.walls(0, 0, 0, 8, 6, 6, wall)
 `nature.canopy(b, cx, cy, cz, r, kind='oak', seed=0, flat=0.7)` — a noisy leaf crown centred on a point (for big custom trees); grows only into air.
 `nature.rock(b, cx, cy, cz, size, seed=0, palette=None)`
 `nature.terrain(b, x0, z0, x1, z1, base_y, amplitude, scale=24.0, seed=0, surface='grass_block', under='dirt', depth=3, fill='stone', heightmap=None)` — returns `ground`, a dict `{(x, z): surface_y}` that `path`, `pond` and `place_along` use.
+`nature.crag(cx, cz, r, height, reach=14.0, ledges=3, seed=0)` — a `heightmap` for `terrain`: a rocky hill with a flat top of radius `r`, falling to 0 in cliffs and ledges.
+`nature.rock_slopes(b, ground, rock=None, steep=2, seed=0)` — bare rock in strata where the ground is steep, soil untouched where it is flat. Call it right after `terrain`.
+`nature.undergrowth(b, ground, density=0.25, flowers=('oxeye_daisy', 'cornflower', 'poppy'), seed=0)` — grass, ferns, flowers and low bushes in drifts, denser at the foot of walls. Call it last.
 `nature.path(b, points_xz, width, spec=None, ground=None, y=None)` — replaces the ground surface along a polyline.
 `nature.pond(b, cx, cz, r, ground, depth=2, seed=0)` — carves and fills a pond; updates `ground`.
 

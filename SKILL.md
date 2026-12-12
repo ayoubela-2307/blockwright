@@ -121,6 +121,9 @@ Use `formats.load(path)` to open a user's existing file, change it with the tool
 ## Rules
 
 - **Never hand over an unrendered build.** Always look at the images yourself first.
+- **Stone walls of any size are painted, not sprinkled:** shape first in placeholder blocks, then
+  `paint.weather` with a light-to-dark palette that passes `paint.jumps`.
+- **Pale walls, dark roofs (or the reverse), one highest point, slender spires** (principles, section 12).
 - **No flat single-block walls or roofs** outside the styles that want them; no floating blocks.
 - **Real block ids only**: use `family("spruce").stairs` and the cheat sheet rather than guessing.
 - **Textures:** renders use the bundled free pack; pass `pack=` (folder, zip or client jar)

@@ -29,7 +29,7 @@ def palette():
 
 ## Shapes and roofs
 
-- **Exaggerated silhouettes:** tall thin towers, cone roofs with `rise=2` or `3`, roofs taller than the walls.
+- **Exaggerated silhouettes:** tall thin towers, `roofs.spire` with a height of 4–6× the radius, roofs taller than the walls.
 - Towers that lean or step out as they rise (each upper section 1 block wider, on corbels).
 - Curves: `ellipsoid` and `dome` for rooms, `bezier` buttresses and roots, `arch` doorways.
 - Several roof heights clustered together; small turrets on corners.

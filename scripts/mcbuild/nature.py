@@ -105,6 +105,8 @@ def tree(b: Build, x: int, y: int, z: int, kind: str = "oak", height: Optional[i
             if (ly - base) % 2 == 1:
                 R -= 0.9
             R = max(R, 1.0 if two and ly <= top - 1 else 0.0)   # 2x2 trunk stays wrapped
+            if two:
+                R = max(R, 0.3)                                  # never an empty layer under the tip
             for lx in range(math.floor(cx - R - 1), math.ceil(cx + R + 1) + 1):
                 for lz in range(math.floor(cz - R - 1), math.ceil(cz + R + 1) + 1):
                     if (lx - cx) ** 2 + (lz - cz) ** 2 <= (R + 0.5) ** 2 and \
@@ -279,3 +281,95 @@ def pond(b: Build, cx: int, cz: int, r: float, ground: Dict, depth: int = 2, see
         b.blocks[(x, s, z)] = shore_mat(x, s, z)
         count += 1
     return count
+
+
+def crag(cx: float, cz: float, r: float, height: int, reach: float = 14.0, ledges: int = 3, seed: int = 0):
+    """A heightmap for terrain(): a rocky hill with a flat top of radius r, falling to 0 over
+    about `reach` blocks in cliffs and ledges with an irregular outline."""
+    if height < 1 or reach <= 0 or ledges < 1:
+        raise ValueError("crag needs height >= 1, reach > 0 and ledges >= 1")
+
+    def at(x, z):
+        spurs = value_noise3(x, 0, z, 9.0, seed) * 0.45 * reach
+        t = (math.hypot(x - cx, z - cz) - r - spurs) / reach
+        if t <= 0:
+            return height
+        if t >= 1:
+            return 0
+        u = (1 - t) ** 1.3 * ledges + 0.35 * (value_noise3(x, 0, z, 5.0, seed + 9) - 0.5)
+        u = min(ledges, max(0.0, u))
+        k = math.floor(u)
+        f = u - k
+        return int(round(height * (k + f * f * f * (f * (6 * f - 15) + 10)) / ledges))
+    return at
+
+
+def rock_slopes(b: Build, ground: Dict, rock=None, steep: int = 2, seed: int = 0) -> int:
+    """Bare rock where terrain is steep, untouched soil where it is flat. A cell is steep
+    when a neighbour is `steep` or more blocks lower. The default rock lies in gently tilted
+    strata; pass any block spec to change it."""
+    if rock is None:
+        bands = ("stone", "andesite", "stone", "tuff", "stone", "cobblestone")
+
+        def rock(x, y, z):
+            lift = 7 * value_noise3(x, 0, z, 14.0, seed) + 1.5 * value_noise3(x, y, z, 3.0, seed + 1)
+            return bands[int((y + lift) // 2) % len(bands)]
+    fn = resolve(rock)
+    count = 0
+    for (x, z), y in ground.items():
+        low = min(ground.get((x + dx, z + dz), y) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        if y - low < steep:
+            continue
+        for yy in range(low, y + 1):
+            if (x, yy, z) in b.blocks:
+                b.blocks[(x, yy, z)] = fn(x, yy, z)
+                count += 1
+    return count
+
+
+_SOIL = ("grass_block", "podzol", "moss_block", "mycelium")
+
+
+def undergrowth(b: Build, ground: Dict, density: float = 0.25, flowers=("oxeye_daisy", "cornflower", "poppy"),
+                seed: int = 0) -> int:
+    """Planting in drifts, not confetti: grass and ferns grow in patches, each flower kind in
+    its own patch, and everything gathers at the foot of walls, trunks and rocks. Plants only
+    grow into air on grass. density: rough share of the open grass that gets a plant."""
+    count = 0
+    for (x, z), y in ground.items():
+        soil = b.blocks.get((x, y, z), "")
+        if soil.partition("[")[0].replace("minecraft:", "") not in _SOIL or not _is_air(b, x, y + 1, z):
+            continue
+        foot = any(not _is_air(b, x + dx, y + 1, z + dz) and not _is_plant(b.blocks[(x + dx, y + 1, z + dz)])
+                   for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        drift = value_noise3(x, 0, z, 6.0, seed)
+        chance = min(0.9, max(0.0, density + 2.2 * (drift - 0.5)) + (0.6 if foot else 0.0))
+        if hash01(x, y, z, seed + 3) >= chance:
+            continue
+        v = hash01(x, y, z, seed + 4)
+        if flowers and value_noise3(x, 0, z, 4.0, seed + 5) > 0.68:
+            patch = int(value_noise3(x, 0, z, 18.0, seed + 6) * len(flowers))
+            plant = flowers[min(patch, len(flowers) - 1)]
+        elif foot and v < 0.3:
+            plant = "oak_leaves[persistent=true]"
+        elif v < 0.2:
+            plant = "fern"
+        elif v < 0.3 and _is_air(b, x, y + 2, z):
+            b.set(x, y + 1, z, "tall_grass[half=lower]")
+            b.set(x, y + 2, z, "tall_grass[half=upper]")
+            count += 2
+            continue
+        else:
+            plant = "short_grass"
+        b.set(x, y + 1, z, plant)
+        count += 1
+    return count
+
+
+def _is_air(b: Build, x, y, z) -> bool:
+    return b.blocks.get((x, y, z), "minecraft:air") == "minecraft:air"
+
+
+def _is_plant(state: str) -> bool:
+    from .render.models import CROSS_PLANTS
+    return "leaves" in state or any(k in state for k in CROSS_PLANTS)

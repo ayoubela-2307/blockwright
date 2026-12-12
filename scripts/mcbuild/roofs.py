@@ -174,3 +174,43 @@ def cone_roof(b: Build, cx, cz, y, r, spec, overhang: int = 1, tip=None, rise: i
         b.set(tx, yy, tz, tip)
         count += 1
     return count
+
+
+def spire(b: Build, cx, cz, y, r, spec, height=None, overhang: int = 1, flare: float = 0.25, tip=None,
+          square: bool = False) -> int:
+    """Slender tower roof with a bell-cast foot: wide eaves that curve quickly into a steep
+    point. height defaults to about 3.5 x the tower radius. square=True for square towers
+    (r = half the width). The layers are y .. y + height - 1, the tip sits on top."""
+    if height is None:
+        height = max(4, round(3.5 * (r + 0.5)))
+    if height < 2 or r < 0:
+        raise ValueError("spire needs height >= 2 and r >= 0")
+    fn = resolve(spec)
+    lowest = 0.0 if float(cx).is_integer() and float(cz).is_integer() else 0.5
+
+    def radius(k):
+        t = k / (height - 1)
+        bell = (overhang + 0.12 * r) * max(0.0, 1 - t / flare) ** 2 if flare > 0 else 0.0
+        return max(lowest, 0.88 * r * (1 - t) + bell)
+
+    def layer(rad):
+        if not square:
+            return set(_disc(cx, cz, rad))
+        lim = rad + 0.25                         # half-widths round to whole cells
+        return {(x, z) for x in range(math.floor(cx - lim), math.ceil(cx + lim) + 1)
+                for z in range(math.floor(cz - lim), math.ceil(cz + lim) + 1)
+                if abs(x - cx) <= lim and abs(z - cz) <= lim}
+
+    count, top = 0, set()
+    for k in range(height):
+        top = layer(radius(k))
+        # hollow, but thick enough that the next layer rests on this one
+        inside = layer(radius(k + 1) - 2) if k + 1 < height and radius(k + 1) >= 2 else set()
+        for x, z in top - inside:
+            b.blocks[(x, y + k, z)] = fn(x, y + k, z)
+            count += 1
+    if tip is not None:
+        tx, tz = min(top, key=lambda c: ((c[0] - cx) ** 2 + (c[1] - cz) ** 2, c))
+        b.set(tx, y + height, tz, tip)
+        count += 1
+    return count

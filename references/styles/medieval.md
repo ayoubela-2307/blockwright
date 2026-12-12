@@ -18,7 +18,7 @@ def palette():
         "foundation": Material([("cobblestone", 3), ("stone", 1), ("andesite", 1)], seed=1,
                                gradient=(0, 2, [("mossy_cobblestone", 2), ("cobblestone", 1)])),
         "wall": Material([("white_terracotta", 5), ("calcite", 2), ("mushroom_stem", 1)], scale=2.0, seed=2),
-        "stone_wall": Material([("stone_bricks", 6), ("cracked_stone_bricks", 1), ("andesite", 1)], seed=3,
+        "stone_wall": Material([("stone_bricks", 6), ("cracked_stone_bricks", 1), ("stone", 1)], seed=3,
                                gradient=(0, 4, [("mossy_stone_bricks", 2), ("mossy_cobblestone", 1)])),
         "frame": "dark_oak_log[axis=y]",
         "frame_family": "dark_oak",
@@ -33,7 +33,7 @@ def palette():
 - Rectangular footprints 7–13 wide, often with an annex or an L shape.
 - **Gable roofs** (45°, overhang 1) with gable ends in planks or plaster; cross gables on bigger houses; hip roofs for inns.
 - Upper storey jutting out by 1 block over the ground floor (jetty), supported by upside-down stairs.
-- Stone towers are round or square with **battlements** or a **cone roof** (`rise=2`).
+- Stone towers are round or square with **battlements** on a corbelled head (`elements.machicolation`) or a slender **spire** (`roofs.spire`).
 
 ## Proportions
 

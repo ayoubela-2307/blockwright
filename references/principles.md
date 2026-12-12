@@ -33,6 +33,9 @@ Real walls are never one block. Use a `Material` with a main block and 1–3 var
 vertical `gradient` so the base is darker, cracked or mossy, the way weather and ground water
 age a wall.
 
+- **Big or important walls: paint instead of scattering.** Random variants on a large wall read as
+  noise ("splatter"), or as camouflage when their tints differ. Build in a placeholder block,
+  then `paint.weather` with a palette ordered light to dark (see section 12).
 - Main block ≈ 60–80 %, variants ≈ 20–40 %.
 - Variants should be close in colour (stone bricks / cracked / andesite), not random.
 - Gradient over the first 2–5 blocks: mossy, cracked, cobbled.
@@ -52,7 +55,8 @@ roof = Material([("dark_oak_planks", 4), ("spruce_planks", 1)])
 - **Roof height** ≈ ½ to 1× the wall height. A tiny roof on tall walls looks like a box with a hat.
 - **Windows** take about a third of each bay between posts; keep them aligned between storeys.
 - **Footprints** with odd widths (7, 9, 11) give a centre line for doors and ridges.
-- **Towers:** height ≈ 3–5× the diameter; a fat short tower looks like a silo.
+- **Towers:** height ≈ 3–5× the diameter; a fat short tower looks like a silo. Spires at least
+  3× the radius, with flared eaves (`roofs.spire`).
 
 ## 4. Silhouette and roofs
 
@@ -155,3 +159,41 @@ elements.timber_frame(b, 0, 0, 12, 8, 5, 9, "dark_oak", infill, step=4)   # uppe
 - **Look as a player would:** besides the 3/4 views, render the elevations
   (`views=("south", "north", "east", "west")`) at scale 12 or more and check each door and
   frame up close. 3/4 views hide unfinished frames, holes and missing steps.
+
+## 12. What the best builds have in common
+
+Observed on large professional servers and showcase builds, compared with our own renders:
+
+- **A skyline that climbs.** One peak, not four equal towers: gate low, walls, corner towers,
+  hall, keep, and one thin turret that tops everything. Vary tower heights by 2–5 blocks and
+  leave one stout tower without a roof.
+- **Two values at a distance.** Pale walls under dark roofs (or the reverse). Squint at the
+  small render: if walls and roofs merge, change the palette before adding detail.
+- **Gradients with a reason.** Order the palette light to dark; move one step at a time; never
+  layer it like sediment. Dark and rough goes where water runs: the foot, under sills, corners.
+  The bright area stays where the eye should go. Tint matters as much as lightness: a brownish
+  stone next to a greenish one looks like camouflage (`paint.jumps` finds this).
+- **Structure explains depth.** Buttresses, corbels, sills, string courses and reveals hold
+  something up or shed water. Depth that has no job looks arbitrary.
+- **Tower heads stand out.** A parapet one block out on corbels, with shadow gaps, then the
+  spire (`elements.machicolation`, `machicolation_ring`).
+- **Rock is where it is steep.** Cliffs in coherent strata, grass on every ledge and flat.
+  Never speckle stone blocks over a grass slope.
+- **Foundations follow the slope** down to the ground on the low side; no earth under a wall.
+- **Planting in drifts:** patches of one species, dense at the foot of walls, open elsewhere.
+- **Every wing has a purpose** (hall, chapel, stable, stair). If you cannot name it, drop it.
+
+```python
+from mcbuild import Build, elements, nature, paint, roofs, shapes
+b = Build("pro_tower")
+ground = nature.terrain(b, -20, -20, 20, 20, 0, 1, heightmap=nature.crag(0, 0, 6, 10, reach=11))
+nature.rock_slopes(b, ground)
+shapes.cylinder(b, 0, 0, 6, 12, 5, "gray_wool")                        # rough foot
+shapes.cylinder(b, 0, 0, 13, 28, 4, "white_wool", hollow=True)         # shaft
+elements.window(b, 4, 20, 0, "east", height=2, glass="air")
+elements.machicolation_ring(b, 0, 0, 4, 29, "white_wool", battlement=False)
+roofs.spire(b, 0, 0, 32, 5, "deepslate_tiles", tip="lightning_rod")
+paint.weather(b, "white_wool", ["calcite", "polished_diorite", "diorite", "stone", "cobblestone"])
+paint.weather(b, "gray_wool", ["stone", "cobblestone", "stone_bricks", "mossy_stone_bricks"])
+nature.undergrowth(b, ground)
+```

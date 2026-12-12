@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+Techniques learnt from studying professional builds and building guides.
+
+- `paint.weather`: ordered light-to-dark gradients driven by the foot of walls, openings and corners, one shade at a time; `paint.order`, `paint.shade`, `paint.jumps` to choose a palette.
+- `roofs.spire`: slender tower roofs with flared eaves, round or square.
+- `elements.machicolation` and `machicolation_ring`: corbelled tower heads.
+- `nature.crag`, `nature.rock_slopes`, `nature.undergrowth`: rocky hills, rock only where it is steep, planting in drifts.
+- Principles section 12, checklist, castle and tower recipes updated; the gallery castle is rebuilt.
+- Fixed: the tips of large spruces could float.
+
 ## 0.2.0 (2026-12-10)
 
 - `elements.timber_frame`: closed timber frames (posts over the full height, beams top and bottom, infill in the panels).

@@ -309,6 +309,56 @@ def battlements_ring(b: Build, cx, cz, y, r, spec, merlon: int = 1, gap: int = 1
     return count
 
 
+def _corbelled(b: Build, ring, wall, y, spec, corbel: str, battlement: bool) -> int:
+    """ring: (x, z, corbel facing or None, merlon?) one block outside the wall cells."""
+    fn = resolve(spec)
+    stairs = family(corbel).get("stairs")
+    solid = [(x, yy, z) for x, z in wall for yy in (y, y + 1)]
+    count = 0
+    for x, z, face, merlon in ring:
+        if face is not None:
+            b.set(x, y, z, f"{stairs}[facing={face},half=top,shape=straight]")
+            count += 1
+        solid += [(x, yy, z) for yy in ((y + 1, y + 2, y + 3) if battlement and merlon else (y + 1, y + 2))]
+    for p in solid:
+        b.blocks[p] = fn(*p)
+    return count + len(solid)
+
+
+def machicolation(b: Build, x0, z0, x1, z1, y, spec, corbel: str = "stone_brick", spacing: int = 2,
+                  battlement: bool = True) -> int:
+    """Corbelled head of a square tower: a parapet one block out, carried by upside-down
+    stairs with shadow gaps between them. The rectangle is the wall footprint, y the first
+    layer above the wall. Uses y .. y + 2, plus merlons at y + 3."""
+    if spacing < 1:
+        raise ValueError("spacing must be >= 1")
+    xa, xb, za, zb = min(x0, x1), max(x0, x1), min(z0, z1), max(z0, z1)
+    ring = {}
+    for side, face in zip(_side_cells(xa - 1, za - 1, xb + 1, zb + 1), ("south", "west", "north", "east")):
+        last = len(side) - 1
+        for i, (x, z) in enumerate(side):
+            near = min(i, last - i)
+            ring[(x, z)] = (x, z, face if near > 0 and (near - 1) % spacing == 0 else None, near % 2 == 0)
+    wall = {c for side in _side_cells(xa, za, xb, zb) for c in side}
+    return _corbelled(b, ring.values(), sorted(wall), y, spec, corbel, battlement)
+
+
+def machicolation_ring(b: Build, cx, cz, r, y, spec, corbel: str = "stone_brick", spacing: int = 2,
+                       battlement: bool = True) -> int:
+    """machicolation for a round tower of radius r (same rule as shapes.cylinder)."""
+    if spacing < 1:
+        raise ValueError("spacing must be >= 1")
+    ring = []
+    for i, (x, z) in enumerate(_ring_cells(cx, cz, r + 1)):
+        dx, dz = x - cx, z - cz
+        face = ("west" if dx > 0 else "east") if abs(dx) >= abs(dz) else ("north" if dz > 0 else "south")
+        ring.append((x, z, face if i % spacing == 0 else None, i % 2 == 0))
+    from .shapes import _disc
+    outside = {(x, z) for x, z, _, _ in ring}
+    wall = sorted(set(_disc(cx, cz, r + 1)) - outside - set(_disc(cx, cz, r - 1)))
+    return _corbelled(b, ring, wall, y, spec, corbel, battlement)
+
+
 _STEP_FACING = {(1, 0): "east", (-1, 0): "west", (0, 1): "south", (0, -1): "north"}
 
 

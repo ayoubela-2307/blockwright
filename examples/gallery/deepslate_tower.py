@@ -14,7 +14,7 @@ def make_deepslate_tower():
         "roof": Material([("dark_oak_planks", 3), ("spruce_planks", 1)], seed=4),
         "stairs_family": "deepslate_brick",
     }
-    return recipe("tower")(radius=4, height=16, top="cone", palette=palette, seed=7)
+    return recipe("tower")(radius=4, height=16, top="cone", palette=palette, seed=7, roof_rise=2)
 
 
 if __name__ == "__main__":

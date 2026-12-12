@@ -7,21 +7,21 @@ a castle.
 ## Steps
 
 1. **Base:** a plinth one block wider than the tower, sunk 3 blocks, rough and mossy.
-2. **Shaft:** a hollow cylinder (`hollow=True`), height 3–5× the diameter, `Material` with a mossy, cracked gradient at the foot.
+2. **Shaft:** a hollow cylinder (`hollow=True`), height 3–5× the diameter, pale stone painted darker towards the foot (`paint.weather`).
 3. **Inside:** clear it, lay a floor, and run `spiral_stairs` at radius `r - 1` so the steps rest on the wall.
 4. **Openings:** a door at the bottom, arrow slits (1×2, no glass) on alternating sides every 4 blocks.
-5. **Top:** a corbelled band (a ring one block wider, 2 high) under the roof, then either a `cone_roof` with `rise=2` or battlements on the band.
+5. **Top:** a corbelled band (a ring one block wider, 2 high) under the roof, then either a `spire` (steep, with flared eaves) or battlements on the band. For a fortified look use `elements.machicolation_ring` instead of the plain band.
 6. **Details:** a lantern by the door, a step, rocks and a path at the foot.
 
 ```python
-from mcbuild import Build, Material, elements, nature, roofs, shapes
+from mcbuild import Build, Material, elements, nature, paint, roofs, shapes
 
 
-def build(radius=4, height=18, top="cone", palette=None, seed=0, roof_rise=2):
+def build(radius=4, height=18, top="cone", palette=None, seed=0, roof_rise=3):
     p = palette or {
         "foundation": Material([("cobblestone", 3), ("mossy_cobblestone", 2), ("stone", 1)], seed=seed),
-        "wall": Material([("stone_bricks", 6), ("cracked_stone_bricks", 1), ("andesite", 1)], seed=seed + 1,
-                         gradient=(1, 7, [("mossy_stone_bricks", 3), ("cracked_stone_bricks", 1)])),
+        "wall": "white_wool",                            # placeholder, painted at the end
+        "paint": ["calcite", "polished_diorite", "diorite", "stone", "cobblestone", "stone_bricks"],
         "band": Material([("polished_andesite", 3), ("stone_bricks", 1)], seed=seed + 2),
         "roof": Material([("dark_oak_planks", 4), ("spruce_planks", 1)], seed=seed + 3),
         "stairs_family": "stone_brick",
@@ -55,13 +55,15 @@ def build(radius=4, height=18, top="cone", palette=None, seed=0, roof_rise=2):
     b.set(0, BASE, R + 2, "stone_brick_stairs[facing=north,half=bottom,shape=straight]")
 
     if top == "cone":
-        roofs.cone_roof(b, 0, 0, TOP + 1, R + 1, p["roof"], overhang=1, rise=roof_rise, tip="lightning_rod")
+        roofs.spire(b, 0, 0, TOP + 1, R + 1, p["roof"], height=roof_rise * (R + 2) + 1, tip="lightning_rod")
     else:
         deck = Material([("stone_bricks", 3), ("polished_andesite", 1), ("cobblestone", 1)], seed=seed + 7)
         shapes.cylinder(b, 0, 0, TOP, TOP, R, deck)                              # roof deck
         b.fill(R - 1, TOP, 0, R - 1, TOP, 0, "spruce_trapdoor[facing=north,half=top,open=false]")
         elements.battlements_ring(b, 0, 0, TOP + 1, R + 1, p["band"])
 
+    if "paint" in p:                                     # after the openings are cut
+        paint.weather(b, p["wall"], p["paint"], reach=6, seed=seed + 1)
     nature.rock(b, R + 2, ground[(R + 2, -R)], -R, 1.5, seed=seed + 4)
     nature.rock(b, -R - 3, ground[(-R - 3, 2)], 2, 1.2, seed=seed + 5)
     nature.bush(b, -R - 1, ground[(-R - 1, -R - 2)] + 1, -R - 2, seed=seed + 6)
@@ -71,7 +73,7 @@ def build(radius=4, height=18, top="cone", palette=None, seed=0, roof_rise=2):
 
 ## Variations
 
-- **Wizard tower:** fantasy palette, `rise=3`, a balcony ring (`elements.battlements_ring` with fences) half way up, glowing windows.
+- **Wizard tower:** fantasy palette, `roof_rise=4`, a balcony ring (`elements.battlements_ring` with fences) half way up, glowing windows.
 - **Lighthouse:** white and red bands (alternate `Material`s every 4 layers), glass lantern room on top with a sea lantern.
 - **Ruined tower:** `top="battlements"`, then clear a jagged bite out of one side with `shapes.sphere(..., "air")` and scatter rubble.
 - **Square tower:** `b.walls` instead of `cylinder`, `battlements` instead of `battlements_ring`, a `hip` roof.
@@ -80,5 +82,5 @@ def build(radius=4, height=18, top="cone", palette=None, seed=0, roof_rise=2):
 
 - A fat short tower: keep the height at 3–5× the diameter.
 - Spiral stairs at radius `r` (inside the wall) instead of `r - 1`.
-- A cone roof with `rise=1` on a tall tower: it looks like a stepped cake; use 2–3.
+- A squat roof on a tall tower looks like an onion: the spire is at least 3× as high as the tower radius, usually as high as half the shaft.
 - Arrow slits with glass panes, or all on one side.
