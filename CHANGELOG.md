@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Every release from 1.20.1 to 26.4 is accepted as a version (1.21, 1.21.7, 1.21.9, 26.1.1... were refused).
+- Heads, copper chests and golem statues, wall and hanging signs, candle cakes, wall corals and cocoa are drawn with their shape instead of as plain cubes.
+- After a crash, `live status` says how to start again, and `live open` says where the unsaved work is.
+
 ## 0.4.0 (2026-12-12)
 
 See a build in 3D and edit it together with Claude; the skill knows the user's game.

@@ -5,6 +5,7 @@ model_for(state, chain) returns
   [Box, ...]  for blocks we know how to draw,
   None        for blocks with no usable texture: draw a flat-coloured cube.
 """
+import re
 from typing import Dict, List, Optional, Tuple
 
 from ..blockstate import parse_state
@@ -17,6 +18,8 @@ AIRS = {"air", "cave_air", "void_air", "structure_void", "barrier", "light"}
 
 # Hand-written texture choices that the generic rules get wrong.
 TEXTURE_OVERRIDES: Dict[str, Dict[str, str]] = {
+    "dispenser": {"up": "furnace_top", "down": "furnace_top", "side": "furnace_side"},
+    "dropper": {"up": "furnace_top", "down": "furnace_top", "side": "furnace_side"},
     "brittle_ice": {"all": "brittle_ice_0"},
     "grass_block": {"up": "grass_block_top", "down": "dirt", "side": "grass_block_side"},
     "dried_kelp_block": {"up": "dried_kelp_top", "down": "dried_kelp_bottom", "side": "dried_kelp_side"},
@@ -58,6 +61,9 @@ TINTABLE = ("leaves", "grass_block_top", "short_grass", "tall_grass", "fern", "v
             "sugar_cane", "water_still")
 
 
+SKULLS = (("wither", ["coal_block"]), ("skeleton", ["bone_block_side", "calcite"]), ("zombie", ["green_terracotta"]),
+          ("creeper", ["lime_terracotta"]), ("dragon", ["black_concrete"]), ("piglin", ["pink_terracotta"]),
+          ("", ["brown_terracotta", "oak_planks"]))
 SPIKES = {"icicle", "pointed_dripstone", "sulfur_spike", "ice_crystal"}
 
 
@@ -274,6 +280,44 @@ def _furniture(short: str, props: Dict[str, str], chain: TextureChain) -> Option
         return out
     planks, iron = ["oak_planks"], ["cauldron_side", "anvil", "iron_block"]
     x_wide = props.get("facing", "north") in ("north", "south")
+    side = OPPOSITE[props.get("facing", "north")] if props.get("facing", "north") in SIDES else "south"
+    if short == "cocoa":
+        side = OPPOSITE[side]                        # it faces the log it grows on
+
+    def against(depth, y0, y1, x0=0, x1=16):
+        """A box on the wall behind the block."""
+        a, b = _thin_by_side(side, depth)
+        wide = 0 if b[0] - a[0] == 16 else 2
+        a, b = list(a), list(b)
+        a[1], b[1], a[wide], b[wide] = y0, y1, x0, x1
+        return tuple(a), tuple(b)
+    copper = re.fullmatch(r"(?:waxed_)?((?:exposed_|weathered_|oxidized_)?copper)_(chest|golem_statue)", short)
+    if copper:
+        metal = [copper.group(1), copper.group(1) + "_block", "copper_block"]
+        size = ((1, 0, 1), (15, 14, 15)) if copper.group(2) == "chest" else ((4, 0, 4), (12, 14, 12))
+        return boxes((*size, metal))
+    if short.endswith(("_skull", "_head")) and short != "piston_head":
+        look = next(t for k, t in SKULLS if k in short)
+        if "_wall_" in short:
+            return boxes((*against(8, 4, 12, 4, 12), look))
+        return boxes(((4, 0, 4), (12, 8, 12), look))
+    if short.endswith("_sign"):
+        wood = re.sub(r"(_wall)?(_hanging)?_sign$", "", short)
+        wood = [wood + "_planks", "oak_planks"]
+        if short.endswith("_hanging_sign"):
+            board = ((1, 0, 7), (15, 10, 9)) if x_wide or "rotation" in props else ((7, 0, 1), (9, 10, 15))
+            bar = ((0, 14, 6), (16, 16, 10)) if x_wide or "rotation" in props else ((6, 14, 0), (10, 16, 16))
+            return boxes((*board, wood), (*bar, wood))
+        if short.endswith("_wall_sign"):
+            return boxes((*against(2, 4.5, 12.5), wood))
+        return boxes(((0, 9, 7), (16, 16, 9), wood), ((7, 0, 7), (9, 9, 9), wood))
+    if short.endswith("candle_cake"):
+        return boxes(((1, 0, 1), (15, 8, 15), ["cake_top", "white_wool"]),
+                     ((7, 8, 7), (9, 14, 9), [short[:-5] if short != "candle_cake" else "candle", "white_wool"]))
+    if short.endswith("_coral_wall_fan"):
+        return boxes((*against(10, 4, 6), [short.replace("_wall_fan", "_block")]))
+    if short == "cocoa":
+        return boxes((*against(8, 3, 12, 4, 12), ["cocoa_stage2", "jungle_log", "brown_terracotta"]))
     if short in ("chest", "trapped_chest", "ender_chest"):
         wood = ["obsidian"] if short == "ender_chest" else planks
         return boxes(((1, 0, 1), (15, 14, 15), wood))

@@ -36,6 +36,13 @@ class Versions(unittest.TestCase):
                          ("26.4", ["calcite_wall", "snow_bricks"]))
         self.assertEqual(versions.needs(of("somemod:gear")), (None, []))
 
+    def test_every_release_people_play(self):
+        for v in ("1.20.2", "1.20.3", "1.20.5", "1.21", "1.21.2", "1.21.3", "1.21.6", "1.21.7", "1.21.9", "26.1.1"):
+            self.assertGreater(versions.data_version(v), 3465, v)
+        numbers = [versions.VERSIONS[v] for v in sorted(versions.VERSIONS, key=versions._numbers)]
+        self.assertEqual(numbers, sorted(numbers))
+        self.assertTrue({b for b in map(versions.block_version, versions.block_names()) if b} - {"26.1"} <= set(versions.VERSIONS))
+
     def test_comparing(self):
         self.assertTrue(versions.newer("26.4", "26.3"))
         self.assertTrue(versions.newer("26.1", "1.21.11"))
@@ -86,6 +93,18 @@ class Look(unittest.TestCase):
             self.assertEqual(max(b.to[1] for b in boxes), top, state)
         self.assertGreater(len(model_for("minecraft:packed_ice_brick_stairs[facing=north]", self.chain)), 1)
         self.assertLess(model_for("minecraft:icicle[thickness=tip,vertical_direction=down]", self.chain)[0].to[0], 12)
+
+    def test_small_things_are_not_cubes(self):
+        for state, top in (("skeleton_skull", 8), ("zombie_head[rotation=4]", 8), ("creeper_wall_head[facing=north]", 12),
+                           ("copper_chest[facing=north]", 14), ("waxed_oxidized_copper_chest", 14), ("copper_golem_statue", 14),
+                           ("oak_wall_sign[facing=north]", 13), ("oak_sign[rotation=0]", 16), ("spruce_wall_hanging_sign[facing=east]", 16),
+                           ("red_candle_cake", 14), ("brain_coral_wall_fan[facing=north]", 10), ("cocoa[age=2,facing=east]", 12)):
+            boxes = model_for("minecraft:" + state, self.chain)
+            self.assertTrue(boxes, state)
+            self.assertLessEqual(max(b.to[1] for b in boxes), top, state)
+            size = [max(b.to[i] for b in boxes) - min(b.frm[i] for b in boxes) for i in range(3)]
+            self.assertLess(min(size), 16, state)
+        self.assertEqual(len(model_for("minecraft:dispenser[facing=north]", self.chain)), 1)
 
     def test_colours_are_plausible(self):
         r, g, b = self.chain.get("block/snow_bricks").average()[:3]

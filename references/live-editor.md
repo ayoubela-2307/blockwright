@@ -83,7 +83,7 @@ print(s.push("worn plaster on this wall"))      # {"seq": 12, "count": 84, "kept
 ## Textures
 
 The page uses the same textures as the renders (see [user-setup.md](user-setup.md)). With a client
-`.jar`, it draws Minecraft's own block models; with the free pack, simplified shapes. Chests, beds
+`.jar`, it draws Minecraft's own block models; with the free pack, simplified shapes. Chests, heads
 and banners are simplified in both.
 
 ## Versions
@@ -94,7 +94,8 @@ version in the list. `live status` says the same. Substitutes: [new-blocks.md](n
 
 ## When something is wrong
 
-- **The page does not answer:** `live status` says whether the session runs; `live open` starts it again.
+- **The page does not answer:** `live status` says whether the session runs; `live open` starts it again. If
+  the last session stopped without saving, it prints where the unsaved work is: offer to open that copy.
 - **After updating the skill:** reload the page for a new page, `live stop` then `live open` for the rest.
 - **Jerky movement:** the page is in a covered or tiny pane; open the address in a browser.
 - **No 3D:** the browser lacks WebGL 2 or hardware acceleration is off.

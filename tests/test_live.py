@@ -247,6 +247,19 @@ class Saving(unittest.TestCase):
         s.save()
         self.assertFalse(os.path.exists(kept))
 
+    def test_after_a_crash(self):
+        path, s = self.open(self.home)
+        s.edit({(0, 1, 0): "glowstone"}, "user")
+        kept = s.autosave()
+        os.utime(path, (1, 1))
+        self.assertEqual(client.lost_work(path), kept)                # opening it again says so
+        os.utime(kept, (0, 0))
+        self.assertIsNone(client.lost_work(path))                     # older than the file: nothing lost
+        with open(os.path.join(self.home, ".live.json"), "w") as f:
+            json.dump({"port": 1, "pid": 0}, f)
+        with self.assertRaisesRegex(client.NotRunning, "live open"):
+            client.connect()
+
     def test_game_version_is_kept(self):
         from mcbuild.nbt import read_nbt
         _, s = self.open(self.home)

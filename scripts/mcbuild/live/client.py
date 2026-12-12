@@ -109,8 +109,17 @@ def connect() -> Live:
             live = Live(int(json.load(f)["port"]))
         live.ask("/api/report", {"mark": False}, timeout=20)
         return live
-    except (OSError, ValueError, KeyError):
+    except (OSError, ValueError, KeyError, NotRunning):
         raise NotRunning("no live session: start one with `mcbuild live open <file>`") from None
+
+
+def lost_work(path: str) -> Optional[str]:
+    """The copy of unsaved work that a session left when the computer or the server stopped, if it is
+    more recent than the file."""
+    from ..workflow import shared_folder
+    name, ext = os.path.splitext(os.path.basename(path))
+    kept = os.path.join(os.path.abspath(shared_folder()), "backups", f"{name} unsaved{ext}")
+    return kept if os.path.isfile(kept) and os.path.getmtime(kept) > os.path.getmtime(path) else None
 
 
 # --- command line ---------------------------------------------------------------------------------
@@ -237,8 +246,11 @@ def run(args) -> None:
     if args.todo == "serve":
         return serve(args.file, args.copy_to, args.port)
     if args.todo == "open":
+        lost = lost_work(args.file) if os.path.isfile(args.file) else None
         live = open_file(args.file, args.copy_to, args.port)
         print(live.url)
+        if lost:
+            print(f"note: the last session on this file ended without saving; its work is in {lost}")
         for note in live.report(mark=False)["notes"]:
             print({"entities": "note: this file holds entities (armour stands, item frames...): a saved copy loses them",
                    "contents": "note: this file holds chest contents or sign texts: a saved copy loses them"}[note])
