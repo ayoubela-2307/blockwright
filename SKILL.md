@@ -35,7 +35,8 @@ variable changes it). Never create a folder per build or write into the user's p
    numbers; vague ones ("a cozy cabin", "a castle") leave the choices to you: pick a style,
    a size and a few signature features, and say what you picked in one line.
 2. **Ask only what blocks you:** Minecraft version (default: latest Java), size limits, and a
-   resource pack if they want renders in their own textures. Otherwise choose sensible defaults.
+   resource pack if they want renders in their own textures (once: it is remembered, see Rules).
+   Otherwise choose sensible defaults.
 3. **Offer both modes** for anything larger than one building (a castle with its town, a
    village, a big scene): explain the two modes in two lines, recommend one; the user chooses,
    and you wait for the choice. Subagent mode needs a tool to start subagents (Claude Code
@@ -139,6 +140,7 @@ python "<skill dir>/scripts/mcbuild" convert build.schem build.litematic
 python "<skill dir>/scripts/mcbuild" info    build.litematic
 python "<skill dir>/scripts/mcbuild" lint    build.nbt
 python "<skill dir>/scripts/mcbuild" study   build.litematic
+python "<skill dir>/scripts/mcbuild" pack    [path | bundled]
 ```
 
 Use `formats.load(path)` to open a user's existing file, change it with the toolkit, and save it again.
@@ -153,8 +155,10 @@ Use `formats.load(path)` to open a user's existing file, change it with the tool
 - **No empty houses:** furnish every room (`interiors.furnish`), link storeys with stairs, unless the user wants a shell.
 - **Match an existing style by measuring it:** `study` on the user's schematic before building next to it.
 - **Real block ids only**: use `family("spruce").stairs` and the cheat sheet rather than guessing.
-- **Textures:** renders use the bundled free pack; pass `pack=` (folder, zip or client jar)
-  when the user gives their own. Never download a pack without asking.
+- **Textures:** every render uses the user's default textures if they chose some, else the bundled
+  free pack. When a user wants their own (a pack, or "the official ones": the client `.jar` of
+  their launcher), set them once with `python "<skill dir>/scripts/mcbuild" pack <path>`; no
+  `pack=` is needed afterwards. `pack="bundled"` forces the free pack for one render. Never download a pack without asking.
 - **Version:** default to the latest Java (26.4); pass `version="1.20.4"` (any release from 1.20.1)
   to `finish` for older worlds; renamed blocks are converted for you.
 - **Wood:** bark logs only as frame (posts, beams, corners), never as whole panels; closed

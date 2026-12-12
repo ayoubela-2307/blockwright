@@ -28,4 +28,4 @@ def style_palette(name):
 
 def run(make, slug):
     from mcbuild import finish
-    return finish(make(), os.path.normpath(os.path.join(ROOT, "out", "gallery", slug)))
+    return finish(make(), os.path.normpath(os.path.join(ROOT, "out", "gallery", slug)), pack="bundled")

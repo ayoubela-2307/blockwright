@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import warnings
 import zipfile
 from typing import Dict, Optional, Tuple
 
@@ -12,6 +13,7 @@ REPO = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 DEFAULT_PACK = os.path.join(REPO, "textures", "default")
 FALLBACK_FILE = os.path.join(REPO, "textures", "fallback_colors.json")
 PREFIX = "assets/minecraft/textures/"
+BUNDLED = "bundled"                                  # pack="bundled": the free pack, whatever the setting
 
 RGBA = Tuple[int, int, int, int]
 
@@ -131,12 +133,54 @@ def _names(name: str):
         yield f"{folder}/{LEGACY_NAMES[base]}" if folder else LEGACY_NAMES[base]
 
 
+def _settings_file() -> str:
+    from ..workflow import shared_folder
+    return os.path.join(shared_folder(), "settings.json")
+
+
+def _settings() -> dict:
+    try:
+        with open(_settings_file(), encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def default_pack() -> Optional[str]:
+    """The textures used when a call gives no pack: the BLOCKWRIGHT_PACK variable, else the
+    user's choice (set_default_pack), else None for the bundled pack."""
+    path = os.environ.get("BLOCKWRIGHT_PACK") or _settings().get("pack")
+    return None if not path or path == BUNDLED else path
+
+
+def set_default_pack(path: Optional[str]) -> None:
+    """Remember the user's textures (folder, .zip or client .jar) for every later render, in
+    settings.json of the shared folder. None or "bundled" goes back to the bundled pack."""
+    data = _settings()
+    if path is None or path == BUNDLED:
+        data.pop("pack", None)
+    else:
+        path = os.path.abspath(os.path.expanduser(path))
+        _open_source(path)                           # raises when it is not a pack
+        data["pack"] = path
+    os.makedirs(os.path.dirname(_settings_file()), exist_ok=True)
+    with open(_settings_file(), "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+
+
 class TextureChain:
     def __init__(self, user_pack: Optional[str] = None, default_dir: Optional[str] = None,
                  fallback_colors: Optional[Dict[str, list]] = None):
         self.sources = []
-        if user_pack:
+        if user_pack and user_pack != BUNDLED:
             self.sources.append(_open_source(user_pack))
+        elif user_pack is None and default_dir is None and default_pack():
+            try:
+                self.sources.append(_open_source(default_pack()))
+            except (ValueError, OSError, zipfile.BadZipFile):
+                warnings.warn(f"your default textures are gone ({default_pack()}): using the bundled pack. "
+                              "Choose them again with `mcbuild pack <path>`.")
         default_dir = default_dir or DEFAULT_PACK
         if os.path.isdir(default_dir):
             self.sources.append(_DirSource(default_dir))

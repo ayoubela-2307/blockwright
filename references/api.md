@@ -194,4 +194,7 @@ assert result["files"]
 `formats.load(path)` — read `.schem` (v2/v3), `.litematic` or `.nbt` to edit an existing build.
 `formats.save_all(build, base_path, version=None)`
 
-`pack=` takes the user's resource pack: a folder, a `.zip` or a Minecraft client `.jar`.
+`render.textures.set_default_pack(path)` — remember the user's textures for every later render, lint and `paint` call (also `mcbuild pack <path>`); `None` goes back to the bundled pack.
+`render.textures.default_pack()` — the current choice, or `None`. The `BLOCKWRIGHT_PACK` variable overrides it.
+
+`pack=` takes a resource pack for one call: a folder, a `.zip` or a Minecraft client `.jar`; `"bundled"` forces the free pack.

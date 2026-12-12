@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Your own textures by default: `mcbuild pack <folder, zip or client jar>` once, and every render, lint and palette check uses them; `pack="bundled"` for the free pack.
+
 ## 0.3.0 (2026-12-12)
 
 Techniques learnt from studying professional builds, building guides and about 400 real schematics.

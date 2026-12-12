@@ -1,4 +1,4 @@
-"""Command line: python scripts/mcbuild <render|convert|info|lint|study> ...  (or python -m mcbuild)."""
+"""Command line: python scripts/mcbuild <render|convert|info|lint|study|pack> ...  (or python -m mcbuild)."""
 import argparse
 import collections
 import os
@@ -70,6 +70,13 @@ def cmd_study(args):
     print(report(study(load(args.file))))
 
 
+def cmd_pack(args):
+    from mcbuild.render.textures import default_pack, set_default_pack
+    if args.path:
+        set_default_pack(args.path)
+    print("default textures:", default_pack() or "bundled free pack")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="mcbuild", description="Inspect, convert and render "
                                 "Minecraft builds (.schem, .litematic, .nbt).")
@@ -102,6 +109,10 @@ def main(argv=None):
     s = sub.add_parser("study", help="measure relief, detail, glass, materials and interior")
     s.add_argument("file")
     s.set_defaults(func=cmd_study)
+
+    k = sub.add_parser("pack", help="show or choose the textures every render uses")
+    k.add_argument("path", nargs="?", help="resource pack folder, .zip or client .jar; 'bundled' to go back")
+    k.set_defaults(func=cmd_pack)
 
     args = p.parse_args(argv)
     try:

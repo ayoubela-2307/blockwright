@@ -11,16 +11,17 @@ from .noise import hash01, value_noise3
 
 _SIDES = ((1, 0), (-1, 0), (0, 1), (0, -1))
 _N6 = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
-_TONES: Dict[str, tuple] = {}
+_TONES: Dict[tuple, tuple] = {}
 
 
 def _rgb(block: str, pack=None) -> tuple:
     """Mean colour of a block's side texture, biome tint included."""
     from .render.models import model_for
-    from .render.textures import TextureChain
+    from .render.textures import TextureChain, default_pack
     state = normalize(block)
-    if pack is None and state in _TONES:
-        return _TONES[state]
+    key = (state, pack or default_pack())
+    if key in _TONES:
+        return _TONES[key]
     chain = TextureChain(pack)
     boxes = model_for(state, chain)
     rgb = None
@@ -38,8 +39,7 @@ def _rgb(block: str, pack=None) -> tuple:
     if rgb is None:
         raise ValueError(f"no texture known for {block!r}")
     rgb = tuple(rgb[:3])
-    if pack is None:
-        _TONES[state] = rgb
+    _TONES[key] = rgb
     return rgb
 
 

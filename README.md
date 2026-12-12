@@ -61,7 +61,8 @@ Files target the latest Minecraft Java by default; ask for an older version (e.g
 ### Your own texture pack
 
 Renders use the bundled Pixel Perfection Fidelity textures. To preview in your own pack, give
-Claude the path to its folder, `.zip`, or a Minecraft client `.jar`.
+Claude the path to its folder, `.zip`, or a Minecraft client `.jar`: it is remembered for every later
+render (`python scripts/mcbuild pack MyPack.zip`, or `pack bundled` to go back).
 
 ## Command line
 
