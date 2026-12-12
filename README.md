@@ -11,10 +11,11 @@ No Minecraft, mod or Python package needed to generate them: only Python 3.8+.
 
 ## Gallery
 
-Test requests, precise and vague, built with the skill (scripts in [examples/gallery](examples/gallery), requests in [docs/test-requests.md](docs/test-requests.md)).
+Test requests, precise and vague, built with the skill (scripts in [examples/gallery](examples/gallery), requests in [docs/test-requests.md](docs/test-requests.md)), shown with Minecraft's
+own textures, which the skill uses when it finds your game.
 
 <table>
-<tr><td width="50%" align="center"><img src="docs/gallery/forest_cottage_close.png" alt="forest_cottage_close"><br><sub>“A cottage in the woods.”</sub></td><td width="50%" align="center"><img src="docs/gallery/trees.png" alt="trees"><br><sub>Fifteen of the sixteen kinds of trees, each one grown, never copied.</sub></td></tr>
+<tr><td width="50%" align="center"><img src="docs/gallery/forest_cottage_close.png" alt="forest_cottage_close"><br><sub>“A cottage in the woods.”</sub></td><td width="50%" align="center"><img src="docs/gallery/trees.png" alt="trees"><br><sub>The sixteen kinds of trees, each one grown, never copied.</sub></td></tr>
 <tr><td width="50%" align="center"><img src="docs/gallery/deepslate_tower_sw.png" alt="deepslate_tower_sw"><br><sub>“A 30-block-tall round deepslate tower with a spiral staircase inside and a conical roof.”</sub></td><td width="50%" align="center"><img src="docs/gallery/medieval_house_ne.png" alt="medieval_house_ne"><br><sub>“A 15×11 two-storey medieval house: cobblestone base, oak frame, gable roof, 6 windows.”</sub></td></tr>
 <tr><td width="50%" align="center"><img src="docs/gallery/stone_bridge_sw.png" alt="stone_bridge_sw"><br><sub>“A stone arch bridge spanning 24 blocks over a river, 5 wide, lanterns every 6 blocks.”</sub></td><td width="50%" align="center"><img src="docs/gallery/japanese_pagoda_sw.png" alt="japanese_pagoda_sw"><br><sub>“A three-tier Japanese pagoda, 9×9 at the base, dark-oak posts, deepslate-tile roofs with upturned eaves.”</sub></td></tr>
 <tr><td width="50%" align="center"><img src="docs/gallery/fishing_village_sw.png" alt="fishing_village_sw"><br><sub>“A small fishermen's village.” (subagent mode: four parts built in parallel)</sub></td><td width="50%" align="center"><img src="docs/gallery/giant_tree_sw.png" alt="giant_tree_sw"><br><sub>“A giant tree.”</sub></td></tr>
@@ -71,7 +72,7 @@ saving are there too, and your original file is never overwritten. Everything st
 
 ### Your textures, your game
 
-Renders use the bundled Pixel Perfection Fidelity textures. Claude can find your Minecraft (official
+By default, renders use the bundled Pixel Perfection Fidelity textures. Claude can find your Minecraft (official
 launcher, Prism, MultiMC, Modrinth, CurseForge) and remember your choices: the official textures or
 your own pack, the format you need, your version, and the folder where Litematica reads schematics,
 so that finished builds land there. Every schematic comes with the minimum Minecraft version it needs, with
@@ -116,5 +117,6 @@ cannot drift from the code.
 - **Code and documentation:** MIT, see [LICENSE](LICENSE).
 - **Textures:** Pixel Perfection Fidelity by SourAlien, based on Pixel Perfection by XSSheep,
   CC BY-SA 4.0; see [textures/default/ATTRIBUTION.md](textures/default/ATTRIBUTION.md).
-- No files from Minecraft or Mojang are included. Not an official Minecraft product; not
+- No files from Minecraft or Mojang are included; the pictures above show the game's textures, which belong to
+  Mojang. Not an official Minecraft product; not
   approved by or associated with Mojang or Microsoft.

@@ -28,5 +28,5 @@ def style_palette(name):
 
 def run(make, slug):
     from mcbuild import finish
-    return finish(make(), os.path.normpath(os.path.join(ROOT, "out", "gallery", slug)), pack="bundled",
+    return finish(make(), os.path.normpath(os.path.join(ROOT, "out", "gallery", slug)), pack=os.environ.get("BLOCKWRIGHT_PACK", "bundled"),
                   formats=("schem", "litematic", "nbt"))

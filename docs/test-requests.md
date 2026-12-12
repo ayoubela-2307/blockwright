@@ -15,3 +15,4 @@ trigger it. Scripts: `examples/gallery/`; renders: `docs/gallery/`.
 | 8 | vague | A cozy modern house. | direct | `modern_house.py` |
 
 Run one with `python examples/gallery/<script>` (outputs go to `out/gallery/`).
+Set `BLOCKWRIGHT_PACK` to a resource pack or a client jar to render them with other textures than the bundled ones.
