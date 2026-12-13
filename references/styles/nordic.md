@@ -16,7 +16,7 @@ from mcbuild import Material
 def palette():
     return {
         "foundation": Material([("cobblestone", 4), ("stone", 2), ("mossy_cobblestone", 1)], seed=1),
-        "wall": "spruce_planks",
+        "wall": "stripped_oak_wood[axis=y]",                # pale staves: spruce would melt into the dark roof
         "frame": "stripped_spruce_log[axis=y]",
         "frame_family": "spruce",
         "roof": Material([("dark_oak_planks", 3), ("spruce_planks", 1)]),
@@ -27,6 +27,8 @@ def palette():
 ```
 
 ## Shapes and roofs
+
+- **Longhouse with bowed walls, raised ridge, horned gables, turf-roofed byre, longship at its jetty:** read `examples/gallery/nordic_longhouse.py`.
 
 - One long room, two or three times longer than wide, with the door in a gable end or a porch.
 - **The roof is the building:** `pitch="steep"` or `"swept"`, starting 3 blocks above the ground and taking two thirds of the height.

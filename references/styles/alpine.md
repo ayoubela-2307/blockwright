@@ -4,6 +4,8 @@ For "chalet", "alpine", "Swiss", "Austrian", "mountain house", "ski lodge" reque
 
 ## Palette
 
+- **Two materials, one above the other** (`wall` below, `cladding` of honey timber above); snow line, cascade, granary: read
+  `examples/gallery/alpine_chalet.py`.
 - **Foundation and ground floor:** pale masonry: calcite, or stone bricks on rough ground.
 - **Walls (upper floors):** dark horizontal planks, spruce or dark oak, inside a log frame.
 - **Frame:** stripped dark oak or spruce logs, with the beam ends showing under the eaves.
@@ -16,7 +18,7 @@ from mcbuild import Material
 def palette():
     return {
         "foundation": Material([("cobblestone", 3), ("stone", 2), ("andesite", 1)], seed=1),
-        "wall": Material([("calcite", 5), ("white_concrete", 2)], scale=2.0, seed=2),
+        "wall": "calcite",
         "cladding": "spruce_planks",
         "frame": "stripped_dark_oak_log[axis=y]",
         "frame_family": "dark_oak",

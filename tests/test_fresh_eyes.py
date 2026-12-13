@@ -215,5 +215,17 @@ class ClosedRoofTests(unittest.TestCase):
                     self.assertEqual(open_, [], (pitch, depth, ridge))
 
 
+class PlotEdgeTests(unittest.TestCase):
+    def test_the_cut_side_of_the_ground_is_no_wall(self):
+        b = Build("sand")
+        b.fill(0, 0, 0, 30, 5, 30, "sandstone")
+        self.assertNotIn("flat_wall", kinds(b))
+
+    def test_a_bare_wall_still_is(self):
+        b = Build("box")
+        b.hollow(0, 0, 0, 12, 6, 12, "sandstone")
+        self.assertIn("flat_wall", kinds(b))
+
+
 if __name__ == "__main__":
     unittest.main()

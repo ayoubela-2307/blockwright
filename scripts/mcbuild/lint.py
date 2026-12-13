@@ -104,6 +104,10 @@ def _flat_walls(blocks, kind) -> List[Issue]:
                     q[1] += dy
                     q[other] += do
                     yield tuple(q)
+            edge = (min if side < 0 else max)(p[axis] for p in blocks)
+            soil = {p for p in planes.get(edge, ()) if any(k in blocks[p] for k in ("sandstone", "stone", "dirt", "deepslate", "snow", "terracotta"))}
+            if soil and _is_cut(blocks, soil, axis, side):
+                planes[edge] = planes[edge] - soil       # the cut side of the plot, not a wall
             for _, cells in sorted(planes.items()):
                 if len(cells) < FLAT_WALL_MIN:
                     continue
@@ -122,6 +126,16 @@ def _flat_walls(blocks, kind) -> List[Issue]:
                                             f"{round(100 * top / len(region))}% {bid}: mix materials or add depth",
                                             where))
     return issues
+
+
+def _is_cut(blocks, cells, axis, side) -> bool:
+    """Is this side of the build the edge of its terrain: solid for several blocks behind?"""
+    deep = 0
+    for p in cells:
+        q = list(p)
+        q[axis] -= 3 * side
+        deep += tuple(q) in blocks and all(tuple(p[i] - (d * side if i == axis else 0) for i in range(3)) in blocks for d in (1, 2))
+    return deep >= 0.8 * len(cells)
 
 
 LOG_INFILL_MIN = 12

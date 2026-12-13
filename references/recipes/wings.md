@@ -25,7 +25,7 @@ def build(main=(0, 0, 20, 9), wing=(11, 0, 20, 19), storeys=2, palette=None, tow
     p = palette or {
         "stone": Material([("stone_bricks", 5), ("cobblestone", 2), ("stone", 2), ("andesite", 1)], scale=2.5, seed=seed + 2,
                           gradient=(0, 4, [("mossy_cobblestone", 1), ("cobblestone", 2)])),
-        "wall": Material([("calcite", 5), ("white_concrete", 2)], scale=3.0, seed=seed + 3),
+        "wall": "calcite",
         "frame_family": "dark_oak", "floor": "spruce_planks", "roof_family": "spruce", "trim_family": "dark_oak",
         "spire": "deepslate_tiles", "accent": Material([("bricks", 4), ("mud_bricks", 1)], seed=seed + 5)}
     wood = p["frame_family"]

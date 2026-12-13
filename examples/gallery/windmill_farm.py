@@ -1,487 +1,359 @@
-"""Request (vague): "A small farm with a windmill, a barn and fields." Built by a Claude that only had the
-skill. Choices: a whitewashed tower mill on a mound (gallery, lattice sails, millstones), a red barn with a
-gambrel roof, stalls and a hay loft, a farmhouse, two irrigated fields, a paddock and an orchard."""
+"""Request (vague): "A small farm with a windmill, a barn and fields." Direct mode, no recipe for either building.
+Choices: a smock mill on a knoll as the landmark (stone foot, plaster body that narrows, gallery, four cloth sails,
+three furnished floors), a red gambrel barn with pale timber, hayloft, stalls and a lean-to, a paddock between them;
+a wheat field half harvested, strips of vegetables and a pumpkin patch in front, so that nothing hides the buildings."""
 import math
 
 from _common import run
-from mcbuild import Build, Material, elements, interiors, light, nature, paint, physics, props, roofs, shapes
-from mcbuild.families import family
-from mcbuild.noise import hash01, fbm2, value_noise3
 
-X0, X1, Z0, Z1 = -34, 32, -27, 28
-MX, MZ, KNOLL = -17, -13, 4                       # the mill and its mound
-FLAT = [(1, -23, 28, 18), (-33, 6, 25, 26), (-6, -11, 12, 28)]
-HOUSE = (2, -22, 18, -12)
-BARN = (8, 4, 24, 16)
-F = "dark_oak"
+from mcbuild import Build, Material, elements, light, nature, paint, physics, plans, props, roofs
+from mcbuild.noise import fbm2, hash01, value_noise3
 
-plaster = Material([("calcite", 5), ("white_concrete", 2)], scale=2.0, seed=2)
-stone = Material([("cobblestone", 3), ("stone", 1), ("andesite", 1)], seed=1,
-                 gradient=(-1, 2, [("mossy_cobblestone", 2), ("cobblestone", 1)]))
-red = Material([("mangrove_planks", 5), ("stripped_mangrove_wood[axis=y]", 2)], scale=2.5, seed=5)
-SLATE = ["cobbled_deepslate", "deepslate_tile"]
+ROOF = ["cobbled_deepslate", "deepslate_tile"]                # one roof colour for the whole farm
+DARK, PALE = "dark_oak", "stripped_pale_oak"
+MILL, KNOLL = (21, -13), 4                                   # centre and height of the knoll
+BARN = (-23, -24)                                            # north-west corner
+YARD = (-5, -2)                                              # where the trails meet
 
 
-def height(x, z):
-    d = min(max(a - x, x - c, bz - z, z - e, 0) for a, bz, c, e in FLAT)
-    roll = (fbm2(x, z, 22, seed=11) - 0.45) * 5 * min(1.0, d / 7)
-    r = math.hypot(x - MX, z - MZ) + 1.6 * (value_noise3(x, 0, z, 6.0, 3) - 0.5)
-    t = min(1.0, max(0.0, (16 - r) / 8.0))
-    return round(max(-1, min(2, roll)) * (1 - t) + KNOLL * t * t * (3 - 2 * t))
+# ---------------------------------------------------------------- windmill
+
+def octagon(r, h=2):
+    """Cells of an octagon 2r + 1 wide whose straight sides are 2h + 1 long."""
+    return {(x, z) for x in range(-r, r + 1) for z in range(-r, r + 1) if abs(x) + abs(z) <= r + h}
 
 
-def mill(b):
-    BASE, G1, G2, G3, TOP = 5, 10, 15, 20, 25
-    rad = lambda y: 4.9 - 1.5 * (y - BASE) / (TOP - BASE)   # the toolkit adds half a block
-    shapes.cylinder(b, MX, MZ, 0, BASE, 5.6, "gray_wool")
-    for y in range(BASE + 1, TOP + 1):
-        shapes.cylinder(b, MX, MZ, y, y, rad(y), "air")
-        shapes.cylinder(b, MX, MZ, y, y, rad(y), "gray_wool" if y < BASE + 4 else "white_wool", hollow=True)
-    def floor(y, mat="spruce_planks"):
-        for x in range(MX - 5, MX + 6):
-            for z in range(MZ - 5, MZ + 6):
-                if (x - MX) ** 2 + (z - MZ) ** 2 <= (rad(y) + 0.5) ** 2 and "wool" not in b.get(x, y, z) or y == BASE and (x - MX) ** 2 + (z - MZ) ** 2 <= 20:
-                    b.set(x, y, z, mat)
-    for y in (BASE, G1, G2, G3):
-        floor(y)
-
-    def wall(dx, dz, y, far=7):
-        """the outermost wall cell on that side"""
-        for k in range(far, 0, -1):
-            if b.get(MX + dx * k, y, MZ + dz * k) != "minecraft:air":
-                return MX + dx * k, MZ + dz * k
-    sides = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
-
-    def win(y, facing, h=2, shut=True):
-        x, z = wall(*sides[facing], y)
-        elements.window(b, x, y, z, facing, height=h, sill="spruce", shutters="dark_oak" if shut else None,
-                        lintel="stripped_dark_oak_log[axis=%s]" % ("x" if facing in ("north", "south") else "z"))
-    win(BASE + 2, "east"); win(BASE + 2, "west")
-    for f in ("east", "west", "north"):
-        win(G2 + 2, f)
-    win(G1 + 2, "north")
-    win(G3 + 2, "north", 1, False)
-    win(G2 + 1, "south", 2)
-
-    # gallery (the miller's stage)
-    inner = {(x, z) for x in range(MX - 6, MX + 7) for z in range(MZ - 6, MZ + 7) if (x - MX) ** 2 + (z - MZ) ** 2 <= (rad(G1) + 0.5) ** 2}
-    ring = {(x, z) for x in range(MX - 9, MX + 10) for z in range(MZ - 9, MZ + 10)
-            if (x - MX) ** 2 + (z - MZ) ** 2 <= 7.5 ** 2} - inner
-    for x, z in ring:
-        rim = any((x + dx, z + dz) not in ring | inner for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-        b.set(x, G1, z, "dark_oak_planks" if rim else "spruce_slab[type=top]")
-        if rim:
-            b.set(x, G1 + 1, z, "dark_oak_fence")
-    for f, (dx, dz) in sides.items():                 # struts: straight ones and corner ones
-        back = elements.OPPOSITE[f]
-        b.set(MX + 6 * dx, G1 - 1, MZ + 6 * dz, f"dark_oak_stairs[facing={back},half=top]")
-        b.set(MX + 7 * dx, G1 - 1, MZ + 7 * dz, "dark_oak_fence") if f != "south" else None
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            for k, (ax, az) in enumerate(((5, 5), (5, 2), (2, 5))):
-                if k == 0:
-                    b.fill(MX + 5 * sx, 4, MZ + 5 * sz, MX + 5 * sx, G1 - 1, MZ + 5 * sz, "dark_oak_log[axis=y]")
-            b.set(MX + 5 * sx, 4, MZ + 5 * sz, "cobblestone")
-            b.set(MX + 4 * sx, G1 - 1, MZ + 5 * sz, f"dark_oak_stairs[facing={'east' if sx > 0 else 'west'},half=top]")
-            b.set(MX + 5 * sx, G1 - 1, MZ + 4 * sz, f"dark_oak_stairs[facing={'south' if sz > 0 else 'north'},half=top]")
-    for f in ("east", "west"):
-        x, z = wall(*sides[f], G1 + 1, far=5)
-        elements.door(b, x, G1 + 1, z, f, wood=F)
-        b.set(x, G1 + 3, z, "stripped_dark_oak_log[axis=z]")
-        b.set(x + sides[f][0], G1 + 3, z, "dark_oak_slab[type=bottom]")
-    # ground door, under the gallery
-    x, z = wall(0, 1, BASE + 1)
-    elements.door(b, x, BASE + 1, z, "south", wood=F, frame=F)
-    b.set(x, BASE, z, "stone_bricks")
-    b.set(x, BASE, z + 1, "cobblestone_stairs[facing=north,half=bottom]")
-    for s in (-1, 1):
-        b.set(x + s, BASE, z + 1, "cobblestone_stairs[facing=north,half=bottom]")
-    b.set(x + 2, G1, z + 1, "dark_oak_planks"); b.set(x + 2, G1 - 1, z + 1, "lantern[hanging=true]")
-    for dx, dz in ((5, 5), (-5, 5), (5, -5), (-5, -5)):
-        b.set(MX + dx, G1 + 1, MZ + dz, "dark_oak_fence"); b.set(MX + dx, G1 + 2, MZ + dz, "lantern[hanging=false]")
-
-    # head: corbelled band and conical cap with flared eaves
-    shapes.cylinder(b, MX, MZ, TOP, TOP, rad(TOP) + 1, "dark_oak_planks", hollow=True)
-    shapes.cylinder(b, MX, MZ, TOP + 1, TOP + 1, rad(TOP) + 0.2, "dark_oak_planks", hollow=True)
-    roof = lambda x, y, z: "minecraft:cobbled_deepslate" if y < TOP + 4 else "minecraft:deepslate_tiles"
-    roofs.spire(b, MX, MZ, TOP + 1, 4, roof, height=11, overhang=1, tip="lightning_rod")
-
-    # windshaft and sails
-    HY, SZ = TOP - 1, MZ + 7
-    b.fill(MX, HY, MZ - 2, MX, HY, SZ + 1, "stripped_dark_oak_log[axis=z]")
-    b.set(MX, HY, SZ + 2, "dark_oak_button[face=wall,facing=south]")
-    b.fill(MX - 1, HY + 1, MZ + 4, MX + 1, HY + 1, MZ + 5, "dark_oak_slab[type=bottom]")
-    sails(b, HY, SZ, 45, 14.5)
-
-    # machinery: great wheel, upright shaft, stones
-    for dx in range(-2, 3):
-        for dy in range(-2, 3):
-            if 2.5 < dx * dx + dy * dy <= 5.5 and b.get(MX + dx, HY + dy, MZ + 1) == "minecraft:air":
-                b.set(MX + dx, HY + dy, MZ + 1, "spruce_planks")
-    b.fill(MX, G1 + 3, MZ, MX, HY - 1, MZ, "stripped_spruce_log[axis=y]")
-    b.fill(MX - 1, G1 + 1, MZ - 1, MX + 1, G1 + 1, MZ + 1, "stripped_spruce_log[axis=x]")
-    b.fill(MX - 1, G1 + 2, MZ - 1, MX + 1, G1 + 2, MZ + 1, "smooth_stone_slab[type=bottom]")
-    b.set(MX, G1 + 2, MZ, "smooth_stone")
-
-    s1 = interiors.staircase(b, MX - 3, BASE + 1, MZ - 3, "east", 5)
-    interiors.furnish(b, MX - 4, MZ - 4, MX + 4, MZ + 4, BASE + 1, "storage", hearth=None, keep=s1, seed=3)
-    s2 = interiors.staircase(b, MX + 2, G1 + 1, MZ + 3, "west", 5)
-    for i, (dx, dz) in enumerate(((3, -2), (2, -3), (-3, 1), (-3, -1))):
-        if b.get(MX + dx, G1 + 1, MZ + dz) == "minecraft:air" and (MX + dx, MZ + dz) not in s1 | s2:
-            b.set(MX + dx, G1 + 1, MZ + dz, ("barrel[facing=up]", "hay_block[axis=y]", "composter[level=5]", "barrel[facing=up]")[i])
-    for dx, dz, g in ((2, -2, "hay_block[axis=y]"), (3, -1, "barrel[facing=up]"), (3, 0, "barrel[facing=up]"), (2, -1, "white_wool")):
-        b.set(MX + dx, G2 + 1, MZ + dz, g if g != "white_wool" else "bone_block[axis=y]")
-    for y in (BASE, G1, G2):
-        b.set(MX + 1, y + 4, MZ, "lantern[hanging=true]")
-    b.set(MX, BASE + 4, MZ, "air")
-    for y in range(G2 + 1, G3 + 1):                     # ladder to the cap
-        b.set(MX - 1, y, MZ + 0, "ladder[facing=west]")
-
-
-def sails(b, hy, z, angle, L):
-    """Four lattice sails in the plane z; white cloth on the trailing side of each spar."""
-    n = int(L) + 4
-    for dx in range(-n, n + 1):
-        for dy in range(-n, n + 1):
-            best = None
-            for k in range(4):
-                a = math.radians(angle + 90 * k)
-                u, v = dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
-                if u < -0.5 or u > L:
-                    continue
-                if -0.72 <= v <= 0.3:
-                    best = "spar"; break
-                if 3.2 <= u and 0.3 < v <= 4.3:
-                    best = "edge" if v > 3.4 or u > L - 0.9 else "batten" if abs((u - 3.2) % 3.7 - 2.9) < 0.4 else "cloth"
-                    break
-            if best == "spar":
-                b.set(MX + dx, hy + dy, z, "dark_oak_planks")
-            elif best == "cloth":
-                b.set(MX + dx, hy + dy, z, "white_wool")
-            elif best == "batten":
-                b.set(MX + dx, hy + dy, z, "spruce_trapdoor[facing=south,half=bottom,open=true]")
-            elif best == "edge":
-                b.set(MX + dx, hy + dy, z, "dark_oak_fence")
-
-
-def house(b):
-    x0, z0, x1, z1 = HOUSE
-    FL, TOP = 1, 5
-    b.fill(x0, -3, z0, x1, FL, z1, stone)
-    b.fill(x0 + 1, FL, z0 + 1, x1 - 1, FL, z1 - 1, "spruce_planks")
-    b.fill(x0, FL + 1, z0, x1, TOP + 10, z1, "air")
-    b.walls(x0 + 1, FL + 1, z0 + 1, x1 - 1, TOP, z1 - 1, plaster)
-    b.fill(x0 + 2, TOP, z0 + 2, x1 - 2, TOP, z1 - 2, "spruce_planks")
-    px, pz = range(x0, x1 + 1, 4), (z0, z0 + 3, z0 + 7, z1)
-    for x in px:
-        for z in (z0, z1):
-            elements.beam(b, (x, FL + 1, z), (x, TOP, z), F)
-    for z in pz:
-        for x in (x0, x1):
-            elements.beam(b, (x, FL + 1, z), (x, TOP, z), F)
-    for z in (z0, z1):
-        elements.beam(b, (x0, TOP, z), (x1, TOP, z), F)
-    for x in (x0, x1):
-        elements.beam(b, (x, TOP, z0), (x, TOP, z1), F)
-    b.fill(10, FL + 1, z0 + 2, 10, TOP - 1, z1 - 2, plaster)                 # partition
-    b.set(10, FL + 1, -15, "air"); b.set(10, FL + 2, -15, "air")
-    elements.door(b, 8, FL + 1, z1 - 1, "south", wood="spruce")
-    b.set(8, FL, z1 + 1, "cobblestone_stairs[facing=north,half=bottom]")
-    b.set(7, FL, z1 + 1, "cobblestone_stairs[facing=north,half=bottom]")
-    b.set(9, FL, z1 + 1, "cobblestone_stairs[facing=north,half=bottom]")
-    b.set(7, TOP - 1, z1, "lantern[hanging=true]")
-    for x in (4, 12, 16):
-        elements.window(b, x, FL + 2, z1 - 1, "south", sill="spruce", lintel="stripped_spruce_log[axis=x]")
-    elements.flower_box(b, 12, FL + 2, z1 - 1, "south")
-    elements.flower_box(b, 16, FL + 2, z1 - 1, "south")
-    for x in (4, 8, 12, 16):
-        elements.window(b, x, FL + 2, z0 + 1, "north", sill="spruce", lintel="stripped_spruce_log[axis=x]")
-    for x, f in ((x0 + 1, "west"), (x1 - 1, "east")):
-        elements.window(b, x, FL + 2, -17, f, width=1, sill="spruce", shutters="spruce")
-    roofs.pitched(b, x0, z0, x1, z1, TOP + 1, SLATE, ridge="x", trim=F, gable_fill=plaster, gable_frame=F)
-    for x, f in ((x0, "west"), (x1, "east")):
-        b.set(x, TOP + 2, -17, "glass_pane"); b.set(x, TOP + 3, -17, "glass_pane")
-    for p in [p for p, st in b.blocks.items() if st == "minecraft:air" and x0 - 1 <= p[0] <= x1 + 1 and z0 - 1 <= p[2] <= z1 + 1 and p[1] > TOP]:
-        del b.blocks[p]                                  # dormer() takes air cells for roof
-    for x in (6, 14):
-        roofs.dormer(b, x, TOP + 3, z1, "south", "deepslate_tile", plaster, trim=F)
-    elements.chimney(b, 12, -18, spec=Material([("bricks", 4), ("mud_bricks", 1)], seed=4), smoke=True)
-    k = interiors.staircase(b, 5, FL + 1, z0 + 2, "east", 4)
-    interiors.furnish(b, 4, z0 + 2, 9, z1 - 2, FL + 1, "kitchen", keep=k | {(9, -15), (8, -14)}, seed=4)
-    interiors.furnish(b, 11, z0 + 2, 16, z1 - 2, FL + 1, "living", keep={(11, -15)}, seed=5)
-    for z in (z0 + 1, z1 - 1):                          # knee walls: furnish() needs full walls to lean on
-        for x in range(x0 + 1, x1):
-            for y in (TOP + 1, TOP + 2):
-                if b.get(x, y, z) == "minecraft:air":
-                    b.set(x, y, z, plaster)
-    interiors.furnish(b, 4, -20, 16, -14, TOP + 1, "bedroom", hearth=None, keep=k, seed=6)
-
-
-def barn(b):
-    x0, z0, x1, z1 = BARN
-    TOP = 6
-    b.fill(x0, -3, z0, x1, 0, z1, stone)
-    b.fill(x0, 1, z0, x1, TOP + 14, z1, "air")
-    soil = Material([("coarse_dirt", 3), ("packed_mud", 2), ("dirt_path", 2)], scale=2.5, seed=6)
-    b.fill(x0 + 1, 0, z0 + 1, x1 - 1, 0, z1 - 1, soil)
-    b.walls(x0 + 1, 1, z0 + 1, x1 - 1, TOP, z1 - 1, red)
-    b.walls(x0 + 1, 1, z0 + 1, x1 - 1, 1, z1 - 1, stone)
-    px, pz = range(x0, x1 + 1, 4), range(z0, z1 + 1, 4)
-    for x in px:
-        for z in (z0, z1):
-            b.set(x, 1, z, "cobblestone"); elements.beam(b, (x, 2, z), (x, TOP, z), F)
-    for z in pz:
-        for x in (x0, x1):
-            b.set(x, 1, z, "cobblestone"); elements.beam(b, (x, 2, z), (x, TOP, z), F)
-    for z in (z0, z1):
-        elements.beam(b, (x0, TOP, z), (x1, TOP, z), F)
-    for x in (x0, x1):
-        elements.beam(b, (x, TOP, z0), (x, TOP, z1), F)
-    # braces under the tie beams
-    for x in px:
-        for s, f in ((1, "west"), (-1, "east")):
-            if x0 < x + s < x1:
-                for z in (z0, z1):
-                    b.set(x + s, TOP - 1, z, f"dark_oak_stairs[facing={f},half=top]")
-    # big doors: west (open, leaves slid aside) and east (shut)
-    for x, out in ((x0, -1), (x1, 1)):
-        f = "west" if out < 0 else "east"
-        wx = x0 + 1 if out < 0 else x1 - 1
-        b.fill(wx, 1, 9, wx, 4, 11, "air" if out < 0 else "air")
-        b.fill(wx, 5, 9, wx, 5, 11, "pale_oak_planks")
-        if out < 0:
-            for a in (5, 13):
-                b.fill(x, 1, a, x, 4, a + 2, f"pale_oak_trapdoor[facing={f},half=bottom,open=true]")
-            b.fill(x, 5, 9, x, 5, 11, "dark_oak_slab[type=top]")
-        else:
-            b.fill(wx, 1, 9, wx, 4, 11, f"pale_oak_trapdoor[facing={f},half=bottom,open=true]")
-    for x in (10, 14, 18, 22):
-        for z, f in ((z0 + 1, "north"), (z1 - 1, "south")):
-            if f == "north" and x > 12 or x in (14, 22):
+def sails(b, y, z, length=12):
+    """Four sails in the plane `z`, turning around (0, y): a spar, two columns of cloth, a lattice edge."""
+    for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+        px, py = -dy, dx                                     # the side that carries the cloth
+        axis = "x" if dx else "y"
+        for u in range(1, length + 1):
+            b.set(dx * u, y + dy * u, z, f"dark_oak_wood[axis={axis}]")
+            if u < 4:
                 continue
-            elements.window(b, x, 3, z, f, width=1, height=2, sill="dark_oak", shutters="pale_oak")
-    roofs.pitched(b, x0, z0, x1, z1, TOP + 1, SLATE, ridge="x", pitch="gambrel", trim=F, gable_fill=red, gable_frame=F)
-    # loft hatch, hoist
-    for x, out, f in ((x0, -1, "west"), (x1, 1, "east")):
-        b.fill(x, TOP + 2, 9, x, TOP + 4, 11, "pale_oak_planks")
-        b.fill(x, TOP + 2, 10, x, TOP + 3, 10, "air" if out < 0 else "pale_oak_trapdoor[facing=east,half=bottom,open=true]")
-        b.set(x, TOP + 1, 9, red); b.set(x, TOP + 1, 10, "dark_oak_log[axis=z]"); b.set(x, TOP + 1, 11, red)
-    b.fill(x0 - 2, TOP + 6, 10, x0 + 2, TOP + 6, 10, "stripped_dark_oak_log[axis=x]")
-    b.set(x0 - 2, TOP + 5, 10, "iron_chain[axis=y]"); b.set(x0 - 2, TOP + 4, 10, "iron_chain[axis=y]")
-    b.set(x0 - 2, TOP + 3, 10, "hay_block[axis=x]")
-    # inside: loft over the back half, stalls below
-    b.fill(15, TOP, z0 + 2, x1 - 2, TOP, z1 - 2, "spruce_planks")
-    for z in (z0 + 4, z1 - 4):
-        elements.beam(b, (15, 1, z), (15, TOP - 1, z), F); elements.beam(b, (19, 1, z), (19, TOP - 1, z), F)
-    elements.beam(b, (15, TOP, z0 + 2), (15, TOP, z1 - 2), F)
-    b.fill(15, TOP + 1, z0 + 2, 15, TOP + 1, z1 - 2, "dark_oak_fence")
-    k = interiors.staircase(b, 10, 1, z1 - 2, "east", 6, railing=True)
-    b.set(15, TOP + 1, z1 - 2, "air"); b.set(16, TOP + 1, z1 - 2, "air")
-    for side, (za, zb, zf) in enumerate(((z0 + 2, z0 + 3, z0 + 4), (z1 - 3, z1 - 2, z1 - 4))):
-        for x in range(16, x1 - 1):
-            if x == 19:
-                continue
-            b.set(x, 1, zf, f"dark_oak_fence_gate[facing={'north' if side else 'south'},open={'true' if x == 17 else 'false'}]" if x in (17, 21) else "dark_oak_fence")
-        b.fill(15, 1, za, 15, 1, zb, "dark_oak_fence"); b.fill(19, 1, za, 19, 1, zb, "dark_oak_fence")
-        for x in (16, 20):
-            z = za if side == 0 else zb
-            b.set(x, 1, z, "hay_block[axis=x]"); b.set(x + 1, 1, z, "water_cauldron[level=3]")
-        for x in range(16, x1 - 1):
-            for z in (za, zb):
-                if x != 19 and b.get(x, 1, z) == "minecraft:air" and hash01(x, 1, z, 4) < 0.5:
-                    b.set(x, 0, z, "hay_block[axis=x]")
-    for x in range(16, x1 - 1):                         # hay stacked in the loft
-        for z in range(z0 + 2, z1 - 1):
-            edge = min(z - (z0 + 2), (z1 - 2) - z)
-            if edge <= 2 and x > 17 and (x, z) not in k:
-                for y in range(TOP + 1, TOP + 4 - edge + (hash01(x, 0, z, 8) < 0.4)):
-                    if b.get(x, y, z) == "minecraft:air":
-                        b.set(x, y, z, f"hay_block[axis={'x' if hash01(x, y, z, 1) < 0.5 else 'z'}]")
-    for x, z, s in ((10, 6, "crafting_table"), (11, 6, "barrel[facing=up]"), (12, 6, "smithing_table"), (13, 6, "grindstone[face=floor,facing=south]"),
-                    (14, 6, "barrel[facing=south]"), (14, 7, "composter[level=4]"), (10, 7, "hay_block[axis=z]"), (12, 14, "air")):
-        if s != "air":
-            b.set(x, 1, z, s)
-    b.set(11, 2, 6, "lantern[hanging=false]")
-    for x in (12,):
-        elements.beam(b, (x, TOP, z0 + 2), (x, TOP, z1 - 3), F)
-        b.set(x, TOP - 1, 10, "lantern[hanging=true]")
-    b.set(17, TOP - 1, 10, "lantern[hanging=true]"); b.set(21, TOP - 1, 10, "lantern[hanging=true]")
-    b.set(17, TOP + 1, 10, "lantern[hanging=false]")
-    b.set(x0, 4, 8 - 1, "pale_oak_trapdoor[facing=west,half=bottom,open=true]")
-    # ventilation turret on the ridge
-    top = max(y for (x, y, z), _ in b if x == 18 and z == 10)
-    top -= 1
-    b.fill(17, top, 9, 19, top, 11, "dark_oak_planks"); b.fill(17, top + 1, 10, 19, top + 1, 10, "dark_oak_planks")
-    b.fill(17, top + 1, 9, 19, top + 2, 11, "pale_oak_planks")
-    for x, z, f in ((18, 9, "north"), (18, 11, "south"), (17, 10, "west"), (19, 10, "east")):
-        b.set(x, top + 1, z, f"dark_oak_trapdoor[facing={f},half=bottom,open=true]"); b.set(x, top + 2, z, f"dark_oak_trapdoor[facing={f},half=bottom,open=true]")
-    b.fill(18, top + 1, 10, 18, top + 2, 10, "dark_oak_planks")
-    roofs.hip(b, 17, 9, 19, 11, top + 3, "deepslate_tile", overhang=1)
-    b.set(18, top + 5, 10, "lightning_rod[facing=up]")
-    # lean-to shelter on the paddock side
-    for x in range(14, 25):
-        edge = x in (14, 24)
-        fam = family(F if edge else "deepslate_tile")
-        for z, y, t in ((3, 5, "top"), (2, 5, "bottom"), (1, 4, "top"), (0, 4, "bottom"), (-1, 3, "top")):
-            b.set(x, y, z, f"{fam.slab}[type={t}]")
-    for x in (14, 19, 24):
-        b.set(x, 0, 0, "cobblestone"); elements.beam(b, (x, 1, 0), (x, 3, 0), F)
-    elements.beam(b, (14, 3, 0), (24, 3, 0), F)
-    for x in (14, 19, 24):
-        elements.beam(b, (x, 1, 0), (x, 3, 0), F)
-    for x, s in ((16, "hay_block[axis=x]"), (17, "hay_block[axis=x]"), (21, "water_cauldron[level=3]"), (22, "water_cauldron[level=3]")):
-        b.set(x, 1, 3, s)
-    b.set(17, 2, 3, "hay_block[axis=x]")
-    b.set(19, 4, 1, "deepslate_tiles"); b.set(19, 3, 1, "lantern[hanging=true]")
-    for z in (8, 12):                                  # lanterns on brackets, beside the doors and along the south wall
-        b.set(7, 5, z, "dark_oak_fence"); b.set(7, 4, z, "lantern[hanging=true]")
-    for x in (12, 20):
-        b.set(x, 5, 17, "dark_oak_fence"); b.set(x, 4, 17, "lantern[hanging=true]")
+            batten = u % 4 == 0
+            for v in (1, 2, 3):
+                cloth = "white_wool" if not batten and v < 3 else "dark_oak_fence"
+                b.set(dx * u + px * v, y + dy * u + py * v, z, cloth)
 
 
-def field(b, x0, z0, x1, z1, crop, ditch, seed, round_=5):
-    """Farmland with softened corners. crop(x, z) -> (block, ages) or a state; ditch(x, z) -> bool."""
-    cells = set()
-    for x in range(x0, x1 + 1):
-        for z in range(z0, z1 + 1):
-            ex, ez = min(x - x0, x1 - x), min(z - z0, z1 - z)
-            if ex + ez < round_ * value_noise3(x, 0, z, 7.0, seed):
+def make_mill():
+    """Centre (0, 0), ground surface at y = 0."""
+    b = Build("mill")
+    plaster = "calcite"                                      # the dark frame breaks it up
+    storeys = [(6, 2, 6), (5, 7, 14), (4, 15, 21)]           # radius, first and last layer
+    for x, z in octagon(7):
+        b.fill(x, -4, z, x, 0, z, "gray_wool")
+    for x, z in octagon(6):
+        b.fill(x, 1, z, x, 1, z, "gray_wool")
+    for x, z in octagon(7) - octagon(6):                     # a sloping kerb
+        facing = "west" if x > 4 else "east" if x < -4 else "north" if z > 0 else "south"
+        b.set(x, 1, z, f"cobblestone_stairs[facing={facing}]")
+    for r, y0, y1 in storeys:
+        inner = octagon(r - 1, 1)
+        for x, z in octagon(r) - inner:
+            corner = (abs(x), abs(z)) in ((r, 2), (2, r))
+            wall = "gray_wool" if r == 6 else f"{DARK}_log[axis=y]" if corner else plaster
+            b.fill(x, y0, z, x, y1, z, wall)
+            if r < 6 and max(abs(x), abs(z)) == r and min(abs(x), abs(z)) < 2:
+                b.set(x, y1, z, f"{DARK}_log[axis={'x' if abs(z) == r else 'z'}]")
+            elif r < 6 and not corner:
+                b.set(x, y1, z, f"{DARK}_planks")
+        for x, z in inner:
+            b.fill(x, y0, z, x, y1, z, "air")
+    for r, y in ((5, 1), (4, 7), (4, 14), (3, 21)):          # floors; y = 7 and 14 are wall layers too
+        for x, z in octagon(r, 1):
+            b.set(x, y, z, "spruce_planks" if y != 1 else Material([("stone_bricks", 3), ("smooth_stone", 1)], seed=2))
+    for x, z in octagon(5) - octagon(4):                     # a dripstone course where the body narrows
+        if b.get(x, 15, z) == "minecraft:air":
+            b.set(x, 15, z, f"{DARK}_slab[type=bottom]")
+
+    # the gallery from which the miller sets the sails
+    for x, z in octagon(8, 3) - octagon(5):
+        b.set(x, 7, z, "spruce_planks")
+    for x, z in octagon(8, 3) - octagon(7, 2):               # two cells on the slanted sides: fences join along the axes
+        b.set(x, 8, z, f"{DARK}_fence")
+        if max(abs(x), abs(z)) == 8:
+            b.set(x, 7, z, f"{DARK}_log[axis={'x' if abs(z) == 8 else 'z'}]")
+    for side in (-1, 1):
+        for k in (-2, 2):
+            b.set(7 * side, 6, k, f"{DARK}_stairs[facing={'west' if side > 0 else 'east'},half=top]")
+            b.set(k, 6, 7 * side, f"{DARK}_stairs[facing={'north' if side > 0 else 'south'},half=top]")
+
+    # openings: the door looks at the farmyard (west), the sails at the open land (south)
+    elements.door(b, -6, 2, 0, "west", wood="spruce")
+    b.set(-6, 4, 0, "chiseled_stone_bricks")
+    b.set(-5, 2, 0, "air")
+    b.fill(-7, 1, -1, -7, 1, 1, "stone_brick_stairs[facing=east]")
+    b.set(-7, 6, 0, "lantern[hanging=true]")
+    for x, z, facing in ((6, 0, "east"), (0, -6, "north"), (0, 6, "south")):
+        elements.window(b, x, 3, z, facing, sill="stone_brick")
+    elements.door(b, 0, 8, -5, "north", wood="spruce")
+    for x, z, facing in ((5, 0, "east"), (-5, 0, "west"), (0, 5, "south")):
+        elements.window(b, x, 9, z, facing, sill="spruce")
+    for x, z, facing in ((4, 0, "east"), (-4, 0, "west"), (0, 4, "south"), (0, -4, "north")):
+        elements.window(b, x, 17, z, facing, sill="spruce")
+
+    # the cap, turned into the wind
+    roofs.pitched(b, -4, -5, 4, 4, 22, ROOF, ridge="z", pitch="swept", trim=DARK, gable_fill="spruce_planks", gable_frame=DARK)
+    for x, z in octagon(4):
+        if b.get(x, 21, z) == "minecraft:air":
+            b.set(x, 21, z, "spruce_planks")
+    hub = 24
+    b.fill(0, hub, -3, 0, hub, 6, "stripped_spruce_log[axis=z]")
+    b.set(0, hub, 7, f"{DARK}_button[face=wall,facing=south]")
+    sails(b, hub, 6)
+    # inside: one stair around the great shaft; flour below, the miller's room, the stones above
+    for y in (7, 14):
+        b.fill(-1, y, -1, 1, y, 1, "air")
+    elements.spiral_stairs(b, 0, 0, 2, 14, 1, "spruce", core="stripped_spruce_log[axis=y]", arrive="south", landings=[7])
+    b.fill(0, 14, 0, 0, 24, 0, "stripped_spruce_log[axis=y]")
+    for x, y, z, s in (
+            (4, 2, 2, "barrel[facing=up]"), (4, 3, 2, "barrel[facing=west]"), (3, 2, 3, "barrel[facing=up]"), (4, 2, 1, "composter[level=8]"),
+            (2, 2, 4, "white_wool"), (1, 2, 5, "white_wool"), (2, 3, 4, "white_carpet"), (5, 2, -1, "chest[facing=west]"),
+            (3, 2, -3, "crafting_table"), (4, 2, -2, "barrel[facing=up]"), (-2, 2, 4, "hay_block[axis=y]"), (-3, 2, 3, "hay_block[axis=x]"),
+            (-3, 3, 3, "hay_block[axis=z]"), (-1, 2, 5, "hay_block[axis=y]"), (-3, 2, -3, "barrel[facing=up]"), (-2, 2, -4, "barrel[facing=up]"),
+            (-3, 3, -3, "potted_fern"),
+            # the miller's room
+            (3, 8, 2, "red_bed[facing=east,part=foot]"), (4, 8, 2, "red_bed[facing=east,part=head]"), (3, 8, 3, "barrel[facing=up]"),
+            (3, 9, 3, "lantern[hanging=false]"), (-3, 8, 2, "bookshelf"), (-3, 9, 2, "bookshelf"), (-2, 8, 3, "chest[facing=north]"),
+            (-4, 8, -1, "spruce_stairs[facing=north]"), (-3, 8, -2, "spruce_fence"), (-3, 9, -2, "white_carpet"), (3, 8, -2, "smoker[facing=west]"),
+            (2, 8, -3, "barrel[facing=up]"), (2, 9, -3, "potted_dandelion"), (4, 8, 0, "red_carpet"), (3, 8, 0, "red_carpet"),
+            # two pairs of stones, driven by the great wheel
+            (3, 15, -1, "smooth_stone"), (3, 15, 0, "smooth_stone"), (3, 16, -1, "smooth_stone_slab[type=bottom]"), (3, 16, 0, "smooth_stone_slab[type=bottom]"),
+            (-3, 15, -1, "smooth_stone"), (-3, 15, 0, "smooth_stone"), (-3, 16, -1, "smooth_stone_slab[type=bottom]"),
+            (-3, 16, 0, "smooth_stone_slab[type=bottom]"), (-2, 15, -2, "hay_block[axis=y]"), (2, 15, -2, "barrel[facing=up]"),
+            (2, 15, 2, "white_wool"), (-2, 15, 2, "barrel[facing=up]")):
+        b.set(x, y, z, s)
+    for x in range(-2, 3):
+        for z in range(-2, 3):
+            if (x or z) and abs(x) + abs(z) < 4:             # the great spur wheel
+                b.set(x, 19, z, "spruce_slab[type=top]" if max(abs(x), abs(z)) == 1 else "stripped_oak_wood[axis=y]")
+    for x in (-3, 3):
+        b.fill(x, 17, 0, x, 19, 0, "spruce_fence")
+    paint.weather(b, "gray_wool", ["andesite", "stone", "cobblestone", "stone_bricks", "mossy_stone_bricks"], reach=5, seed=3)
+    return b
+
+
+# ---------------------------------------------------------------- barn
+
+def make_barn():
+    """13 x 17 from (0, 0), gable and great door to the south, lean-to on the west side (the farm mirrors it); ground at y = 0."""
+    b = Build("barn")
+    plan = plans.Plan((0, 0, 12, 16))
+    stone = Material([("cobblestone", 3), ("stone", 2), ("mossy_cobblestone", 1)], seed=5)
+    boards = Material([("mangrove_planks", 5), ("stripped_mangrove_wood[axis=y]", 2)], scale=2.0, seed=6)
+    plans.base(b, plan, -3, 0, stone)
+    plans.floor(b, plan, 0, Material([("packed_mud", 3), ("coarse_dirt", 2)], seed=8))
+    bays = plans.storey(b, plan, 1, 6, PALE, lambda x, y, z: stone(x, y, z) if y == 1 else boards(x, y, z))
+    roofs.pitched(b, 0, 0, 12, 16, 7, ROOF, ridge="z", pitch="gambrel", trim="pale_oak", gable_fill=boards, gable_frame=PALE)
+    for bay in bays:
+        if bay.facing == "north" and bay.middle[0] == 6:
+            plans.door(b, bay, wood="spruce", step=None)
+            b.fill(5, 0, 0, 7, 0, 0, "cobblestone")
+        elif not (bay.facing == "south" and bay.middle[0] == 6) and bay.facing != "west":
+            plans.window(b, bay, 3, width=1, wood="pale_oak")
+
+    # the great door, its leaves slid aside on a rail
+    b.fill(5, 1, 15, 7, 4, 16, "air")
+    b.fill(5, 5, 16, 7, 5, 16, f"{PALE}_log[axis=x]")
+    b.fill(5, 0, 14, 7, 0, 16, "packed_mud")
+    for x0 in (2, 8):
+        b.fill(x0, 1, 17, x0 + 2, 4, 17, "spruce_trapdoor[facing=south,half=bottom,open=true]")
+    b.fill(1, 5, 17, 11, 5, 17, f"{DARK}_slab[type=bottom]")
+    # the hay door and its hoist
+    b.fill(5, 8, 16, 7, 9, 16, "air")
+    for x, facing in ((4, "south"), (8, "south")):
+        b.fill(x, 8, 17, x, 9, 17, f"spruce_trapdoor[facing={facing},half=bottom,open=true]")
+    b.fill(6, 11, 14, 6, 11, 19, f"{DARK}_log[axis=z]")
+    b.set(6, 10, 19, "iron_chain[axis=y]")
+    b.set(6, 9, 19, "hay_block[axis=y]")
+    # a louvred cupola airs the hay
+    b.fill(5, 12, 7, 7, 15, 9, f"{PALE}_log[axis=y]")
+    for x, z, f in ((6, 7, "north"), (6, 9, "south"), (5, 8, "west"), (7, 8, "east")):
+        b.fill(x, 14, z, x, 15, z, f"spruce_trapdoor[facing={f},half=bottom,open=true]")
+    b.fill(6, 12, 8, 6, 15, 8, "air")
+    roofs.hip(b, 5, 7, 7, 9, 16, "deepslate_tile")
+    b.set(6, 19, 8, "lightning_rod")
+
+    # lean-to
+    for i, (y, kind) in enumerate(((6, "bottom"), (5, "top"), (5, "bottom"), (4, "top"), (4, "bottom"), (3, "top"))):
+        for z in range(0, 17):
+            edge = z in (0, 16)
+            b.set(-1 - i, y, z, f"{'pale_oak' if edge else 'cobbled_deepslate'}_slab[type={kind}]")
+    for z in range(1, 16):
+        b.set(-5, 3, z, f"{PALE}_log[axis=z]")
+        for x in range(-5, 0):
+            b.set(x, 0, z, Material([("coarse_dirt", 3), ("packed_mud", 2), ("rooted_dirt", 1)], seed=9))
+    for z in (1, 6, 10, 15):
+        b.fill(-5, 1, z, -5, 2, z, f"{PALE}_log[axis=y]")
+        b.fill(-4, 3, z, -1, 3, z, f"{PALE}_log[axis=x]")
+
+    # stalls, hayloft
+    for z in range(2, 15):
+        for x in (*range(2, 5), *range(8, 11), *(range(5, 8) if z < 6 else ())):
+            b.set(x, 6, z, "spruce_planks")
+        for x in (4, 8):
+            if z >= 6:
+                b.set(x, 7, z, "spruce_fence")
+    b.fill(5, 7, 5, 7, 7, 5, "spruce_fence")
+    for z in (5, 9, 13):
+        for x, out in ((4, 2), (8, 10)):
+            b.fill(x, 1, z, x, 5, z, f"{PALE}_log[axis=y]")
+            for xx in range(min(x, out), max(x, out) + 1):
+                if xx != x:
+                    b.set(xx, 1, z, "spruce_fence")
+        b.fill(5, 6, z, 7, 6, z, f"{PALE}_log[axis=x]")
+        b.set(6, 5, z, "lantern[hanging=true]")
+    for z0 in (2, 6, 10):
+        for x, back in ((4, 2), (8, 10)):
+            b.fill(x, 1, z0, x, 1, z0 + 2, "spruce_fence")
+            b.set(x, 1, z0 + 1, f"spruce_fence_gate[facing=east,open={'true' if x == 4 and z0 == 6 else 'false'}]")
+            b.set(back, 1, z0, "hay_block[axis=y]")
+            b.set(back, 1, z0 + 2, "water_cauldron[level=3]")
+    b.set(2, 1, 14, "barrel[facing=up]")
+    b.set(3, 1, 14, "barrel[facing=up]")
+    b.set(2, 2, 14, "barrel[facing=east]")
+    b.set(10, 1, 14, "crafting_table")
+    b.set(9, 1, 14, "composter[level=4]")
+    b.fill(7, 1, 13, 7, 6, 13, "ladder[facing=west]")
+    b.set(8, 7, 13, "air")
+    for x in (2, 3, 9, 10, 5, 6, 7):                         # hay, stacked by armfuls
+        for z in range(2, 15 if x < 5 or x > 7 else 5):
+            if x in (9, 10) and z > 11 or x == 3 and z % 5 == 4 or x == 6:
                 continue
-            cells.add((x, z))
-    for x, z in sorted(cells):
-        inner = all((x + i, z + j) in cells for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-        if ditch(x, z) and inner:
+            top = int(1 + 2.4 * value_noise3(x, 0, z, 3.0, 5)) if x not in (3, 9) else int(2 * value_noise3(x, 0, z, 3.0, 8) + 0.4)
+            if top:
+                b.fill(x, 7, z, x, 6 + top, z, f"hay_block[axis={'x' if hash01(x, 1, z, 3) < 0.5 else 'z'}]")
+    return b
+
+
+# ---------------------------------------------------------------- land
+
+def land(x, z):
+    """Level fields and yard, a knoll for the mill, rising ground behind."""
+    d = math.hypot(x - MILL[0], z - MILL[1])
+    t = min(1.0, max(0.0, (17.5 - d) / 8))
+    knoll = KNOLL * t * t * (3 - 2 * t)
+    out = max(0.0, abs(x) - 33, -25 - z, z - 25)             # how far outside the worked land
+    wild = min(1.0, out / 4) * (4.0 * fbm2(x, z, 20, seed=8) - (0.6 if z < 0 else 1.6))
+    return round(max(knoll, wild if d > 10 else knoll))
+
+
+def wheat_field(b, cells, stubble):
+    """Rows along x, ripe in patches, two ditches; the part in `stubble` is already cut."""
+    for x, z in cells:
+        if z in (8, 17) and not stubble(x, z):
             b.set(x, 0, z, "water")
-            continue
-        c = crop(x, z)
-        v = hash01(x, 3, z, seed)
-        if c is None:                                      # harvested: stubble
-            b.set(x, 0, z, "farmland[moisture=7]" if v < 0.55 else "coarse_dirt")
-            if v < 0.55 and hash01(x, 4, z, seed) < 0.5:
-                b.set(x, 1, z, "wheat[age=%d]" % (1 + int(v * 4)))
-            continue
-        b.set(x, 0, z, "farmland[moisture=7]")
-        if v > 0.97:
-            continue
-        kind, full = c
-        ripe = 0.62 + 0.55 * value_noise3(x, 8, z, 5.0, seed + 2) + 0.1 * (v - 0.5)
-        b.set(x, 1, z, f"{kind}[age={max(1, min(full, round(full * ripe)))}]")
-    return cells
-
-
-def fields(b, ground):
-    def west(x, z):
-        if z <= 17:
-            return None if x > -18 + 2 * value_noise3(x, 0, z, 4.0, 5) and z > 12 else ("wheat", 7)
-        return ("carrots", 7) if z in (18, 19, 20) else ("potatoes", 7) if z <= 22 else ("beetroots", 3)
-    field(b, -32, 8, -12, 24, west, lambda x, z: z in (12, 21) and not (z == 12 and x in (-21, -20)), 21)
-    b.set(-20, 0, 12, "farmland[moisture=7]")
-    for x, z, h in ((-15, 15, 2), (-14, 15, 1), (-15, 16, 1), (-13, 13, 1)):
-        for y in range(1, h + 1):
-            b.set(x, 0, z, "coarse_dirt"); b.set(x, y, z, f"hay_block[axis={'x' if y == 1 else 'z'}]")
-    props.scarecrow(b, -24, 1, 15, facing="south")
-    props.fence_line(b, [(-11, 7), (-33, 7), (-33, 25), (-11, 25), (-11, 18)], ground, posts=6, worn=0.05, seed=4)
-    props.fence_line(b, [(-11, 7), (-11, 12)], ground, posts=6, worn=0, gates=(), seed=5)
-
-    def south(x, z):
-        if x > 19:
-            return None
-        return ("wheat", 7) if x <= 11 else ("beetroots", 3) if x <= 13 else ("carrots", 7) if x <= 16 else ("potatoes", 7)
-    field(b, 5, 20, 29, 27, south, lambda x, z: z == 23 and x < 20, 31, 4)
-    for i, (x, z) in enumerate(((21, 21), (24, 23), (21, 24), (26, 21), (23, 26), (27, 24), (26, 26), (23, 21))):      # pumpkins and their stems
-        f = ("east", "west", "south", "north")[i % 4]
-        dx, dz = elements.DIRS[f]
-        b.set(x, 0, z, "farmland[moisture=7]")
-        b.set(x, 1, z, f"attached_pumpkin_stem[facing={f}]")
-        b.set(x + dx, 0, z + dz, "coarse_dirt")
-        b.set(x + dx, 1, z + dz, "pumpkin" if i != 3 else "carved_pumpkin[facing=west]")
-        for j, k in ((1, 1), (-1, 1), (1, -1)):
-            if hash01(x + j, i, z + k, 3) < 0.6 and b.get(x + j, 1, z + k) == "minecraft:air":
-                b.set(x + j, 0, z + k, "coarse_dirt"); b.set(x + j, 1, z + k, "oak_leaves[persistent=true]" if i % 2 else "fern")
-    props.scarecrow(b, 12, 1, 21, facing="south")
-
-
-def surroundings(b, ground):
-    nature.trail(b, [(0, 28), (-1, 22), (2, 14), (3, 6), (4, -2), (8, -10)], ground, 4, seed=1)
-    nature.trail(b, [(2, 10), (5, 10), (8, 10)], ground, 5, seed=2)
-    mill_way = [(4, 0), (-3, 0), (-10, -1), (-15, -4), (-17, -7)]
-    nature.trail(b, mill_way, ground, 3, seed=3)
-    nature.trail(b, [(1, 15), (-5, 15), (-12, 15)], ground, 3, seed=4)
-    nature.trail(b, [(5, -5), (10, -6), (14, -5)], ground, 2, seed=5)
-    # steps where the way to the mill climbs
-    for (x, z), y in list(ground.items()):
-        if -20 <= x <= -4 and -8 <= z <= 2 and any(k in b.get(x, y, z) for k in ("dirt_path", "coarse_dirt", "rooted", "gravel")):
-            for f, (dx, dz) in (("north", (0, 1)), ("west", (1, 0))):
-                n = (x + dx, z + dz)
-                if ground.get(n) == y - 1 and "dirt" in b.get(n[0], y - 1, n[1]) or ground.get(n) == y - 1 and "gravel" in b.get(n[0], y - 1, n[1]):
-                    b.set(x, y, z, f"cobblestone_stairs[facing={f},half=bottom]"); b.set(x, y + 1, z, "air")
-                    break
-    # paddock
-    mud = Material([("grass_block", 4), ("coarse_dirt", 2), ("mud", 1), ("rooted_dirt", 1)], scale=4, seed=8)
-    for x in range(15, 28):
-        for z in range(-8, 4):
-            if b.get(x, 0, z) == "minecraft:grass_block" and (x < 25 or z < 4):
-                b.set(x, 0, z, mud if z < 0 else "coarse_dirt")
-    props.fence_line(b, [(14, -1), (14, -9), (28, -9), (28, 4), (25, 4)], ground, posts=4, worn=0.0, gates=((14, -5),), seed=6)
-    b.set(25, 1, -6, "water_cauldron[level=3]"); b.set(26, 1, -6, "water_cauldron[level=3]")
-    b.set(22, 1, -5, "hay_block[axis=x]")
-    # yard
-    props.well(b, 9, 1, -2, seed=3)
-    props.cart(b, 4, 1, 17, facing="north", load="hay", seed=4)
-    props.crates(b, 6, 1, 14, n=4, seed=5)
-    props.lamp_post(b, 0, 1, 3, facing="east")
-    props.lamp_post(b, -12, ground[(-12, -5)] + 1, -5, facing="south", style="lantern", height=3)
-    props.lamp_post(b, -9, 1, 12, facing="west", style="lantern", height=3)
-    props.lamp_post(b, 3, 1, 23, facing="west")
-    props.lamp_post(b, 12, 1, -8, facing="west", style="lantern", height=3)
-    props.woodpile(b, 19, 1, -15, facing="east", kind="oak", length=5, height=2, seed=2)
-    b.set(21, 1, -13, "oak_log[axis=y]")
-    props.bench(b, 15, 1, -11, facing="south")
-    props.flower_bed(b, 3, -11, 5, -11, 0, back="north", seed=4, tall=("rose_bush",))
-    props.flower_bed(b, 11, -11, 13, -11, 0, back="north", seed=7, tall=("lilac",))
-    props.garden_bed(b, 22, -21, 29, -14, 0, seed=8)
-    for x, z in ((-3, -23), (-1, -24)):
-        pass
-    nature.pond(b, -5, 9, 3, ground, depth=2, seed=2)
-    nature.boulders(b, -27, -5, ground, 1.6, 3, seed=5)
-    # orchard behind, between the mill and the house
-    T = lambda x, z, kind, size, seed, **k: nature.tree(b, x, ground[(x, z)] + 1, z, kind, size=size, seed=seed, **k)
-    T(-2, -23, "oak", "small", 31); T(-5, -13, "azalea", "small", 32); T(-5, -18, "oak", "small", 33, leaves=["oak", "flowering_azalea"])
-    for i, x in enumerate((-4, -2)):
-        b.set(x, ground[(x, -26)] + 1, -26, "spruce_slab[type=top]"); b.set(x, ground[(x, -26)] + 2, -26, "beehive[facing=south,honey_level=5]")
-    # frame
-    T(-30, -23, "oak", "large", 41); T(-22, -25, "birch", "medium", 42); T(-32, -14, "birch", "small", 43)
-    T(30, 18, "oak", "medium", 44); T(30, 8, "birch", "medium", 45)
-    T(21, -25, "oak", "small", 47); T(31, -25, "birch", "medium", 48)
-    for i, (x, z, k) in enumerate(((-10, -2, "oak"), (-25, -3, "azalea"), (1, -10, "azalea"), (20, -11, "oak"), (7, 17, "oak"), (-9, 5, "oak"), (27, 8, "oak"))):
-        nature.bush(b, x, ground[(x, z)] + 1, z, 1, seed=50 + i, kind=k)
-    nature.undergrowth(b, ground, 0.13, seed=7)
-    for x0, z0, x1, z1 in ((-34, 6, -10, 26), (4, 19, 30, 28), (13, -10, 29, 5)):      # keep the fences and crops clear
-        for x in range(x0, x1 + 1):
-            for z in range(z0, z1 + 1):
-                y = ground.get((x, z), 0)
-                if "oak_leaves" in b.get(x, y + 1, z) and "leaves" not in b.get(x, y + 2, z) and hash01(x, 7, z, 3) < 0.85:
-                    b.set(x, y + 1, z, "short_grass" if b.get(x, y, z).startswith("minecraft:grass") else "air")
+        elif stubble(x, z):
+            b.set(x, 0, z, Material([("coarse_dirt", 3), ("rooted_dirt", 1), ("dirt_path", 1)], seed=2) if z % 3 else "packed_mud")
+        else:
+            b.set(x, 0, z, "farmland[moisture=7]")
+            ripe = value_noise3(x, 0, z, 7.0, 6)
+            if hash01(x, 3, z, 1) > 0.03:
+                b.set(x, 1, z, f"wheat[age={7 if ripe > 0.2 else 6}]")
 
 
 def make_windmill_farm():
     b = Build("windmill_farm")
-    ground = nature.terrain(b, X0, Z0, X1, Z1, 0, 1, heightmap=height)
-    b.fill(X0, -6, Z0, X1, -5, Z1, "stone")
-    for (x, z), y in ground.items():
-        for yy in range(-5, y - 3):
-            b.set(x, yy, z, "stone")
-    mill(b); house(b); barn(b)
-    fields(b, ground)
-    paint.weather(b, "white_wool", ["calcite", "calcite", "calcite", "white_concrete", "smooth_stone"], box=(MX - 6, 4, MZ - 6, MX + 6, 25, MZ + 5), reach=5, seed=3)
-    paint.weather(b, "gray_wool", ["stone", "andesite", "cobblestone", "mossy_cobblestone"], reach=3, seed=4)
-    surroundings(b, ground)
-    from mcbuild.connect import is_full
-    for (x, y, z), st in list(b.blocks.items()):       # a path turns to dirt under a full block
-        if "dirt_path" in st and (is_full(b.get(x, y + 1, z)) or "grindstone" in b.get(x, y + 1, z)):
-            b.set(x, y, z, "coarse_dirt")
-    physics.mend(b)                                          # nothing that the game would drop
+    ground = nature.terrain(b, -38, -32, 40, 30, 0, 5, heightmap=land)
+    b.paste(make_barn().mirrored("x"), BARN[0] + 5, 0, BARN[1])      # its lean-to opens on the paddock
+    b.paste(make_mill(), MILL[0], KNOLL, MILL[1])
+
+    # trails: from the south between the fields, to the barn, up to the mill
+    nature.trail(b, [(-4, 30), (-5, 20), (-3, 8), YARD], ground, 3, seed=1)
+    nature.trail(b, [YARD, (-10, -4), (-17, -5), (-17, -7)], ground, 4, seed=2)
+    nature.trail(b, [YARD, (3, -4), (9, -8), (13, -13)], ground, 3, seed=3)
+    nature.trail(b, [(-17, -5), (-27, -4), (-38, -1)], ground, 3, seed=4)
+    nature.trail(b, [(5, -4), (14, 2), (23, 7)], ground, 2, seed=9)
+
+    for x in range(4, 13):                                   # steps where the mill path climbs
+        for z in range(-16, -2):
+            y = ground[(x, z)]
+            if "path" in b.get(x, y, z) and ground[(x + 1, z)] == y + 1 and b.get(x, y + 1, z) == "minecraft:air":
+                b.set(x, y, z, "dirt")
+                b.set(x, y + 1, z, "cobblestone_stairs[facing=east]")
+
+    # fields
+    def corner(x, z, box):                                   # worn, rounded corners
+        x0, z0, x1, z1 = box
+        return min(x - x0, x1 - x) + min(z - z0, z1 - z) < 2
+    west = (-32, 4, -10, 23)
+    wheat_field(b, [(x, z) for x in range(west[0], west[2] + 1) for z in range(west[1], west[3] + 1) if not corner(x, z, west)],
+                lambda x, z: x + 1.2 * math.sin(z) > -17 and z > 12)
+    props.fence_line(b, [(-33, 3), (-8, 3), (-8, 24), (-33, 24), (-33, 3)], ground, gates=[(-8, 19), (-8, 20), (-18, 3)], worn=0.05, seed=2)
+    for x, z, axis in ((-15, 15, "x"), (-12, 20, "z")):      # round bales
+        b.fill(x, 1, z, x + 1, 2, z + 1, f"hay_block[axis={axis}]")
+    b.set(-13, 1, 14, "hay_block[axis=z]")
+    b.set(-16, 1, 21, "hay_block[axis=x]")
+    props.scarecrow(b, -24, 1, 12, "south")
+    strips = ("carrots", "potatoes", "beetroots", "wheat")
+    for x in range(1, 16):                                   # strips of vegetables, rows along z
+        for z in range(4, 25):
+            if corner(x, z, (1, 4, 15, 24)):
+                continue
+            if x in (4, 12):
+                b.set(x, 0, z, "water")
+            elif x == 8:
+                b.set(x, 0, z, Material([("dirt_path", 3), ("coarse_dirt", 1)], seed=7))
+            else:
+                crop = strips[(x > 4) + (x > 8) + (x > 12)]
+                age = 3 if crop == "beetroots" else 7
+                b.set(x, 0, z, "farmland[moisture=7]")
+                young = z > 15 and crop != "carrots"
+                if hash01(x, 4, z, 2) > 0.05:
+                    b.set(x, 1, z, f"{crop}[age={max(1, round(age * (0.45 if young else 0.9 + 0.1 * hash01(x, 5, z, 3))))}]")
+    for z in (9, 18):                                        # planks over the ditches
+        for x in (4, 12):
+            b.set(x, 1, z, "spruce_slab[type=bottom]")
+    for x in range(21, 34):                                  # pumpkins and melons on both sides of a ditch
+        for z in range(8, 18):
+            if corner(x, z, (21, 8, 33, 17)):
+                continue
+            kind = "pumpkin" if x < 27 else "melon"
+            if x == 27:
+                b.set(x, 0, z, "water")
+            elif (z - 8) % 3 == 1:
+                b.set(x, 0, z, "farmland[moisture=7]")
+                b.set(x, 1, z, f"{kind}_stem[age={4 + int(4 * hash01(x, 1, z, 4))}]")
+            else:
+                b.set(x, 0, z, Material([("coarse_dirt", 2), ("rooted_dirt", 1)], seed=12))
+                if hash01(x, 2, z, 7) < 0.27:
+                    b.set(x, 1, z, kind)
+
+    # paddock between the barn and the knoll
+    props.fence_line(b, [(-5, -9), (4, -9), (4, -23), (-5, -23)], ground, gates=[(-3, -9), (-2, -9)], worn=0.0, seed=5)
+    b.fill(1, 1, -22, 3, 1, -22, "water_cauldron[level=3]")
+    b.fill(-3, 1, -21, -2, 1, -20, "hay_block[axis=y]")
+    b.set(-3, 2, -21, "hay_block[axis=x]")
+
+    # life, where the work is
+    props.well(b, -1, 1, -5, seed=1)
+    props.cart(b, -25, 1, -5, "east", load="hay", seed=3)
+    props.crates(b, -11, 1, -6, 5, seed=4)
+    props.woodpile(b, -24, 1, -22, "west", "oak", 5, 2, seed=2)
+    props.crates(b, -9, 1, -13, 5, seed=8)
+    b.fill(-9, 1, -20, -9, 2, -16, "hay_block[axis=x]")
+    b.fill(-8, 1, -19, -8, 1, -17, "hay_block[axis=z]")
+    props.cart(b, 12, KNOLL + 1, -18, "south", load="barrels", seed=6)
+    props.bench(b, 22, KNOLL + 1, -4, "south", "dark_oak", 2)
+    for x, z, f in ((-8, 0, "east"), (6, -8, "south"), (-7, 26, "east"), (-30, -6, "south")):
+        props.lamp_post(b, x, ground[(x, z)] + 1, z, "hanging", facing=f)
+
+    nature.pond(b, 27, 24, 5, ground, depth=2, seed=4)
+    nature.boulders(b, 34, -2, ground, 2.2, 4, seed=3)
+    nature.boulders(b, 12, 0, ground, 1.5, 3, seed=6)
+    for i, (x, z, kind, size) in enumerate(((-33, -27, "oak", "large"), (-7, -28, "oak", "medium"), (36, 22, "willow", "small"), (37, 4, "birch", "medium"),
+                                            (4, -28, "birch", "medium"), (-36, 8, "oak", "small"))):
+        nature.tree(b, x, ground[(x, z)] + 1, z, kind, size=size, seed=20 + i)
+    keep = {(x, z) for x, z in ground if z > -26 and x < 35 or z > 10}
+    nature.woods(b, ground, ("oak", "birch"), 0.5, ("small", "medium", "small"), keep=keep, seed=6)
+    for i, (x, z) in enumerate(((-9, -7), (-30, -8), (13, -5), (29, -8), (17, 22))):
+        nature.bush(b, x, ground[(x, z)] + 1, z, 1, seed=i, kind=("oak", "azalea", "flowering_azalea")[i % 3])
+    nature.undergrowth(b, ground, 0.16, seed=5, keep={(-17, -7), (-18, -7), (-16, -7), (13, -13), (12, -13)})
     light.brighten(b)                                        # no dark corner for monsters
+    physics.mend(b)                                          # nothing that the game would drop
     return b
 
 

@@ -18,7 +18,7 @@ def palette():
     return {
         "foundation": Material([("cobblestone", 3), ("stone", 1), ("andesite", 1)], seed=1,
                                gradient=(0, 2, [("mossy_cobblestone", 2), ("cobblestone", 1)])),
-        "wall": Material([("calcite", 5), ("white_concrete", 2)], scale=2.0, seed=2),
+        "wall": "calcite",
         "stone_wall": Material([("stone_bricks", 6), ("cracked_stone_bricks", 1), ("stone", 1)], seed=3,
                                gradient=(0, 4, [("mossy_stone_bricks", 2), ("mossy_cobblestone", 1)])),
         "frame": "dark_oak_log[axis=y]",

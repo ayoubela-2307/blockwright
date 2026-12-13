@@ -19,7 +19,7 @@ Do: frame, recess, trim. Don't: a 9×5 rectangle of one block with holes for win
 ```python
 from mcbuild import Build, Material, elements
 b = Build("depth")
-b.walls(1, 0, 1, 9, 4, 7, Material([("calcite", 4), ("white_concrete", 1)]))   # infill, set back
+b.walls(1, 0, 1, 9, 4, 7, "calcite")   # infill, set back
 for x in (0, 5, 10):                                                              # frame in front
     elements.beam(b, (x, 0, 0), (x, 4, 0), "dark_oak")
 elements.beam(b, (0, 5, 0), (10, 5, 0), "dark_oak")
@@ -47,7 +47,7 @@ age a wall.
 from mcbuild import Material
 stone_wall = Material([("stone_bricks", 6), ("cracked_stone_bricks", 1), ("andesite", 1)], seed=3,
                       gradient=(0, 4, [("mossy_stone_bricks", 2), ("mossy_cobblestone", 1)]))
-plaster = Material([("calcite", 5), ("white_concrete", 2)], scale=2.0)
+plaster = "calcite"       # between timbers keep it plain: flat white_concrete among it looks like window panes
 roof = Material([("dark_oak_planks", 4), ("spruce_planks", 1)])
 ```
 

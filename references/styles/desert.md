@@ -28,6 +28,9 @@ def palette():
 
 ## Shapes and roofs
 
+- **Stepped terraces, wind tower, awnings, parapets, slender date palms, a garden in the sand:** read `examples/gallery/desert_house.py`. Sand grows
+  nothing by itself (`nature.undergrowth` needs soil): dead bushes and cacti by hand, green only round the water.
+
 - Stacked boxes of different heights, each roof the terrace of the next; one tower rises above.
 - **Flat roofs with a parapet:** one block high, lower in places, corners raised. `lint` reports `flat_roof`: expected here if the terrace is furnished.
 - Narrow streets, courtyards with a pool, outside stairs from terrace to terrace.

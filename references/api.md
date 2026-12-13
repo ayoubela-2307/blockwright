@@ -265,7 +265,7 @@ Command line: `mcbuild live open FILE [--copy-to FOLDER]`, `status [--all] [--ke
 ## Rendering and files
 
 `render.render(build, path, view='sw', scale=8, pack=None, cut=None, background=(0, 0, 0, 0), chain=None)` — one PNG. Views: `sw, se, ne, nw` (3/4), `south, east, north, west`, `top`.
-`render.floors(build, path, levels, area=None, pack=None, cell=0)` — look inside: one picture per storey with its ceiling off; `cell`: width of one picture in pixels (900 to check furniture; never more than 16 pixels a block, so a small room stays small: for those use `render.render(render.crop(...), scale=30)`); `levels`: the y of each floor; `area=(x0, z0, x1, z1)`: the building without its garden. **Use it to check every furnished build.**
+`render.floors(build, path, levels, area=None, pack=None, cell=0)` — look inside: one picture per storey with its ceiling off; `cell`: width of one picture in pixels (900 to check furniture; never more than 16 pixels a block, so a small room stays small: for those use `render.render(render.crop(...), scale=30)`); `levels`: the y of each floor, the block people stand on (not the air above it); `area=(x0, z0, x1, z1)`: the building without its garden. **Use it to check every furnished build.**
 `render.crop(build, area)` — that part alone, to render a close-up (`finish(..., area=...)` adds one).
 `render.render_set(build, out_dir, views=('sw', 'ne'), scale=8, pack=None, cut=None)`
 `render.sheet(builds, path, columns=4, cell=420, view='sw', pack=None, cut=None, background=(232, 236, 240, 255))` — several builds side by side in one picture.

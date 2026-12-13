@@ -92,7 +92,7 @@ result = finish(b, "cabin")              # ~/Gablecraft/cabin.* + previews/ + li
    [references/critique-checklist.md](references/critique-checklist.md). Use
    `finish(..., area=(x0, z0, x1, z1))` for a close-up without the grounds, `render.floors(b, "floors.png", [1, 7], area=...)` to look into
    every storey (the list holds the y of each floor; `cell=900` for a closer look; a bare file name lands in the current folder), and side views (`views=("south",)`) at scale 12+ to see doors and frames as a player would.
-   The two default views may both miss the front: add the view of the side with the door, at `scale=12`. For a big build
+   The two default views may both miss the front: add the view of the side with the door, at `scale=12`. A scene of 80 blocks takes one to three minutes to render: run it in the background. For a big build
    look at each part alone: `render.render(render.crop(b, (x0, z0, x1, z1)), "keep.png", view="sw", scale=12)`.
    **What the lint calls `fix` is a bug in the game; `consider` is advice about looks.**
 5. **Fix and re-run** at least once. Stop when the checklist passes, not when the script runs.

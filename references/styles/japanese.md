@@ -47,6 +47,9 @@ def palette():
 - **Pagoda:** each storey 2 blocks narrower than the one below, its roof a skirt 3 blocks deep around the walls (not a closed `hip`), corners raised
   *and* pushed out one block so that the upturn shows from the front. Read `examples/gallery/japanese_pagoda.py`.
 
+- **House with a garden:** shoji from birch doors and trapdoors, veranda, walled garden with a roofed gate, raked gravel, tea house: read
+  `examples/gallery/japanese_house.py`. Dig one `nature.pond` per garden: two that overlap give two water levels.
+
 ## Avoid
 
 - Steep 45° gable roofs without overhang (that is medieval); cobblestone; glass walls.
