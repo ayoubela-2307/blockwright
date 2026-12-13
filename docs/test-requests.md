@@ -13,6 +13,16 @@ trigger it. Scripts: `examples/gallery/`; renders: `docs/gallery/`.
 | 6 | vague | A giant tree. | direct | `giant_tree.py` |
 | 7 | vague | A castle on a hill. | subagent (4 parts) | `castle_on_hill.py` |
 | 8 | vague | A cozy modern house. | direct | `modern_house.py` |
+| 9 | vague | A cottage in the woods. | direct | `forest_cottage.py` |
+| 10 | vague | A medieval tavern with rooms upstairs. | direct | `coaching_inn.py` |
+
+Built by Claudes that had never seen the project, with the published skill only:
+
+| # | Kind | Request | Script |
+|---|---|---|---|
+| 11 | vague | A small farm with a windmill, a barn and fields. | `windmill_farm.py` |
+| 12 | vague | A wizard's tower at the edge of a cliff with a river below, something impressive. | `wizard_cliff.py` |
+| 13 | precise | A Parisian corner building with a cafe on the ground floor. | `paris_corner.py` |
 
 Run one with `python examples/gallery/<script>` (outputs go to `out/gallery/`).
 Set `BLOCKWRIGHT_PACK` to a resource pack or a client jar to render them with other textures than the bundled ones.

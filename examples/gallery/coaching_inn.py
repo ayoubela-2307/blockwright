@@ -51,6 +51,12 @@ def make_coaching_inn():
                 if (x - tx) ** 2 + (z - tz) ** 2 < 8:
                     b.set(x, y, z, "air")
     elements.spiral_stairs(b, tx, tz, 2, 7, 2, "spruce", core="dark_oak_log[axis=y]", arrive="north")
+    for x in range(tx - 3, tx + 4):                               # its head in timber
+        for z in range(tz - 3, tz + 4):
+            for y in range(12, 16):
+                if b.get(x, y, z) != "minecraft:air" and (x - tx) ** 2 + (z - tz) ** 2 >= 8:
+                    post = abs(x - tx) == abs(z - tz) or 0 in (x - tx, z - tz)
+                    b.set(x, y, z, "dark_oak_planks" if y in (12, 15) else "dark_oak_log[axis=y]" if post else plaster)
     roofs.spire(b, tx, tz, 16, 3.3, "deepslate_tiles", height=10, tip="lightning_rod")
     for y in (2, 8):
         b.fill(tx, y, 8, tx, y + 1, tz - 3, "air")
@@ -103,7 +109,7 @@ def make_coaching_inn():
     nature.overgrow(b, box=((-1, 1, -1), (22, 9, 21)), amount=0.14, seed=6)
     nature.bush(b, 23, 1, 2, 1, seed=1, kind="flowering_azalea")
     nature.bush(b, 23, 1, 19, 1, seed=2)
-    keep = {(x, z) for x, z in ground if x < 26 and -12 < z < 27}
+    keep = {(x, z) for x, z in ground if x < 26 and z < 28}
     nature.tree(b, 28, ground[(28, 8)] + 1, 8, "oak", size="large", seed=4)
     nature.woods(b, ground, ("oak", "birch"), 0.35, ("small", "medium"), keep=keep, clearings=0.2, seed=6)
     nature.undergrowth(b, ground, 0.14, seed=7)

@@ -89,8 +89,9 @@ result = finish(b, "cabin")              # ~/Blockwright/cabin.* + previews/ + l
 4. **Run it, then critique the renders.** Open both PNGs (`previews/<name>_sw.png`,
    `previews/<name>_ne.png`), read the lint lines, and go through
    [references/critique-checklist.md](references/critique-checklist.md). Use
-   `finish(..., area=(x0, z0, x1, z1))` for a close-up without the grounds, `render.floors(b, "floors.png", [1, 6],
-   area=...)` to look into every storey, and side views (`views=("south",)`) at scale 12+ to see doors and frames as a player would.
+   `finish(..., area=(x0, z0, x1, z1))` for a close-up without the grounds, `render.floors(b, "floors.png", [1, 7], area=...)` to look into
+   every storey (the list holds the y of each floor; a bare file name lands in the current folder), and side views (`views=("south",)`) at scale 12+ to see doors and frames as a player would.
+   The two default views may both miss the front: add the view of the side with the door, at `scale=12`.
    **Treat `unreachable`, `door_blocked` and `would_drop` as bugs**, the rest of the lint as advice.
 5. **Fix and re-run** at least once. Stop when the checklist passes, not when the script runs.
 6. **Hand over the schematic itself** (send the file if you can, and give its path), the renders,

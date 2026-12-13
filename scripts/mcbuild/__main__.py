@@ -34,6 +34,8 @@ def cmd_doc(args):
     import inspect
     for name in args.names:
         module, _, what = name.partition(".")
+        if not what and module in ("finish", "Material", "Build", "render", "floors", "crop", "sheet"):     # said without their module
+            module, what = {"finish": "workflow", "Material": "material", "Build": "build"}.get(module, "render"), module
         try:
             mod = importlib.import_module("mcbuild." + module)
         except ImportError:
@@ -63,6 +65,7 @@ def cmd_new(args):
     name = os.path.splitext(os.path.basename(args.out))[0]
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8", newline="\n") as f:
+        code = re.sub(r'Build\("\w+"\)', f'Build("{name}")', code, count=1)
         f.write(f'import sys\n\nsys.path.insert(0, r"{os.path.dirname(here)}")\n' + code.rstrip() +
                 f'\n\n\nif __name__ == "__main__":\n    from mcbuild import finish\n    finish(build(), "{name}")\n')
     print(args.out)

@@ -76,6 +76,12 @@ def build(main=(0, 0, 20, 9), wing=(11, 0, 20, 19), storeys=2, palette=None, tow
                     b.fill(x, 2, z, x, eaves + 3, z, "air")
         elements.spiral_stairs(b, tx, tz, 2, last, 2, p["floor"].removesuffix("_planks"), core=f"{wood}_log[axis=y]",
                                 arrive="north", landings=[2 + 5 * s for s in range(1, storeys - 1)])
+        for x in range(tx - 3, tx + 4):                              # its head in timber: lighter than stone to the top
+            for z in range(tz - 3, tz + 4):
+                for y in range(eaves, eaves + 4):
+                    if b.get(x, y, z) != "minecraft:air" and (x - tx) ** 2 + (z - tz) ** 2 >= 8:
+                        edge = y in (eaves, eaves + 3) or abs(x - tx) == abs(z - tz) or 0 in (x - tx, z - tz)
+                        b.set(x, y, z, f"{wood}_planks" if y in (eaves, eaves + 3) else f"{wood}_log[axis=y]" if edge else p["wall"])
         roofs.spire(b, tx, tz, eaves + 4, 3.3, p["spire"], height=10, tip="lightning_rod")
         for s in range(storeys):                                     # a way through both walls on each floor
             y = 2 if s == 0 else 3 + 5 * s
@@ -114,7 +120,10 @@ def build(main=(0, 0, 20, 9), wing=(11, 0, 20, 19), storeys=2, palette=None, tow
     props.cart(b, x0 - 4, ground[(x0 - 4, zb - 1)] + 1, zb - 1, "south", load="barrels", seed=seed)
     b.fill(x0 + 3, 6, az0 - 1, x0 + 3, 6, az0 - 2, f"{wood}_fence")
     b.set(x0 + 3, 5, az0 - 2, "red_wall_banner[facing=east]")
-    clear = {(x, z) for x, z in ground if x0 - 6 < x < x1 + 5 and z < z1 + 3}
+    for i, part in ((-1, "[facing=south,half=top]"), (0, "[facing=south,half=top]"), (1, "[facing=south,half=top]")):   # an awning over the door
+        if b.get(gx + i, 5, gz) == "minecraft:air":
+            b.set(gx + i, 5, gz, f"{p['roof_family']}_stairs{part}")
+    clear = {(x, z) for x, z in ground if x < x1 + 5 and z < z1 + 6}                      # nothing between the house and its visitors
     nature.woods(b, ground, ("oak", "birch"), 0.35, ("small", "medium"), keep=clear, seed=seed + 6)
     nature.undergrowth(b, ground, 0.14, seed=seed + 7, keep={(gx + i, gz + j) for i in (-1, 0, 1) for j in (-1, 0, 1)})
     return b
@@ -133,5 +142,5 @@ def build(main=(0, 0, 20, 9), wing=(11, 0, 20, 19), storeys=2, palette=None, tow
 
 - Wings of the same size: one must dominate. Same ridge height everywhere: raise or lower one (`plans.roof` takes a `y` per wing).
 - Dormers in a valley, or so close that their roofs touch: one per 6 blocks of eaves.
-- Trees in front of the facade: keep the side of the door open.
+- Trees in front of the facade: keep the side of the door open, and look at the front (`views=("sw", "ne", "north")`).
 - Rooms that nobody can reach: `finish` reports them as `unreachable`. Fix the stairs or the furniture, do not ignore it.
