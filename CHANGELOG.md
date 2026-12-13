@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.2 (2026-12-13)
 
 - **License:** Apache 2.0 with the Commons Clause instead of MIT: whoever shares the code or a version of it keeps the credit (`NOTICE`), and nobody may sell it. What you build with the skill is yours.
 
