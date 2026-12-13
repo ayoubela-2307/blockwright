@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **License:** Apache 2.0 instead of MIT: whoever shares the code or a version of it keeps the credit (`NOTICE`). What you build with the skill is yours.
+
 ## 0.8.1 (2026-12-13)
 
 - **The whole gallery is new:** the same seventeen requests, each given to a Claude that had never seen the project, with only the skill and without the example of its own request.

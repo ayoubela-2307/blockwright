@@ -169,7 +169,10 @@ Once called Blockwright, like some thirty other projects. Three of them gave goo
 
 ## Licences
 
-- **Code and documentation:** MIT, see [LICENSE](LICENSE).
+- **Code and documentation:** © 2026 Ayoubela2307, under the [Apache License 2.0](LICENSE). You may use, change and share them, also
+  commercially, **if you credit the author**: keep the [NOTICE](NOTICE) file and the license, and say what you changed. Versions up
+  to 0.8.1 were under MIT.
+- **What you build with it is yours:** schematics and pictures you make need no credit.
 - **Textures:** Pixel Perfection Fidelity by SourAlien, based on Pixel Perfection by XSSheep,
   CC BY-SA 4.0; see [textures/default/ATTRIBUTION.md](textures/default/ATTRIBUTION.md).
 - No files from Minecraft or Mojang are included; the pictures above show the game's textures, which belong to
