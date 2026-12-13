@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blockwright</title>
+<title>Gablecraft</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1l7 3.5v7L8 15l-7-3.5v-7z' fill='%23d97757'/%3E%3Cpath d='M8 8l7-3.5v7L8 15z' fill='%239c4a30'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/style.css">
 </head>
@@ -51,7 +51,17 @@
       <button data-act="remove" data-text="doRemove"></button>
       <button data-act="clear" data-text="doClear"></button>
     </div>
+    <div class="actions" id="opinions" hidden>
+      <button id="toChange" data-text="toChange" data-tip="toChangeTip"></button>
+      <button id="likeIt" data-text="likeIt" data-tip="likeTip"></button>
+    </div>
+    <form id="pinForm" hidden><input id="pinText" type="text" maxlength="2000" autocomplete="off"><button class="main" data-text="add"></button></form>
     <button id="before" class="link" data-text="before" data-tip="beforeTip" hidden></button>
+  </section>
+  <section id="pinned" hidden>
+    <h2 data-text="pins"></h2>
+    <ul id="pinList"></ul>
+    <button id="doPins" class="main" data-text="doPins"></button>
   </section>
   <section id="journal">
     <h2 data-text="journal"></h2>
@@ -69,6 +79,7 @@
   <button data-key="ShiftLeft" data-tip="down" style="grid-area: n"><svg viewBox="0 0 16 16"><path d="M8 3v10M4 9l4 4 4-4"/></svg></button>
 </div>
 
+<div id="flags"></div>
 <div id="handles"></div>
 <footer class="hotbar" id="hotbar"></footer>
 <div id="tip" role="status"></div>

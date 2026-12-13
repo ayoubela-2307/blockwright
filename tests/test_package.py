@@ -18,12 +18,12 @@ class PackageTests(unittest.TestCase):
             self.assertLessEqual(os.path.getsize(out), 5 * 1024 * 1024)
             with zipfile.ZipFile(out) as z:
                 names = z.namelist()
-            for must in ("blockwright/SKILL.md", "blockwright/LICENSE",
-                         "blockwright/scripts/mcbuild/__init__.py", "blockwright/references/api.md", "blockwright/examples/gallery/windmill_farm.py",
-                         "blockwright/textures/default/LICENSE.md", "blockwright/textures/fallback_colors.json"):
+            for must in ("gablecraft/SKILL.md", "gablecraft/LICENSE",
+                         "gablecraft/scripts/mcbuild/__init__.py", "gablecraft/references/api.md", "gablecraft/examples/gallery/windmill_farm.py",
+                         "gablecraft/textures/default/LICENSE.md", "gablecraft/textures/fallback_colors.json"):
                 self.assertIn(must, names)
             for n in names:
-                self.assertTrue(n.startswith("blockwright/"), n)
+                self.assertTrue(n.startswith("gablecraft/"), n)
                 parts = n.split("/")
                 self.assertFalse(set(parts[1:2]) & {"tests", "docs", "out", "dist", "tools",
                                                     ".superpowers", "sortie", ".git"}, n)

@@ -23,7 +23,7 @@ NOT_FULL_MARKERS = (
     "flower", "sapling", "pot", "lever", "fern", "bush", "_grass", "seagrass",
     "scaffolding", "cake", "anvil", "bell", "campfire", "lectern", "hopper",
     "_rod", "_plate", "dripleaf", "cobweb", "string", "repeater",
-    "comparator", "redstone_wire", "farmland", "dirt_path", "cauldron", "_glass_pane", "_chain",
+    "comparator", "redstone_wire", "farmland", "dirt_path", "_shelf", "cauldron", "_glass_pane", "_chain",
 )
 NOT_FULL_IDS = {"minecraft:air", "minecraft:cave_air", "minecraft:void_air",
                 "minecraft:water", "minecraft:lava", "minecraft:short_grass",
@@ -220,6 +220,11 @@ def finalize(build: Build) -> Build:
         new = _connected(src, pos, state)
         if new is not None:
             out[pos] = new
+    for pos, state in src.items():                   # a path or a field under a full block is dirt
+        if state.startswith(("minecraft:dirt_path", "minecraft:farmland")):
+            above = out.get((pos[0], pos[1] + 1, pos[2]), AIR)
+            if above != AIR and is_full(above):
+                out[pos] = "minecraft:dirt"
     _add_missing_halves(out, src)
     result = build.copy()
     result.blocks = out

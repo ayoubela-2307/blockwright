@@ -2,7 +2,7 @@
 deepslate-tile roofs with upturned eaves." Direct mode, following references/styles/japanese.md
 (no recipe: built from the toolkit)."""
 from _common import run, style_palette
-from mcbuild import Build, Material, nature
+from mcbuild import Build, Material, light, nature, physics
 from mcbuild.families import family
 
 TILE = family("deepslate_tile")
@@ -124,6 +124,8 @@ def make_japanese_pagoda():
     nature.tree(b, 12, ground[(12, 9)] + 1, 9, kind="cherry", seed=2)
     nature.pond(b, 11, -11, 3, ground, seed=3)
     nature.bush(b, -11, ground[(-11, 10)] + 1, 10, seed=5, kind="azalea")
+    physics.mend(b)                                          # nothing that the game would drop
+    light.brighten(b)                                        # no dark corner for monsters
     return b
 
 

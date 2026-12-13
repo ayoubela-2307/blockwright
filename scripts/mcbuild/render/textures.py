@@ -6,6 +6,7 @@ import warnings
 import zipfile
 from typing import Dict, Optional, Tuple
 
+from ..env import variable
 from .png import read_png
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -163,10 +164,10 @@ def _names(name: str):
 
 
 def default_pack() -> Optional[str]:
-    """The textures used when a call gives no pack: the BLOCKWRIGHT_PACK variable, else the
+    """The textures used when a call gives no pack: the GABLECRAFT_PACK variable, else the
     user's choice (set_default_pack), else None for the bundled pack."""
     from ..settings import get
-    path = os.environ.get("BLOCKWRIGHT_PACK") or get("pack")
+    path = variable("PACK") or get("pack")
     return None if not path or path == BUNDLED else path
 
 

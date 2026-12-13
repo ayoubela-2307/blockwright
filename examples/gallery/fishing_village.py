@@ -13,7 +13,7 @@ import importlib.util
 import os
 
 from _common import run
-from mcbuild import Build, Material, nature
+from mcbuild import Build, Material, light, nature, physics
 
 PARTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "parts")
 LAND, WATER = 2, 0
@@ -106,6 +106,8 @@ def make_fishing_village():
     for i, (x, z) in enumerate(((12, 44), (14, 46), (45, 43), (48, 48), (5, 50), (50, 51))):
         if b.get(x, WATER, z) == "minecraft:water":
             b.set(x, WATER + 1, z, "lily_pad")
+    physics.mend(b)                                          # nothing that the game would drop
+    light.brighten(b)                                        # no dark corner for monsters
     return b
 
 

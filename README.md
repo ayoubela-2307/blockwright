@@ -1,4 +1,4 @@
-# Blockwright
+# Gablecraft
 
 **A Claude skill that designs and builds beautiful Minecraft structures.** Ask for "a 15×11
 two-storey medieval house" or just "a castle on a hill": Claude plans the build, writes it
@@ -58,14 +58,14 @@ and [Claude Code](https://code.claude.com/docs/en/setup).
 
 **claude.ai, free plan included**
 
-1. Download `blockwright-skill.zip` from the [latest release](https://github.com/ayoubela-2307/blockwright/releases/latest).
+1. Download `gablecraft-skill.zip` from the [latest release](https://github.com/ayoubela-2307/gablecraft/releases/latest).
 2. In *Settings → Capabilities*, turn on code execution and file creation.
 3. In [*Customize → Skills*](https://claude.ai/customize/skills), add a skill and upload the zip.
 
 **Claude Code**
 
 ```bash
-git clone https://github.com/ayoubela-2307/blockwright ~/.claude/skills/blockwright
+git clone https://github.com/ayoubela-2307/gablecraft ~/.claude/skills/gablecraft
 ```
 
 ## Use
@@ -85,6 +85,13 @@ For anything bigger than one building, Claude offers two ways to work and recomm
 
 Every build comes with renders (`_sw.png`, `_ne.png`) that Claude checks before showing you.
 
+### For survival
+
+- **No monsters inside:** every indoor corner is lit, attics and cellars too; the skill checks it with the game's own light rules.
+- **Nothing falls apart:** lanterns, sand, flowers and water are checked before you paste.
+- **Only the blocks you have:** give a list ("oak planks 5 stacks, cobblestone, all wool…") and the build is made with it.
+- **After a picture:** give a photo or a drawing; the outline of the build is compared with it and corrected.
+
 ### In game
 
 - **`.schem`**: put it in `config/worldedit/schematics/` (WorldEdit or FAWE), then `//schem load <name>` and `//paste`.
@@ -102,7 +109,8 @@ Files target the latest Minecraft Java by default; ask for an older version (e.g
 Ask Claude to open the build in 3D. A page in your browser shows it with your textures: turn around
 it, look inside layer by layer, select, place, break or replace blocks. Claude sees your selection
 and each of your changes, and what you ask in the chat appears in the page at once. Claude can also select
-blocks for you, and you adjust its selection with arrows before saying what to do. The chat with Claude sits beside
+blocks for you, and you adjust its selection with arrows before saying what to do. Leave notes on places ("to change",
+"I like it"), and have them done together. The chat with Claude sits beside
 the build, so you never leave the page; hide it when you want room. Undo, redo and
 saving are there too, and your original file is never overwritten. Everything stays on your computer.
 
@@ -121,6 +129,9 @@ python scripts/mcbuild render  build.schem --views sw,ne --pack MyPack.zip
 python scripts/mcbuild convert build.schem build.litematic
 python scripts/mcbuild info    build.litematic
 python scripts/mcbuild lint    build.nbt
+python scripts/mcbuild materials build.litematic --have my_blocks.txt
+python scripts/mcbuild light   build.litematic lit.litematic
+python scripts/mcbuild compare build.litematic photo.jpg --view south --out likeness.png
 python scripts/mcbuild live open build.litematic
 python scripts/mcbuild setup
 ```
@@ -147,6 +158,13 @@ python -m unittest discover -s tests
 
 Every code snippet in `SKILL.md` and `references/` is executed by the tests, so documentation
 cannot drift from the code.
+
+## Thanks
+
+Once called Blockwright, like some thirty other projects. Three of them gave good ideas, written anew here:
+[JHVIW/blockwright](https://github.com/JHVIW/blockwright) (light against monsters, contrast between roof and walls, building with one's own blocks),
+[AIKUSAN/blockwright-mcp](https://github.com/AIKUSAN/blockwright-mcp) (comparing outlines with a picture) and
+[gildaltar/Blockwright](https://github.com/gildaltar/Blockwright) (notes on places).
 
 ## Licences
 

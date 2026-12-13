@@ -121,7 +121,7 @@ class Handler(BaseHTTPRequestHandler):
         if origin and origin not in {f"http://{h}" for h in ours}:
             return False
         # A page from elsewhere cannot add this header without our permission.
-        return self.command == "GET" or self.headers.get("X-Blockwright") == "1"
+        return self.command == "GET" or self.headers.get("X-Gablecraft") == "1"
 
     def _send(self, status: int, body, kind: str = "application/json") -> None:
         data = body if isinstance(body, bytes) else json.dumps(body, separators=(",", ":")).encode()
@@ -218,6 +218,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def post_select(self, session, ask, author):
         session.select(ask["cells"], author, str(ask.get("label", ""))[:200], str(ask.get("page", ""))[:40])
+
+    def post_pin(self, session, ask, author):
+        return session.pin(str(ask["kind"]), str(ask.get("text", "")), ask.get("cells"))
+
+    def post_settle(self, session, ask, author):
+        return session.settle(ask["id"], str(ask.get("answer", "")), bool(ask.get("done", True)))
+
+    def post_unpin(self, session, ask, author):
+        session.unpin(ask["id"])
 
     def post_undo(self, session, ask, author):
         return {"done": session.undo(author)}

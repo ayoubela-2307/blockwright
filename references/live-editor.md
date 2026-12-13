@@ -33,6 +33,7 @@ python "<skill dir>/scripts/mcbuild" live stop                     # save and cl
 | Drag an arrow of the selection | Move that side: shrink it, or take in more layers |
 | "Only", "−" beside a block in the Selection panel | Keep only that block, or leave it out |
 | P | Previous selection |
+| "To change…" (N), "I like it" | Leave a note on the selected blocks |
 | T, Escape | Write in the chat, back to the build |
 | Double click, F, H | Go to a block, go to the selection, see everything |
 | V, B, X, G | Tools: select, place, break, replace (keeps the orientation) |
@@ -86,7 +87,11 @@ posts = [p for p, state in s.build if "spruce_fence" in state and p[1] < 9]
 s.select(posts, "the posts of the gallery")
 ```
 
-7. **Check your work** with `render(s.build, ...)` and `lint(s.build)` as usual: you do not see the
+7. **Notes of the user.** They select a place and write what should change there, or say they like it. `live status` prints the open ones with
+   their cells, each time, until they are settled; `s.pins` gives them to a script. Do each change, then settle it with what you did, in
+   a few words: `s.settle(3, "raised by two blocks")` or `live done 3 "raised by two blocks"`; the page shows it. Leave the places they
+   like alone: when a push touches one, `push` returns its number in `liked`, so undo or tell them. Notes are kept with the build.
+8. **Check your work** with `render(s.build, ...)` and `lint(s.build)` as usual: you do not see the
    page move. Do not click or select in the page yourself while the user is in it.
 
 ## The chat

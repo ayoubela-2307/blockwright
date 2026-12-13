@@ -25,10 +25,10 @@ class DefaultPack(unittest.TestCase):
         folder = os.path.join(self.pack, "assets", "minecraft", "textures", "block")
         os.makedirs(folder)
         write_png(os.path.join(folder, "stone.png"), 16, 16, bytes((255, 0, 0, 255)) * 256)
-        env = mock.patch.dict(os.environ, {"BLOCKWRIGHT_DIR": self.home})
+        env = mock.patch.dict(os.environ, {"GABLECRAFT_DIR": self.home})
         env.start()
         self.addCleanup(env.stop)
-        os.environ.pop("BLOCKWRIGHT_PACK", None)
+        os.environ.pop("GABLECRAFT_PACK", None)
 
     def stone(self, *args):
         return TextureChain(*args).get("block/stone").average()[:3]
@@ -61,10 +61,10 @@ class DefaultPack(unittest.TestCase):
         self.assertNotEqual(red, paint.shade("stone"))
 
     def test_environment_variable_wins(self):
-        with mock.patch.dict(os.environ, {"BLOCKWRIGHT_PACK": self.pack}):
+        with mock.patch.dict(os.environ, {"GABLECRAFT_PACK": self.pack}):
             self.assertEqual(self.stone(), RED)
         set_default_pack(self.pack)
-        with mock.patch.dict(os.environ, {"BLOCKWRIGHT_PACK": "bundled"}):
+        with mock.patch.dict(os.environ, {"GABLECRAFT_PACK": "bundled"}):
             self.assertNotEqual(self.stone(), RED)
 
     def test_wrong_path_is_refused(self):

@@ -9,6 +9,8 @@ import shutil
 import sys
 from typing import Dict, List, Optional
 
+from .env import variable
+
 KEYS = ("pack", "formats", "version", "game_folder")
 PLATFORM = sys.platform
 
@@ -34,8 +36,8 @@ def _write(data: dict) -> None:
 
 
 def get(key: str, default=None):
-    """A remembered value: "pack", "formats", "version" or "game_folder". BLOCKWRIGHT_GAME=none: no game folder."""
-    if key == "game_folder" and os.environ.get("BLOCKWRIGHT_GAME") == "none":
+    """A remembered value: "pack", "formats", "version" or "game_folder". GABLECRAFT_GAME=none: no game folder."""
+    if key == "game_folder" and variable("GAME") == "none":
         return default
     return _read().get(key, default)
 
@@ -91,7 +93,7 @@ def find_game() -> dict:
     """Minecraft on this computer: {"jars": [{"version", "path"}, ...] newest first, "schematics":
     [folders that Litematica reads]}. Knows the official launcher, Prism, MultiMC, Modrinth and
     CurseForge. The client .jar of the version played holds the official textures and models."""
-    if os.environ.get("BLOCKWRIGHT_GAME") == "none":
+    if variable("GAME") == "none":
         return {"jars": [], "schematics": []}
     where = _launchers()
     jars, folders = {}, []

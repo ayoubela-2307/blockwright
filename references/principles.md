@@ -97,6 +97,10 @@ elements.chimney(b, 3, 4, spec=Material(["bricks", "mud_bricks"]), smoke=True)  
 - Roof darker than walls, foundation darker than walls.
 - Keep the accent rare: copper, gold, a coloured roof, a banner colour.
 
+- **Measure it:** `study.contrast(b)` gives the lightness of roof and walls. Keep them 40 apart (0 to 255), or of clearly different colours;
+  below, they merge into one mass from afar however detailed they are. It also gives the share of light blocks on each side: under 10 %, a facade
+  looks gloomy; show more plaster, pale trim or lighter shutters there.
+
 ## 7. Terrain: the build belongs somewhere
 
 - Never place a build on a flat void. Use `nature.terrain` with a little relief around it.

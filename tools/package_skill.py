@@ -1,13 +1,13 @@
-"""Build the installable skill zip: python tools/package_skill.py [--out dist/blockwright-skill.zip]
+"""Build the installable skill zip: python tools/package_skill.py [--out dist/gablecraft-skill.zip]
 
-The zip holds one top folder, blockwright/, with SKILL.md, the licences, scripts/,
+The zip holds one top folder, gablecraft/, with SKILL.md, the licences, scripts/,
 references/ and textures/: what claude.ai's skill upload and ~/.claude/skills expect.
 Deterministic: same files give the same bytes."""
 import argparse
 import os
 import zipfile
 
-NAME = "blockwright"
+NAME = "gablecraft"
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = ["SKILL.md", "LICENSE", "README.md", "CHANGELOG.md"]
 FOLDERS = ["scripts", "references", "examples", "textures"]

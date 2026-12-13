@@ -2,7 +2,7 @@
 Choices: a masonry ground floor, two wooden storeys jutting out over it, a low roof with wide
 eaves, a balcony across the gable, all rooms furnished."""
 from _common import run, style_palette
-from mcbuild import Build, elements, interiors, nature, roofs
+from mcbuild import Build, elements, interiors, light, nature, physics, roofs
 
 
 def make_alpine_chalet():
@@ -76,7 +76,7 @@ def make_alpine_chalet():
     b.fill(9, gy, L + 1, 10, gy, L + 1, "spruce_stairs[facing=north,half=bottom,shape=straight]")
     b.set(6, ground[(6, L + 1)] + 1, L + 1, "air")
     for x in range(4, 9):                                    # the ground comes down to the door
-        for z in range(L, L + 3):
+        for z in range(L + 1, L + 4):
             for y in range(1, ground[(x, z)] + 1):
                 b.set(x, y, z, "air")
             b.set(x, min(0, ground[(x, z)]), z, "grass_block")
@@ -85,6 +85,8 @@ def make_alpine_chalet():
     for x, z, size in ((-7, -4, "large"), (20, -3, "medium"), (21, 14, "large"), (-7, 18, "medium")):
         nature.tree(b, x, ground[(x, z)] + 1, z, "spruce", seed=x + z, size=size)
     nature.undergrowth(b, ground, 0.2, seed=7)
+    physics.mend(b)                                          # nothing that the game would drop
+    light.brighten(b)                                        # no dark corner for monsters
     return b
 
 

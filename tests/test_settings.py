@@ -31,7 +31,7 @@ def hut(block="stone"):
 
 class Base(unittest.TestCase):
     def setUp(self):
-        game = mock.patch.dict(os.environ, {"BLOCKWRIGHT_GAME": ""})
+        game = mock.patch.dict(os.environ, {"GABLECRAFT_GAME": ""})
         game.start()
         self.addCleanup(game.stop)
         tmp = tempfile.TemporaryDirectory()
@@ -39,7 +39,7 @@ class Base(unittest.TestCase):
         self.home, self.game = os.path.join(tmp.name, "home"), os.path.join(tmp.name, "game")
         os.makedirs(self.game)
         self.tmp = tmp.name
-        env = mock.patch.dict(os.environ, {"BLOCKWRIGHT_DIR": self.home})
+        env = mock.patch.dict(os.environ, {"GABLECRAFT_DIR": self.home})
         env.start()
         self.addCleanup(env.stop)
 
@@ -106,7 +106,7 @@ class Delivering(Base):
 class Launchers(Base):
     def test_finds_the_game_files(self):
         root = os.path.join(self.tmp, "user")
-        places = {"APPDATA": os.path.join(root, "roaming"), "HOME": root, "USERPROFILE": root, "BLOCKWRIGHT_GAME": ""}
+        places = {"APPDATA": os.path.join(root, "roaming"), "HOME": root, "USERPROFILE": root, "GABLECRAFT_GAME": ""}
         old = touch(places["APPDATA"], ".minecraft", "versions", "1.20.4", "1.20.4.jar")
         prism = os.path.join(places["APPDATA"], "PrismLauncher")
         new = touch(prism, "libraries", "com", "mojang", "minecraft", "26.3", "minecraft-26.3-client.jar")

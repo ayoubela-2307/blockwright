@@ -209,6 +209,7 @@ def make_part() -> Build:
     for y in range(FLOOR + 1, GB + 1):
         b.set(3, y, 3, "ladder[facing=south]")
     b.set(3, GB, 3, "ladder[facing=south]")
+    b.fill(3, FLOOR + 1, 2, 3, GB, 2, "stone_bricks")               # a wall behind the ladder, no window
     b.set(9, FLOOR + 1, 4, "barrel[facing=up,open=false]")
     b.set(6, FLOOR + 1, 5, "spruce_fence")
     b.set(6, FLOOR + 2, 5, "spruce_pressure_plate")

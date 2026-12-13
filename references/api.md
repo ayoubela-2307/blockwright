@@ -214,11 +214,12 @@ How to use it all: [nature.md](nature.md).
 ## Finishing and checking
 
 `workflow.finish(build, base, views=('sw', 'ne'), scale=None, version=None, cut=None, pack=None, formats=None, area=None)` — `base` is a bare name (`"cabin"`: the shared folder, renders in its `previews/`) or a path. Finalize, save `<base>.schem`, `.litematic` and (≤ 48 per side) `.nbt`, render `<base>_<view>.png`, lint, print a summary; returns `{"files", "copies", "images", "issues", "notes", "size", "blocks", "needs"}` (`needs`: the minimum version, `None` for 1.20.1). `formats`, `version` and `pack` default to what `setup` remembers; with a bare name, the schematic is also copied into the game folder it knows. `cut="y:12"` keeps layers up to 12 above the bottom (also `x:` and `z:`).
-`workflow.shared_folder()` — the folder that collects every build: `~/Blockwright`, or `BLOCKWRIGHT_DIR` if set.
-`lint.lint(build, pack=None)` — list of `Issue(kind, message, where)`; kinds `flat_wall`, `flat_roof`, `floating`, `unknown_block`, `log_infill` (a panel of horizontal bark logs), `door_step` (a door a block above the ground: add a stair), `door_blocked`, `unreachable` (a door nobody can walk to from outside: missing stairs or landing, furniture in the way), `would_drop` (a lantern that hangs from nothing, a path under a full block). Blocks newer than the bundled pack (e.g. poplar, 26.x) count as unknown unless `pack=` is the user's pack or client jar; `finish(pack=...)` passes it on.
+`workflow.shared_folder()` — the folder that collects every build: `~/Gablecraft`, or `GABLECRAFT_DIR` if set.
+`lint.lint(build, pack=None)` — list of `Issue(kind, message, where)`; kinds `flat_wall`, `flat_roof`, `floating`, `unknown_block`, `log_infill` (a panel of horizontal bark logs), `door_step` (a door a block above the ground: add a stair), `door_blocked`, `unreachable` (a door nobody can walk to from outside: missing stairs or landing, furniture in the way), `would_drop` (a lantern that hangs from nothing, sand over a void...), `would_flow`, `would_melt`, `dark` (indoor floor without light), `contrast` (a roof that melts into the walls). `lint.BUGS`: the kinds that are bugs, not advice. Blocks newer than the bundled pack (e.g. poplar, 26.x) count as unknown unless `pack=` is the user's pack or client jar; `finish(pack=...)` passes it on.
 `study.study(build)` — measures a build as a viewer sees it: facade relief, share of small detail, glass, materials of walls and roof, furnishings per 100 floor cells, lights. Use it on your build, or on a schematic whose style the user wants you to match.
 `study.section(build, axis, at)` — one slice as text (plane `x = at` or `z = at`), to read how a wall, an eave or a roof is made.
 `study.report(m)` — the same as readable lines (also `python scripts/mcbuild study file`).
+`study.contrast(build, pack=None, area=None)` — roof against walls: `roof`, `walls` (main material, lightness), `gap`, `hue`, `enough`, `light` (share of light blocks on each side); `None` without a pitched roof.
 `connect.finalize(build)` — the copy with connections and shapes fixed (done for you by `finish`).
 
 ```python
@@ -229,6 +230,30 @@ b.walls(0, 1, 0, 6, 3, 6, "oak_planks")
 result = finish(b, "out/hut", scale=4)
 assert result["files"]
 ```
+
+## In the game (`from mcbuild import light, physics, stock, likeness`)
+
+How and when: [survival.md](survival.md).
+
+`light.brighten(build, lamp='lantern', area=None, limit=400)` — a lamp in every dark indoor place; `area=((x0, y0, z0), (x1, y1, z1))`. Returns how many. Call it last.
+`light.dark(build, light=None)` — indoor cells at light 0.
+`light.levels(build)` — `{cell: block light}`.
+`light.level(state)` — the light a block gives, 0 to 15.
+`light.rooms(cells)` — cells grouped by place, the largest first.
+`physics.mend(build)` — repair or remove what the game would drop; returns the number of blocks changed.
+`physics.troubles(build)` — what the game would change: `(kind, message, where)`.
+`stock.Stock(spec)` — the blocks somebody has: a file, a text, a list or a dict.
+`stock.materials(build, ground=False)` — `{item: number}`.
+`stock.items(state)` — the items that one block costs.
+`stock.amount(n)` — a number in shulkers and stacks.
+`stock.missing(build, stock, ground=False)` — `[(item, needed, there)]`.
+`stock.fit(build, stock, ground=False, pack=None)` — `(build, {"swapped", "missing"})` with the blocks of the stock.
+`stock.table(build, have=None, ground=False)` — the list as text.
+`likeness.compare(build, picture, view='south', out=None, above=None, area=None, outline=None, crop=None, mirror=False)` — `score` (0 to 100), `proportions` (picture, build), `notes`, `image`.
+`likeness.load_picture(path)` — `(width, height, rgba)`.
+`likeness.outline_of_picture(width, height, rgba, tolerance=26)` — what stands before a plain background.
+`likeness.outline_of_points(points, width, height)` — the inside of a polygon.
+`likeness.outline_of_build(build, view='south', above=None, area=None)` — the shadow of the build.
 
 ## Live editor (`from mcbuild import live`)
 
@@ -255,6 +280,6 @@ Command line: `mcbuild live open FILE [--copy-to FOLDER]`, `status [--all] [--ke
 `settings.find_game()` — Minecraft on this computer: `{"jars": [{"version", "path"}], "schematics": [folders]}`.
 `settings.deliver(source, folder, known=())` — copy a schematic into a folder, replacing only our own earlier copy.
 `render.textures.set_default_pack(path)` — remember the user's textures for every later render, lint and `paint` call (also `mcbuild pack <path>`); `None` goes back to the bundled pack.
-`render.textures.default_pack()` — the current choice, or `None`. The `BLOCKWRIGHT_PACK` variable overrides it.
+`render.textures.default_pack()` — the current choice, or `None`. The `GABLECRAFT_PACK` variable overrides it.
 
 `pack=` takes a resource pack for one call: a folder, a `.zip` or a Minecraft client `.jar`; `"bundled"` forces the free pack.

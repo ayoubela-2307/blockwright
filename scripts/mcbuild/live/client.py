@@ -44,7 +44,7 @@ class Live:
                 c.request("GET", path)
             else:
                 c.request("POST", path, json.dumps(dict(body, author="claude")),
-                          {"X-Blockwright": "1", "Content-Type": "application/json"})
+                          {"X-Gablecraft": "1", "Content-Type": "application/json"})
             r = c.getresponse()
             data = json.loads(r.read())
         except (OSError, http.client.HTTPException, ValueError) as e:
@@ -99,6 +99,15 @@ class Live:
         """Select cells in the page, for the user to see and adjust; `label` says what they are
         ("the beams I would darken"). `selection` then gives the cells as the user left them."""
         self.ask("/api/select", {"cells": [list(c) for c in cells], "label": label})
+
+    @property
+    def pins(self) -> list:
+        """What the user marked and is not settled: {"id", "kind": "change" or "like", "text", "cells"}."""
+        return [dict(p, cells=[tuple(c) for c in p["cells"]]) for p in self.ask("/api/report", {"mark": False})["pins"]]
+
+    def settle(self, number: int, answer: str) -> None:
+        """A change the user asked for with a mark is done: `answer` tells them what you did."""
+        self.ask("/api/settle", {"id": number, "answer": answer})
 
     def say(self, text: str) -> None:
         """Write in the chat of the page. Not needed when the page follows the session: what you
@@ -179,7 +188,7 @@ def open_file(path: str, copy_to: Optional[str] = None, port: Optional[int] = No
         command += ["--copy-to", copy_to]
     if port:
         command += ["--port", str(port)]
-    log = os.path.join(tempfile.gettempdir(), "blockwright-live.log")
+    log = os.path.join(tempfile.gettempdir(), "gablecraft-live.log")
     with open(log, "w", encoding="utf-8") as out:
         extra = {"creationflags": 0x08000000 | 0x00000200} if os.name == "nt" else {"start_new_session": True}
         process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=out, stderr=out, close_fds=True, **extra)
@@ -254,6 +263,13 @@ def print_status(live: Live, mark: bool = True, everything: bool = False) -> Non
             print("  cells: " + ", ".join(_cell(c) for c, _ in s["cells"]))
     else:
         print("selected: nothing")
+    for p in r.get("pins", ()):
+        cells = [tuple(c) for c in p["cells"]]
+        lo, hi = ([f(c[i] for c in cells) for i in range(3)] for f in (min, max))
+        what = "TO CHANGE" if p["kind"] == "change" else "liked by the user, leave it as it is"
+        print(f"note {p['id']}, {what}: {p['text'] or '(no words)'}  [{len(cells)} cell(s), {_cell(lo)} to {_cell(hi)}]")
+        if p["kind"] == "change" and len(cells) <= limit:
+            print("  cells: " + ", ".join(map(_cell, cells)))
     if not r["edits"]:
         print("changes by the user since the last look: none")
         return
@@ -287,6 +303,9 @@ def add_commands(sub) -> None:
     w.add_argument("--timeout", type=float, help="give up after this many seconds")
     y = todo.add_parser("say", help="write in the chat of the page")
     y.add_argument("text")
+    d = todo.add_parser("done", help="settle a note of the user: live done 3 \"raised by two blocks\"")
+    d.add_argument("number", type=int)
+    d.add_argument("answer", nargs="?", default="")
     todo.add_parser("undo", help="undo the last change")
     todo.add_parser("stop", help="save and close the session")
 
@@ -321,6 +340,8 @@ def run(args) -> None:
         else:
             print({"timeout": "no message", "closed": "the live session is closed",
                    "taken": "another `live wait` already listens: nothing to do"}[why])
+    elif args.todo == "done":
+        live.settle(args.number, args.answer)
     elif args.todo == "say":
         live.say(args.text)
     elif args.todo == "status":

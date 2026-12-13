@@ -2,7 +2,7 @@
 Choices: a storybook cottage in a clearing, its garden, well and woodpile within reach of the door, a
 trail that leaves through the trees, a pond with reeds, a mixed wood of old oaks and birches."""
 from _common import recipe, run
-from mcbuild import Build, Material, nature, props
+from mcbuild import Build, Material, light, nature, physics, props
 
 
 def make_forest_cottage():
@@ -63,6 +63,8 @@ def make_forest_cottage():
     nature.tree(b, -12, ground[(-12, 11)] + 1, 11, "oak", size="large", seed=11)            # the old oak of the house
     nature.woods(b, ground, ("oak", "birch", "oak"), 0.5, ("small", "medium", "medium", "large"), keep=keep, clearings=0.3, seed=9)
     nature.undergrowth(b, ground, 0.16, flowers=("oxeye_daisy", "cornflower", "lily_of_the_valley"), seed=5)
+    physics.mend(b)                                          # nothing that the game would drop
+    light.brighten(b)                                        # no dark corner for monsters
     return b
 
 

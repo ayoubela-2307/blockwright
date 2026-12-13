@@ -5,7 +5,7 @@ their style) and on your own build, then compare the numbers.
     print(report(study(load("house.litematic"))))
 """
 import collections
-from typing import Dict
+from typing import Dict, Optional
 
 from .blockstate import AIR, block_id
 from .build import Build
@@ -130,6 +130,89 @@ def study(build: Build) -> Dict:
         "furniture": pct(furniture, floor), "floor": floor,
         "lights": round(1000 * lights / max(1, w * l), 1), "plants": round(100 * plants / max(1, w * l)),
     }
+
+
+def contrast(build: Build, pack=None, area=None) -> Optional[dict]:
+    """Does the roof stand out from the walls? {"roof": (main material, lightness), "walls": (...),
+    "gap": difference in lightness, "hue": difference in colour, "enough": gap of 40 or clearly another
+    colour, "light": share of light blocks on each side, "where"}. None without a pitched roof.
+    area=(x0, z0, x1, z1): one building of a scene."""
+    from .paint import _rgb
+    cells, tops = {}, {}
+    for (x, y, z), state in build.blocks.items():
+        s = _short(state)
+        if state == AIR or s in _SKIP or s in _GROUND or _plant(s) or s.endswith("_wood") and not s.startswith("stripped_"):
+            continue
+        if area is not None and not (min(area[0], area[2]) <= x <= max(area[0], area[2]) and min(area[1], area[3]) <= z <= max(area[1], area[3])):
+            continue
+        cells[(x, y, z)] = state
+        if y > tops.get((x, z), -10 ** 6):
+            tops[(x, z)] = y
+    slope = {p for p in cells if tops[(p[0], p[2])] == p[1] and _short(cells[p]).endswith(("_stairs", "_slab"))}
+    slope = {p for p in slope if sum((p[0] + i, p[1] + j, p[2] + k) in slope for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)) >= 5}
+    if len(slope) < 30:
+        return None
+    families = {_family(_short(cells[p])) for p in slope}
+    eaves = sorted(p[1] for p in slope)[len(slope) // 10]
+    under = {(p[0], p[2]) for p in slope}            # the house alone, from the ground up: no plot, no rocks
+    level: Dict[tuple, int] = {}
+    for (x, y, z), state in build.blocks.items():
+        if _short(state) in _GROUND and y < eaves and y > level.get((x, z), -10 ** 6):
+            level[(x, z)] = y
+    around = sorted(level[c] for c in {(x + i, z + k) for x, z in under for i in (-2, 0, 2) for k in (-2, 0, 2)} if c in level)
+    ground = around[len(around) // 2] if around else min(p[1] for p in cells) - 1
+    sides, walls = {}, collections.Counter()
+    for facing, axis, sign in (("west", 0, 1), ("east", 0, -1), ("north", 2, 1), ("south", 2, -1)):
+        hit = {}
+        for p in cells:
+            if p[1] <= ground or (p[0], p[2]) not in under:
+                continue
+            k, d = (p[2 - axis], p[1]), p[axis] * sign
+            if k not in hit or d < hit[k][0]:
+                hit[k] = (d, p)
+        face = [cells[p] for _, p in hit.values() if p not in slope and _family(_short(cells[p])) not in families and "glass" not in cells[p]
+                and not _short(cells[p]).endswith(("_fence", "_trapdoor", "_door", "_button", "_sign", "_banner", "lantern", "_fence_gate"))]
+        sides[facing] = face
+        walls.update(block_id(s) for s in face)
+    if sum(walls.values()) < 30:
+        return None
+
+    def mean(counter):
+        total, rgb = 0, [0.0, 0.0, 0.0]
+        for s, n in counter.items():
+            try:
+                c = _rgb(s, pack)
+            except ValueError:
+                continue
+            total += n
+            rgb = [a + n * b for a, b in zip(rgb, c)]
+        return [v / total for v in rgb] if total else None
+    roof = collections.Counter(block_id(cells[p]) for p in slope)
+    a, b = mean(roof), mean(walls)
+    if a is None or b is None:
+        return None
+
+    def light(c):
+        return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+
+    def tint(c):
+        m = sum(c) / 3 or 1
+        return [v / m for v in c]
+    gap = abs(light(a) - light(b))
+    hue = round(100 * sum(abs(p - q) for p, q in zip(tint(a), tint(b))) / 2)
+    share = {}
+    for facing, face in sides.items():
+        pale = sum(1 for s in face if (lambda m: m is not None and light(m) >= 150)(mean({block_id(s): 1})))
+        share[facing] = round(100 * pale / len(face)) if face else 0
+    by_family = collections.Counter()
+    for s, n in roof.items():
+        by_family[_family(_short(s))] += n
+    main = collections.Counter()
+    for s, n in walls.items():
+        main[_family(_short(s))] += n
+    where = min(p for p in slope if p[1] >= eaves)
+    return {"roof": (by_family.most_common(1)[0][0], round(light(a))), "walls": (main.most_common(1)[0][0], round(light(b))), "gap": round(gap), "hue": hue,
+            "enough": gap >= 40 or hue >= 25, "light": share, "where": where}
 
 
 def section(build: Build, axis: str, at: int) -> str:

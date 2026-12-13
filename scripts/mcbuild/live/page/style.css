@@ -148,6 +148,31 @@ body.chatting .hotbar, body.chatting #tip, body.chatting #toast { left: calc(50%
 #handles svg { width: 14px; height: 14px; stroke-width: 2.2; }
 #handles button.held::after { content: attr(data-by); position: absolute; left: 30px; background: #0d1316; color: var(--text); border-radius: 6px; padding: 2px 7px; font: 600 12px system-ui; white-space: nowrap; }
 
+/* what the user thinks of a place */
+:root { --like: #7fca8a; }
+#opinions[hidden], #pinForm[hidden], #pinned[hidden], #doPins[hidden] { display: none; }
+#opinions { margin-top: 8px; }
+#toChange { border-color: color-mix(in srgb, var(--go) 55%, transparent); }
+#likeIt { border-color: color-mix(in srgb, var(--like) 55%, transparent); }
+#pinForm { display: flex; gap: 6px; margin-top: 8px; }
+#pinText { flex: 1; min-width: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; }
+button.main { background: var(--go); color: #241a05; border-color: transparent; font-weight: 600; }
+button.main:hover:not(:disabled) { background: #f7d07e; }
+#pinned { max-height: 240px; overflow: auto; flex: none; }
+#pinList { list-style: none; margin: 0; padding: 0; }
+#pinList li { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: start; padding: 5px 0; cursor: pointer; overflow-wrap: anywhere; }
+#pinList li:hover { background: #ffffff0d; }
+#pinList i, #flags i { font: 600 11px/18px system-ui; text-align: center; min-width: 18px; height: 18px; border-radius: 9px; padding: 0 4px; background: var(--go); color: #241a05; }
+#pinList .like i, #flags .like { background: var(--like); color: #0d2412; }
+#pinList .done { color: var(--soft); }
+#pinList .done i, #flags .done { background: #6b7a80; color: #10171a; }
+#pinList small { display: block; color: var(--soft); }
+#pinList button { padding: 0 6px; background: none; border-color: transparent; color: var(--soft); }
+#doPins { margin-top: 8px; width: 100%; }
+#flags { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+#flags i { position: absolute; left: 0; top: 0; box-shadow: 0 0 0 2px #10171acc; pointer-events: auto; cursor: pointer; }
+#flags i[hidden] { display: none; }
+
 #pickedBy { margin: 6px 0 0; border-left: 3px solid var(--claude); padding-left: 9px; }
 #pickedBy b { color: var(--claude); font-weight: 600; }
 #pickedBy small { display: block; color: var(--soft); }

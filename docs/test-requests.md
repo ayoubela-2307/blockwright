@@ -25,4 +25,4 @@ Built by Claudes that had never seen the project, with the published skill only:
 | 13 | precise | A Parisian corner building with a cafe on the ground floor. | `paris_corner.py` |
 
 Run one with `python examples/gallery/<script>` (outputs go to `out/gallery/`).
-Set `BLOCKWRIGHT_PACK` to a resource pack or a client jar to render them with other textures than the bundled ones.
+Set `GABLECRAFT_PACK` to a resource pack or a client jar to render them with other textures than the bundled ones.

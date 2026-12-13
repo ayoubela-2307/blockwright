@@ -1,4 +1,4 @@
-"""Command line: python scripts/mcbuild <render|convert|info|lint|study|doc|new|setup|pack|live> ...  (or python -m mcbuild)."""
+"""Command line: python scripts/mcbuild <render|convert|info|lint|study|materials|light|compare|doc|new|setup|pack|live> ...  (or python -m mcbuild)."""
 import argparse
 import collections
 import os
@@ -27,6 +27,60 @@ def _parse_cut(text):
     if axis not in ("x", "y", "z") or not value.lstrip("-").isdigit():
         raise CliError(f"--cut must look like y:3 (axis x, y or z), got {text!r}")
     return axis, int(value)
+
+
+def cmd_materials(args):
+    from mcbuild import stock
+    from mcbuild.formats import load, save
+    b = load(args.file)
+    have = stock.Stock(args.have) if args.have else None
+    if args.fit:
+        if have is None:
+            raise CliError("--fit needs --have")
+        if os.path.exists(args.fit):
+            raise CliError(f"{args.fit} exists already: choose another name")
+        b, done = stock.fit(b, have, args.ground)
+        save(b, args.fit)
+        print(f"wrote {args.fit}")
+        for block, new in done["swapped"].items():
+            print(f"  {block} -> " + ", ".join(f"{k} x{n}" for k, n in new.items()))
+    print(stock.table(b, have, args.ground))
+
+
+def cmd_light(args):
+    from mcbuild import light
+    from mcbuild.formats import load, save
+    if os.path.exists(args.out):
+        raise CliError(f"{args.out} exists already: choose another name")
+    b = load(args.file)
+    before = len(light.dark(b))
+    n = light.brighten(b, args.lamp)
+    save(b, args.out)
+    print(f"{before} dark cells indoors, {n} lamps added, {len(light.dark(b))} cells left; wrote {args.out}")
+
+
+def _numbers(text, n, what):
+    try:
+        out = [float(v) for v in text.split(",")]
+    except ValueError:
+        out = []
+    if len(out) != n:
+        raise CliError(f"{what} needs {n} numbers separated by commas, got {text!r}")
+    return out
+
+
+def cmd_compare(args):
+    from mcbuild import likeness
+    from mcbuild.formats import load
+    r = likeness.compare(load(args.file), args.picture, args.view, args.out, args.above,
+                         [int(v) for v in _numbers(args.area, 4, "--area")] if args.area else None,
+                         [tuple(_numbers(p, 2, "--outline")) for p in args.outline.split()] if args.outline else None,
+                         _numbers(args.crop, 4, "--crop") if args.crop else None, args.mirror)
+    print(f"outline: {r['score']}% alike, {r['proportions'][1]} wide for 1 tall (picture: {r['proportions'][0]})")
+    for note in r["notes"]:
+        print("  " + note)
+    if r["image"]:
+        print(f"wrote {r['image']} (blue: the picture, orange: the build, grey: both)")
 
 
 def cmd_doc(args):
@@ -177,6 +231,31 @@ def main(argv=None):
     k = sub.add_parser("pack", help="show or choose the textures every render uses")
     k.add_argument("path", nargs="?", help="resource pack folder, .zip or client .jar; 'bundled' to go back")
     k.set_defaults(func=cmd_pack)
+
+    m = sub.add_parser("materials", help="what a build costs; --have: what lacks; --fit: the build again with the blocks one has")
+    m.add_argument("file")
+    m.add_argument("--have", help="a list of blocks: a text file (one per line, with or without a number)")
+    m.add_argument("--fit", metavar="OUT", help="write the build with the blocks of --have")
+    m.add_argument("--ground", action="store_true", help="count the natural ground of the plot too")
+    m.set_defaults(func=cmd_materials)
+
+    g = sub.add_parser("light", help="hang lanterns where monsters could appear, and write the result")
+    g.add_argument("file")
+    g.add_argument("out")
+    g.add_argument("--lamp", default="lantern", help="lantern (default), soul_lantern, torch...")
+    g.set_defaults(func=cmd_light)
+
+    v = sub.add_parser("compare", help="how close is the outline of a build to a picture")
+    v.add_argument("file")
+    v.add_argument("picture")
+    v.add_argument("--view", default="south", help="south, north, east or west")
+    v.add_argument("--out", help="a PNG with both outlines: blue the picture, orange the build")
+    v.add_argument("--above", type=int, help="lowest y that counts, to leave the ground out")
+    v.add_argument("--area", help="x0,z0,x1,z1: the building alone")
+    v.add_argument("--crop", help="left,top,right,bottom of the building in the picture, from 0 to 1")
+    v.add_argument("--outline", help="its corners in the picture: \"0.1,0.9 0.1,0.4 0.5,0.1 ...\"")
+    v.add_argument("--mirror", action="store_true")
+    v.set_defaults(func=cmd_compare)
 
     d = sub.add_parser("doc", help="signature and help of toolkit functions, e.g. doc roofs.dormer nature (a whole module)")
     d.add_argument("names", nargs="+")

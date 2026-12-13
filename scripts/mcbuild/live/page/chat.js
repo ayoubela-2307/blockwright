@@ -93,7 +93,7 @@ class ChatPanel {
       if (e.key === "Escape") { this.input.blur(); $("view").focus(); }
     };
     let wide = null;
-    try { wide = localStorage.getItem("blockwright.chat"); } catch { /* private window */ }
+    try { wide = localStorage.getItem("gablecraft.chat"); } catch { /* private window */ }
     this.show(wide === null ? innerWidth >= 1150 : wide === "1", false, false);
     this.badge();
     this.status();
@@ -104,7 +104,7 @@ class ChatPanel {
     this.box.hidden = !on;
     document.body.classList.toggle("chatting", on);
     $("chatOpen").setAttribute("aria-pressed", on);
-    if (keep) try { localStorage.setItem("blockwright.chat", on ? "1" : "0"); } catch { /* private window */ }
+    if (keep) try { localStorage.setItem("gablecraft.chat", on ? "1" : "0"); } catch { /* private window */ }
     if (on) { this.missed = 0; this.badge(); this.bottom(); }
     this.onmove();
     if (on && write) this.input.focus(); else if (!on) $("view").focus({preventScroll: true});

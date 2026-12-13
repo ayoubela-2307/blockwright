@@ -17,7 +17,7 @@ pitched roofs. Read the style file first; this recipe uses the medieval palette 
 9. **Surroundings:** a path to the door, bushes at the corners, a tree to the side or back.
 
 ```python
-from mcbuild import Build, Material, elements, interiors, nature, roofs
+from mcbuild import Build, Material, elements, interiors, light, nature, roofs
 
 
 def _bays(n, step=3.5):
@@ -132,9 +132,9 @@ def build(width=11, depth=9, storeys=1, palette=None, seed=0, bay=3.5, windows=N
     roofs.pitched(b, 0, 0, W - 1, L - 1, TOP + 1, p["roof_family"], ridge=ridge, pitch=pitch,
                   trim=p.get("trim_family"), gable_fill=p["wall"], gable_frame=wood)
     rise = max(y for (_, y, _), _ in b) - TOP       # iterating a Build skips air
-    mid, light = (L if ridge == "x" else W) // 2, TOP + 1
+    mid, pane = (L if ridge == "x" else W) // 2, TOP + 1
     for a in ((0, W - 1) if ridge == "x" else (0, L - 1)):      # a small window in each gable
-        at = (a, light, mid) if ridge == "x" else (mid, light, a)
+        at = (a, pane, mid) if ridge == "x" else (mid, pane, a)
         b.set(*at, "glass_pane")
     cx, cz = (W - 3, mid + 2) if ridge == "x" else (mid + 2, L - 3)      # out of the roof, beside the ridge
     elements.chimney(b, cx, cz, None, TOP + rise + 1, p["accent"], smoke=True)
@@ -146,6 +146,7 @@ def build(width=11, depth=9, storeys=1, palette=None, seed=0, bay=3.5, windows=N
     nature.bush(b, -2, ground[(-2, -2)] + 1, -2, seed=seed + 3)
     nature.bush(b, W + 1, ground[(W + 1, -2)] + 1, -2, seed=seed + 4, kind="azalea")
     nature.tree(b, -5, ground[(-5, -6)] + 1, -6, kind="oak", seed=seed + 5)
+    light.brighten(b)                                        # no dark corner for monsters
     return b
 ```
 

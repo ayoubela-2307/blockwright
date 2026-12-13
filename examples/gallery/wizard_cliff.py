@@ -5,7 +5,7 @@ waterfall, stairs cut into the cliff and a cave at the water's edge."""
 import math
 
 from _common import run
-from mcbuild import Build, Material, elements, interiors, nature, paint, props, roofs, shapes
+from mcbuild import Build, Material, elements, interiors, light, nature, paint, physics, props, roofs, shapes
 from mcbuild.elements import OPPOSITE, _ring_cells, _walk_path
 from mcbuild.noise import hash01, value_noise3 as vn
 
@@ -738,6 +738,8 @@ def make_wizard_cliff(decor=True):
         surroundings(b, ground)
     b.set(5, G + 2, -3, "air")                               # the foot of the turret stood in front of its door
     b.set(5, G + 1, -4, "stone_brick_stairs[facing=south,half=bottom]")
+    physics.mend(b)                                          # nothing that the game would drop
+    light.brighten(b)                                        # no dark corner for monsters
     return b
 
 

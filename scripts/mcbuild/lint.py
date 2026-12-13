@@ -3,7 +3,8 @@ in game, found without looking at a picture.
 
     for issue in lint(build): print(issue.kind, issue.message)
 
-Kinds: flat_wall, flat_roof, floating, unknown_block, log_infill, door_step, door_blocked, unreachable, would_drop. Issues are advice: a modern
+Kinds: flat_wall, flat_roof, floating, unknown_block, log_infill, door_step, door_blocked, unreachable, dark, would_drop, would_flow,
+would_melt, contrast. Issues are advice: a modern
 house may have a flat roof on purpose.
 """
 from collections import deque
@@ -11,7 +12,10 @@ from typing import List, NamedTuple, Tuple
 
 from .blockstate import AIR, block_id
 from .build import Build
+from .physics import troubles
 
+# What the player will meet as a bug in the game; the other kinds are advice about looks.
+BUGS = ("unknown_block", "unreachable", "door_blocked", "would_drop", "dark", "floating", "door_step", "would_melt")
 FLAT_WALL_MIN = 30
 FLAT_ROOF_MIN = 49
 DOMINANT_SHARE = 0.98          # "one material": local noise can reach ~95% on small walls
@@ -198,19 +202,10 @@ def _unreachable(blocks, kind) -> List[Issue]:
     if not doors:
         return []
     from .connect import is_full
-    thin = ("_carpet", "_button", "_sign", "torch", "_door", "_pressure_plate", "_banner", "ladder", "vine", "rail", "_fence_gate", "_petals",
-            "flower", "fern", "short_grass", "tall_grass", "_tulip", "daisy", "poppy", "snow", "leaf_litter", "cornflower", "lever", "bluet",
-            "allium", "lantern", "chain", "_sapling", "wheat", "bush", "scaffolding", "lily_of_the_valley", "dandelion", "orchid", "lilac", "peony")
-    cache = {}
+    from .physics import passable
 
     def free(p):                                     # a body goes through
-        s = blocks.get(p)
-        if s is None:
-            return True
-        if s not in cache:
-            short = block_id(s)[10:]
-            cache[s] = short.endswith(thin) or short.startswith("snow[") or "_trapdoor" in short and "open=true" in s or "potted" in short
-        return cache[s]
+        return passable(blocks.get(p, AIR))
 
     def holds(p):                                    # feet rest on it, or climb it
         s = blocks.get(p)
@@ -265,22 +260,26 @@ def _unreachable(blocks, kind) -> List[Issue]:
     return issues
 
 
-def _would_drop(blocks, kind) -> List[Issue]:
-    """Blocks that the game breaks or changes as soon as something moves next to them."""
-    issues = []
-    for (x, y, z), s in blocks.items():
-        short = block_id(s)[10:]
-        why = None
-        if short.endswith("lantern") and short not in ("sea_lantern", "jack_o_lantern"):
-            hung = "hanging=true" in s
-            rest = blocks.get((x, y + 1 if hung else y - 1, z))
-            if rest is None or hung and "_slab[type=top" in rest or not hung and "_slab[type=bottom" in rest:
-                why = "has nothing to hang from" if hung else "stands on nothing"
-        elif short.startswith(("dirt_path", "farmland")) and kind(blocks.get((x, y + 1, z), AIR))[1]:
-            why = "turns into dirt under a full block"
-        if why:
-            issues.append(Issue("would_drop", f"{short.partition('[')[0]} at {(x, y, z)} {why}", (x, y, z)))
-    return issues
+def _dark(build) -> List[Issue]:
+    """Indoor floor at light 0, as one line."""
+    from .light import dark, rooms
+    cells = dark(build)
+    if not cells:
+        return []
+    groups = rooms(cells)
+    shown = ", ".join(f"{g[len(g) // 2]} ({len(g)})" for g in groups[:4]) + (f" and {len(groups) - 4} more" if len(groups) > 4 else "")
+    return [Issue("dark", f"{len(cells)} indoor cells without any light, where monsters appear: around {shown}. "
+                  "light.brighten(b) hangs the missing lanterns", groups[0][0])]
+
+
+def _contrast(build, pack) -> List[Issue]:
+    """A roof that melts into its walls."""
+    from .study import contrast
+    c = contrast(build, pack)
+    if c is None or c["enough"]:
+        return []
+    return [Issue("contrast", f"the roof ({c['roof'][0]}, lightness {c['roof'][1]}) and the walls ({c['walls'][0]}, {c['walls'][1]}) have nearly "
+                  "the same colour: from afar they merge. Make one at least 40 lighter or darker, or change its hue", c["where"])]
 
 
 def _flat_roofs(blocks, kind, min_y) -> List[Issue]:
@@ -358,5 +357,6 @@ def lint(build: Build, pack=None) -> List[Issue]:
     min_y = min(p[1] for p in blocks)
     issues = (_flat_walls(blocks, kind) + _flat_roofs(blocks, kind, min_y)
               + _floating(blocks, min_y) + _unknown(blocks, pack)
-              + _log_infill(blocks) + _doors(blocks, kind) + _unreachable(blocks, kind) + _would_drop(blocks, kind))
+              + _log_infill(blocks) + _doors(blocks, kind) + _unreachable(blocks, kind) + _dark(build)
+              + [Issue(*t) for t in troubles(build)] + _contrast(build, pack))
     return sorted(issues, key=lambda i: (i.kind, i.where))

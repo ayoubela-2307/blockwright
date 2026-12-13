@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+**Blockwright is now Gablecraft**: some thirty projects shared the old name. The old variables (`BLOCKWRIGHT_*`) and folder (`~/Blockwright`) still work.
+
+- **Light against monsters:** `light.brighten(b)` lights every dark indoor corner with the game's light rules; lint `dark`; `mcbuild light` for a file you have.
+- **What the game breaks:** `would_drop`, `would_flow`, `would_melt`, and `physics.mend(b)` to repair it: hanging lanterns, falling sand, flowers on stone, water that spreads...
+- **Only the blocks you have:** `stock` counts what a build costs and makes it again with your own list, walls first; `mcbuild materials`.
+- **After a picture:** `likeness.compare` measures how close the outline is to a photo or a drawing, and says where it differs; `mcbuild compare`.
+- **Notes on places** in the 3D editor: "to change" with your words, "I like it"; Claude does them and answers on each.
+- `study.contrast`: the roof must stand out from the walls.
+- The lint tells bugs (`fix`) from advice (`consider`). New guide `references/survival.md`.
+- Fixed in the examples and recipes: a castle without light or furniture, dry pits under the bridge, lanterns and signs that held on nothing.
+
 ## 0.7.0 (2026-12-13)
 
 Five Claudes who only had the skill built a tavern (twice), a farm, a wizard's tower and a Paris street corner. What they stumbled on is fixed; what they did best is now in the skill.

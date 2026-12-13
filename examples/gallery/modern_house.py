@@ -2,7 +2,7 @@
 Choices: two offset volumes (white ground floor, wood-clad upper floor cantilevered 4 blocks),
 a glass garden side facing a pool and deck, warm lights, a planted roof terrace and a green roof on top."""
 from _common import run, style_palette
-from mcbuild import Build, Material, interiors, nature
+from mcbuild import Build, Material, interiors, light, nature, physics
 
 
 def glass_wall(b, xs, z, y0, y1, frame="black_concrete", glass="glass_pane", step=5):
@@ -38,6 +38,7 @@ def make_modern_house():
     b.fill(3, 1, 0, 3, 4, 0, "black_concrete")
     b.fill(5, 1, 0, 5, 4, 0, "black_concrete")
     b.fill(2, 4, -2, 6, 4, -1, "smooth_stone_slab[type=top]")        # porch canopy
+    b.set(4, 4, -1, "smooth_stone")
     b.set(4, 3, -1, "lantern[hanging=true]")
 
     # upper floor: wood-clad box, shifted east and cantilevered 4 over the lawn
@@ -107,6 +108,8 @@ def make_modern_house():
         nature.tree(b, x, ground[(x, z)] + 1, z, kind="oak", seed=30 + i)
     for i, (x, z) in enumerate(((19, 12), (-2, 12), (16, -3))):
         nature.bush(b, x, 1, z, seed=40 + i)
+    physics.mend(b)                                          # nothing that the game would drop
+    light.brighten(b)                                        # no dark corner for monsters
     return b
 
 

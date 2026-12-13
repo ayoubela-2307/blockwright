@@ -6,6 +6,7 @@ import unittest
 
 from _paths import REPO
 from mcbuild import Build, Material, elements, interiors, lint, nature, paint, plans, roofs
+from mcbuild.lint import BUGS
 from mcbuild.noise import hash01
 
 AIR = "minecraft:air"
@@ -91,7 +92,7 @@ class Plans(unittest.TestCase):
         for kw in ({}, {"storeys": 3, "seed": 4, "pitch": "classic"}, {"tower": False, "storeys": 1}, {"pitch": "low"},
                    {"main": (0, 0, 24, 10), "wing": (14, 0, 24, 22), "seed": 9}):
             with self.subTest(kw):
-                self.assertEqual([i.message for i in lint(build(**kw))], [])
+                self.assertEqual([i.message for i in lint(build(**kw)) if i.kind in BUGS], [])
 
 
 class Reported(unittest.TestCase):
@@ -141,10 +142,9 @@ class Reported(unittest.TestCase):
         b = Build()
         b.fill(0, 0, 0, 4, 0, 4, "stone")
         b.set(1, 1, 1, "lantern[hanging=false]")
-        b.set(2, 0, 2, "dirt_path")
         self.assertNotIn("would_drop", kinds(b))
         b.set(3, 2, 3, "lantern[hanging=true]")
-        b.set(2, 1, 2, "stone_bricks")
+        b.set(2, 2, 2, "gravel")
         self.assertEqual(kinds(b).count("would_drop"), 2)
 
     def test_vines_stay_outside(self):
@@ -219,9 +219,9 @@ class Reported(unittest.TestCase):
         from unittest import mock
         from mcbuild import settings
         with mock.patch.object(settings, "_read", return_value={"game_folder": "somewhere"}):
-            with mock.patch.dict(os.environ, {"BLOCKWRIGHT_GAME": "none"}):
+            with mock.patch.dict(os.environ, {"GABLECRAFT_GAME": "none"}):
                 self.assertIsNone(settings.get("game_folder"))
-            with mock.patch.dict(os.environ, {"BLOCKWRIGHT_GAME": ""}):
+            with mock.patch.dict(os.environ, {"GABLECRAFT_GAME": ""}):
                 self.assertEqual(settings.get("game_folder"), "somewhere")
 
     def test_renamed_blocks_count_for_the_version(self):

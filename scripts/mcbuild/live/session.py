@@ -1,6 +1,7 @@
 """One schematic being edited by several hands: the blocks, the history, the selection, the file."""
 import base64
 import collections
+import json
 import os
 import shutil
 import struct
@@ -22,6 +23,7 @@ from .place import DIRS, oriented, partner, replaceable, short, swapped
 MAX_CHANGES = 400_000
 KEPT_EVENTS = 3000
 OPERATIONS = ("set", "swap", "remove", "fill", "rotate")
+PINS = ("change", "like")                             # what the user can say about a place
 
 
 class Session:
@@ -54,6 +56,7 @@ class Session:
         self.models: List[dict] = [{"q": [], "solid": 0}]
         self.textures: List[dict] = [{"name": "", "size": 1, "soft": 0, "rgba": base64.b64encode(b"\xff" * 4).decode()}]
         self.texture_index: Dict[str, int] = {"": 0}
+        self.pins: List[dict] = self._read_pins()
         build.blocks = {p: s for p, s in build.blocks.items() if s != AIR}
         for s in sorted(set(build.blocks.values())):
             self._define(s)
@@ -119,7 +122,7 @@ class Session:
             return {"id": self.id, "name": self.build.name, "event": self.first_event + len(self.events) - 1,
                     "states": self.states, "models": self.models, "textures": self.textures, "notes": self.notes,
                     "selection": [list(c) for c in self.selection], "selected_by": self.selected_by,
-                    "selected_label": self.selected_label, "log": self.log[-60:], **self.blocks()}
+                    "selected_label": self.selected_label, "pins": self.pins, "log": self.log[-60:], **self.blocks()}
 
     def blocks(self) -> dict:
         with self.lock:
@@ -298,6 +301,69 @@ class Session:
             self._emit({"type": "select", "cells": [list(c) for c in self.selection], "by": self.selected_by,
                         "label": self.selected_label, "page": page})
 
+    # --- what the user thinks of a place -------------------------------------------------------
+    def _pin_file(self) -> Optional[str]:
+        from ..workflow import shared_folder
+        return os.path.join(os.path.abspath(shared_folder()), "notes", self.build.name + ".json") if self.path else None
+
+    def _read_pins(self) -> List[dict]:
+        """The notes of an earlier session on this build."""
+        path = self._pin_file()
+        try:
+            with open(path, encoding="utf-8") as f:
+                pins = json.load(f)
+            return [p for p in pins if isinstance(p, dict) and p.get("kind") in PINS and isinstance(p.get("id"), int) and p.get("cells")]
+        except (OSError, ValueError, TypeError):
+            return []
+
+    def _pins_changed(self) -> None:
+        path = self._pin_file()
+        if path:
+            try:
+                if self.pins:
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    with open(path, "w", encoding="utf-8") as f:
+                        json.dump(self.pins, f, ensure_ascii=False)
+                elif os.path.exists(path):
+                    os.remove(path)
+            except OSError:
+                pass                                 # the notes still live in the page
+        self._emit({"type": "pins", "pins": self.pins})
+
+    def pin(self, kind: str, text: str = "", cells=None) -> dict:
+        """The user marks some cells: "change" (with what they want) or "like" (leave it as it is)."""
+        if kind not in PINS:
+            raise ValueError(f"unknown mark {kind!r} (use one of {', '.join(PINS)})")
+        with self.lock:
+            cells = sorted({tuple(int(v) for v in c) for c in cells}) if cells else self.selection
+            if not cells or any(len(c) != 3 for c in cells):
+                raise ValueError("select the blocks first")
+            if len(self.pins) >= 200:
+                raise ValueError("too many notes: remove some")
+            mark = {"id": 1 + max((p["id"] for p in self.pins), default=0), "kind": kind, "text": str(text).strip()[:2000],
+                    "cells": [list(c) for c in cells], "done": False, "answer": ""}
+            self.pins.append(mark)
+            self._pins_changed()
+            return mark
+
+    def settle(self, number: int, answer: str = "", done: bool = True) -> dict:
+        """A change is done (or open again): `answer` says what was done."""
+        with self.lock:
+            mark = next((p for p in self.pins if p["id"] == int(number)), None)
+            if mark is None:
+                raise ValueError(f"no note number {number}")
+            mark["done"], mark["answer"] = bool(done), str(answer).strip()[:2000]
+            self._pins_changed()
+            return mark
+
+    def unpin(self, number: int) -> None:
+        with self.lock:
+            left = [p for p in self.pins if p["id"] != int(number)]
+            if len(left) == len(self.pins):
+                raise ValueError(f"no note number {number}")
+            self.pins = left
+            self._pins_changed()
+
     # --- for Claude ----------------------------------------------------------------------------
     def report(self, mark: bool = True, author: str = "claude") -> dict:
         """The selection, and every change made by others since the last report."""
@@ -317,7 +383,8 @@ class Session:
                     picked["added"] = [list(c) for c in sorted(set(sel) - set(self.proposed))]
                     picked["removed"] = [list(c) for c in sorted(set(self.proposed) - set(sel))]
             return {"name": self.build.name, "path": self.path, "seq": self.seq, "count": len(self.build.blocks),
-                    "box": self.box(), "edits": edits, "selection": picked, "notes": self.notes, **self._flags()}
+                    "box": self.box(), "edits": edits, "selection": picked,
+                    "pins": [p for p in self.pins if not p["done"]], "notes": self.notes, **self._flags()}
 
     def push(self, changes: Dict[tuple, str], base: int, label: str, author: str = "claude") -> dict:
         """Apply changes worked out on the build as it was at edit `base`. Cells that somebody
@@ -326,7 +393,8 @@ class Session:
             since = set().union(*(cells for seq, cells in self.touched if seq > base))
             kept = sorted(p for p in changes if p in since)
             line = self.edit({p: s for p, s in changes.items() if p not in since}, author, label, op="script")
-            return {"seq": self.seq, "count": line["count"] if line else 0, "kept": [list(p) for p in kept]}
+            liked = [p["id"] for p in self.pins if p["kind"] == "like" and any(tuple(c) in changes for c in p["cells"])]
+            return {"seq": self.seq, "count": line["count"] if line else 0, "kept": [list(p) for p in kept], "liked": liked}
 
     # --- files ---------------------------------------------------------------------------------
     def save(self, path: Optional[str] = None) -> dict:

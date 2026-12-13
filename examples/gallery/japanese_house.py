@@ -2,7 +2,7 @@
 references/styles/japanese.md. Choices: a raised house with a veranda all round, a hip-and-gable
 tiled roof, paper panels between posts, a raked gravel garden with a pond."""
 from _common import run, style_palette
-from mcbuild import Build, Material, elements, interiors, nature, roofs
+from mcbuild import Build, Material, elements, interiors, light, nature, physics, roofs
 
 POST = "stripped_spruce_log[axis=y]"
 
@@ -89,6 +89,8 @@ def make_japanese_house():
         y = ground[(x, z)] + 1
         b.fill(x, y, z, x, y + 5 + i % 3, z, "bamboo[leaves=small]")
     nature.undergrowth(b, ground, 0.06, flowers=("allium", "pink_petals"), seed=8)
+    physics.mend(b)                                          # nothing that the game would drop
+    light.brighten(b)                                        # no dark corner for monsters
     return b
 
 

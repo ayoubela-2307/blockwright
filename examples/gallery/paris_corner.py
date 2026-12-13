@@ -5,7 +5,7 @@ terrace of the cafe, and what others forget: the courtyard, the party walls and 
 import math
 
 from _common import run
-from mcbuild import Build, Material, elements, interiors, nature, paint, props, shapes
+from mcbuild import Build, Material, elements, interiors, light, nature, paint, physics, props, shapes
 from mcbuild.noise import hash01
 
 
@@ -672,6 +672,8 @@ def make_paris_corner():
     b.set(25, 1, 14, "composter"); b.set(24, 1, 14, "composter"); b.set(22, 1, 14, "cauldron")
     nature.overgrow(b, box=((11, 1, 0), (XE, 6, 5)), amount=0.4, seed=9)
     nature.undergrowth(b, {c: 0 for c in ground if b.get(c[0], 0, c[1]) == "minecraft:grass_block"}, 0.35, seed=12)
+    physics.mend(b)                                          # nothing that the game would drop
+    light.brighten(b)                                        # no dark corner for monsters
     return b
 
 

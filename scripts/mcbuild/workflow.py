@@ -4,9 +4,10 @@ from typing import Optional, Sequence
 
 from .build import Build
 from .connect import finalize
+from .env import home
 from .formats import save
 from .formats.structure import STRUCTURE_BLOCK_LIMIT
-from .lint import lint
+from .lint import BUGS, lint
 from .render import render
 from .versions import DEFAULT_VERSION, needs, newer
 
@@ -20,8 +21,8 @@ def auto_scale(size) -> int:
 
 def shared_folder() -> str:
     """The one folder that collects every build: schematics at the top, build scripts in
-    scripts/, renders in previews/. ~/Blockwright, or the BLOCKWRIGHT_DIR variable."""
-    return os.environ.get("BLOCKWRIGHT_DIR") or os.path.join(os.path.expanduser("~"), "Blockwright")
+    scripts/, renders in previews/. ~/Gablecraft, or the GABLECRAFT_DIR variable."""
+    return home()
 
 
 def finish(build: Build, base: str, views: Sequence[str] = ("sw", "ne"), scale: Optional[int] = None,
@@ -100,10 +101,13 @@ def _summary(name, r):
     for n in r["notes"]:
         print(f"  note: {n}")
     if r["issues"]:
-        print(f"  lint: {len(r['issues'])} issue(s)")
-        for i in r["issues"][:8]:
-            print(f"    {i.kind}: {i.message}")
-        if len(r["issues"]) > 8:
-            print(f"    ... {len(r['issues']) - 8} more")
+        bugs = [i for i in r["issues"] if i.kind in BUGS]
+        advice = [i for i in r["issues"] if i.kind not in BUGS]
+        print(f"  lint: {len(bugs)} to fix, {len(advice)} to consider")
+        for title, some, most in (("fix", bugs, 12), ("consider", advice, 5)):
+            for i in some[:most]:
+                print(f"    {title}: {i.kind}: {i.message}")
+            if len(some) > most:
+                print(f"    ... {len(some) - most} more to {title}")
     else:
         print("  lint: no issues")

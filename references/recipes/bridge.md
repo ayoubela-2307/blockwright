@@ -38,6 +38,10 @@ def build(span=24, width=5, height=9, arches=3, palette=None, seed=0):
     edges = [0] + [e for c in piers for e in (c - 1, c + 1)] + [span]
     for a, c in zip(edges[::2], edges[1::2]):
         shapes.arch(b, a + 1, 0, c - 1, 0, 0, H - 3, H, "air", depth=width)
+    for (x, z), gy in ground.items():                                            # the bank comes back under the side arches
+        for y in range(0, gy + 1):
+            if b.get(x, y, z) == "minecraft:air":
+                b.set(x, y, z, "coarse_dirt" if y == gy else "dirt" if y > gy - 3 else "stone")
     for c in piers:                                                              # cutwaters
         for z, facing in ((-1, "south"), (width, "north")):
             b.fill(c - 1, 0, z, c + 1, WATER, z, p["masonry"])

@@ -16,7 +16,7 @@ building is more than a cottage.** It is built on `plans` ([../api.md](../api.md
 7. **The outside tells what it is:** sign, benches, barrels and a cart for a tavern; flower beds and gravel for a manor.
 
 ```python
-from mcbuild import Build, Material, elements, interiors, nature, plans, props, roofs, shapes
+from mcbuild import Build, Material, elements, interiors, light, nature, plans, props, roofs, shapes
 
 
 def build(main=(0, 0, 20, 9), wing=(11, 0, 20, 19), storeys=2, palette=None, tower=True, pitch="swept",
@@ -118,14 +118,15 @@ def build(main=(0, 0, 20, 9), wing=(11, 0, 20, 19), storeys=2, palette=None, tow
     props.bench(b, gx + 3, ground[(gx + 3, gz)] + 1, gz, "north", wood, 3)
     props.lamp_post(b, x1 + 3, ground[(x1 + 3, gz - 2)] + 1, gz - 2, "hanging", facing="west")
     props.cart(b, x0 - 4, ground[(x0 - 4, zb - 1)] + 1, zb - 1, "south", load="barrels", seed=seed)
-    b.fill(x0 + 3, 6, az0 - 1, x0 + 3, 6, az0 - 2, f"{wood}_fence")
-    b.set(x0 + 3, 5, az0 - 2, "red_wall_banner[facing=east]")
+    b.fill(x0 + 3, 5, az0 - 1, x0 + 3, 6, az0 - 1, f"{wood}_fence")                        # the sign
+    b.set(x0 + 3, 6, az0 - 2, "red_wall_banner[facing=north]")
     for i, part in ((-1, "[facing=south,half=top]"), (0, "[facing=south,half=top]"), (1, "[facing=south,half=top]")):   # an awning over the door
         if b.get(gx + i, 5, gz) == "minecraft:air":
             b.set(gx + i, 5, gz, f"{p['roof_family']}_stairs{part}")
     clear = {(x, z) for x, z in ground if x < x1 + 5 and z < z1 + 6}                      # nothing between the house and its visitors
     nature.woods(b, ground, ("oak", "birch"), 0.35, ("small", "medium"), keep=clear, seed=seed + 6)
     nature.undergrowth(b, ground, 0.14, seed=seed + 7, keep={(gx + i, gz + j) for i in (-1, 0, 1) for j in (-1, 0, 1)})
+    light.brighten(b)                                        # no dark corner for monsters
     return b
 ```
 

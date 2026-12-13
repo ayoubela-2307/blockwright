@@ -4,7 +4,7 @@ gambrel roof, stalls and a hay loft, a farmhouse, two irrigated fields, a paddoc
 import math
 
 from _common import run
-from mcbuild import Build, Material, shapes, roofs, elements, interiors, nature, props, paint
+from mcbuild import Build, Material, elements, interiors, light, nature, paint, physics, props, roofs, shapes
 from mcbuild.families import family
 from mcbuild.noise import hash01, fbm2, value_noise3
 
@@ -215,8 +215,6 @@ def house(b):
                 if b.get(x, y, z) == "minecraft:air":
                     b.set(x, y, z, plaster)
     interiors.furnish(b, 4, -20, 16, -14, TOP + 1, "bedroom", hearth=None, keep=k, seed=6)
-    for x in (7, 13):
-        b.set(x, TOP + 5, -17, "lantern[hanging=true]"); b.set(x, TOP + 6, -17, "spruce_planks")
 
 
 def barn(b):
@@ -482,6 +480,8 @@ def make_windmill_farm():
     for (x, y, z), st in list(b.blocks.items()):       # a path turns to dirt under a full block
         if "dirt_path" in st and (is_full(b.get(x, y + 1, z)) or "grindstone" in b.get(x, y + 1, z)):
             b.set(x, y, z, "coarse_dirt")
+    physics.mend(b)                                          # nothing that the game would drop
+    light.brighten(b)                                        # no dark corner for monsters
     return b
 
 

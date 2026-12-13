@@ -16,7 +16,7 @@ For a richer one (crag, climbing road, great hall, corbelled towers, painted sto
 6. **Courtyard:** paths, a well, a few small buildings against the walls (use the house recipe at small size), trees outside.
 
 ```python
-from mcbuild import Build, Material, elements, nature, paint, roofs, shapes
+from mcbuild import Build, Material, elements, light, nature, paint, roofs, shapes
 
 
 def build(size=31, wall_height=9, palette=None, seed=0):
@@ -97,6 +97,7 @@ def build(size=31, wall_height=9, palette=None, seed=0):
         nature.tree(b, x, ground[(x, z)] + 1, z, kind=("oak", "spruce", "birch", "oak")[i], seed=seed + 10 + i)
     nature.rock(b, -5, ground[(-5, -6)], -6, 1.8, seed=seed + 20)
     nature.undergrowth(b, ground, density=0.2, seed=seed)
+    light.brighten(b)                                        # no dark corner for monsters
     return b
 ```
 

@@ -68,8 +68,8 @@ class LogLines(unittest.TestCase):
         self.assertEqual(self.said(line("user", text("[Request interrupted by user]"))), ("user", "", False))
 
     def test_command(self):
-        self.assertEqual(self.said(line("user", "<command-message>x</command-message><command-name>/blockwright</command-name>"
-                                        "<command-args>a castle</command-args>"))[1], "/blockwright a castle")
+        self.assertEqual(self.said(line("user", "<command-message>x</command-message><command-name>/gablecraft</command-name>"
+                                        "<command-args>a castle</command-args>"))[1], "/gablecraft a castle")
 
 
 class WithLog(unittest.TestCase):
@@ -246,7 +246,7 @@ class CommandLine(WithLog):
         b.fill(0, 0, 0, 3, 1, 3, "stone")
         path = os.path.join(self.home, "scene.litematic")
         save(b, path)
-        env = dict(os.environ, BLOCKWRIGHT_DIR=os.path.join(self.home, "shared"), BLOCKWRIGHT_GAME="none", BLOCKWRIGHT_PACK="bundled")
+        env = dict(os.environ, GABLECRAFT_DIR=os.path.join(self.home, "shared"), GABLECRAFT_GAME="none", GABLECRAFT_PACK="bundled")
         run = [sys.executable, os.path.join(SCRIPTS, "mcbuild"), "live"]
         self.write(line("user", "a tower", "1"))
         with socket_free() as port:
@@ -262,7 +262,7 @@ class CommandLine(WithLog):
                 time.sleep(.1)
             import http.client
             c = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
-            c.request("POST", "/api/say", json.dumps({"text": "Señal 🌳"}), {"X-Blockwright": "1"})
+            c.request("POST", "/api/say", json.dumps({"text": "Señal 🌳"}), {"X-Gablecraft": "1"})
             self.assertEqual(c.getresponse().status, 200)
             c.close()
             self.assertIn("Señal 🌳", waiting.communicate(timeout=30)[0].decode("utf-8"))

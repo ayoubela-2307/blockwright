@@ -2,7 +2,7 @@
 Choices: a single hall 27 long under one swept roof, posts outside like ribs, horned gables,
 a fire down the middle, benches and tables on both sides."""
 from _common import run, style_palette
-from mcbuild import Build, elements, interiors, nature, roofs
+from mcbuild import Build, elements, interiors, light, nature, physics, roofs
 
 FIRE = "campfire[facing=east,lit=true]"
 
@@ -81,6 +81,8 @@ def make_nordic_longhouse():
     for i, z in enumerate((16, 17)):
         b.set(22 + i, ground[(22 + i, z)] + 1, z, "hay_block[axis=x]")
     nature.undergrowth(b, ground, 0.25, flowers=("cornflower", "azure_bluet"), seed=6)
+    physics.mend(b)                                          # nothing that the game would drop
+    light.brighten(b)                                        # no dark corner for monsters
     return b
 
 

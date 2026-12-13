@@ -1,9 +1,9 @@
 ---
-name: blockwright
+name: gablecraft
 description: Design and build beautiful Minecraft structures (houses, towers, castles, bridges, villages, giant trees, any style) from precise or vague requests, and export them as Sponge .schem (WorldEdit), .litematic (Litematica) and vanilla structure .nbt files, with rendered PNG previews to check the result, and a live 3D editor in the browser where the user and Claude edit the same build. Use when the user asks for a Minecraft build, schematic, structure or map piece, wants a .schem, .litematic or .nbt file, or wants to open, view in 3D, edit, convert, render or improve an existing one.
 ---
 
-# Blockwright: Minecraft builds that look good
+# Gablecraft: Minecraft builds that look good
 
 You build with the `mcbuild` Python toolkit in `scripts/`: write a short script, run it, look at
 the renders, fix what the critique finds. **The user gets the schematic; the script is only your
@@ -13,14 +13,14 @@ absolute path.
 
 ## Where files go
 
-Everything goes into **one shared folder** for all builds, `~/Blockwright` (the `BLOCKWRIGHT_DIR`
+Everything goes into **one shared folder** for all builds, `~/Gablecraft` (the `GABLECRAFT_DIR`
 variable changes it). Never create a folder per build or write into the user's project.
 
-To write elsewhere (a test, a trial), set `BLOCKWRIGHT_DIR` **and** `BLOCKWRIGHT_GAME=none` at the top of the script itself, before
+To write elsewhere (a test, a trial), set `GABLECRAFT_DIR` **and** `GABLECRAFT_GAME=none` at the top of the script itself, before
 importing `mcbuild`: variables set in one shell command are gone in the next, and the build would land in the user's game.
 
 ```text
-~/Blockwright/
+~/Gablecraft/
   cabin.litematic, castle.litematic ...   the schematics, directly here
   scripts/                                build scripts and helper files, e.g. scripts/cabin.py
   previews/                               renders
@@ -31,7 +31,7 @@ importing `mcbuild`: variables set in one shell command are gone in the next, an
 - `finish(b, "cabin")` with a bare name does this by itself.
 - Give each new build its own clear name and check the folder first: the same name replaces the
   earlier build. Reuse the name only when you correct that same build.
-- Where files must be handed over through a given output folder (claude.ai), set `BLOCKWRIGHT_DIR`
+- Where files must be handed over through a given output folder (claude.ai), set `GABLECRAFT_DIR`
   to a work folder and copy only the schematic and the renders to the output folder.
 
 ## The user's game
@@ -72,7 +72,7 @@ You build everything yourself in one script. Best for one or a few buildings (up
    signature details, surroundings. **Do not settle for the recipe's box:** more than a cottage deserves an L or T plan, a
    storey that juts out, two roof heights, and one feature people will remember (a stair tower, a bridge, a gallery). Read a
    worked example that resembles the request (below) to see how far to go.
-3. **Write the script** as `~/Blockwright/scripts/<name>.py`:
+3. **Write the script** as `~/Gablecraft/scripts/<name>.py`:
 
 ```python
 # no-run
@@ -83,7 +83,7 @@ from mcbuild.families import family
 
 b = Build("cabin")
 # terrain, foundation, walls, frame, openings, roof, details, interior, surroundings
-result = finish(b, "cabin")              # ~/Blockwright/cabin.* + previews/ + lint
+result = finish(b, "cabin")              # ~/Gablecraft/cabin.* + previews/ + lint
 ```
 
 4. **Run it, then critique the renders.** Open both PNGs (`previews/<name>_sw.png`,
@@ -92,7 +92,7 @@ result = finish(b, "cabin")              # ~/Blockwright/cabin.* + previews/ + l
    `finish(..., area=(x0, z0, x1, z1))` for a close-up without the grounds, `render.floors(b, "floors.png", [1, 7], area=...)` to look into
    every storey (the list holds the y of each floor; a bare file name lands in the current folder), and side views (`views=("south",)`) at scale 12+ to see doors and frames as a player would.
    The two default views may both miss the front: add the view of the side with the door, at `scale=12`.
-   **Treat `unreachable`, `door_blocked` and `would_drop` as bugs**, the rest of the lint as advice.
+   **What the lint calls `fix` is a bug in the game; `consider` is advice about looks.**
 5. **Fix and re-run** at least once. Stop when the checklist passes, not when the script runs.
 6. **Hand over the schematic itself** (send the file if you can, and give its path), the renders,
    size, block count and the minimum Minecraft version. Never present the script as the result, and do not mention it unless asked.
@@ -127,6 +127,7 @@ print(s.push("stone bricks here"))
 
 4. **Select for them:** `s.select(cells, "the beams I mean")` lights up blocks in the page; they adjust the selection
    there, and `s.selection` gives the result.
+   **They leave notes on places** ("to change…", "I like it"): `live status` lists them; do the changes, then `live done 3 "what you did"`.
 5. **The page has a chat** that shows this session. Run `live wait` in the background after `live open`: it ends when the
    user writes there. Answer as usual in the session, then run it again.
 6. `live save` when they ask, `live stop` at the end.
@@ -203,10 +204,13 @@ python "<skill dir>/scripts/mcbuild" convert build.schem build.litematic
 python "<skill dir>/scripts/mcbuild" info    build.litematic
 python "<skill dir>/scripts/mcbuild" lint    build.nbt
 python "<skill dir>/scripts/mcbuild" study   build.litematic
+python "<skill dir>/scripts/mcbuild" materials build.litematic [--have my_blocks.txt] [--fit out.litematic]
+python "<skill dir>/scripts/mcbuild" light   build.litematic lit.litematic
+python "<skill dir>/scripts/mcbuild" compare build.litematic photo.jpg --view south --above 1 --out likeness.png
 python "<skill dir>/scripts/mcbuild" doc     roofs.dormer plans          # help of functions or modules
 python "<skill dir>/scripts/mcbuild" new     wings tavern.py              # a script from a recipe
 python "<skill dir>/scripts/mcbuild" setup   [--pack P] [--formats F] [--version V] [--game-folder D]
-python "<skill dir>/scripts/mcbuild" live    open FILE | status | wait | say TEXT | save | undo | stop
+python "<skill dir>/scripts/mcbuild" live    open FILE | status | wait | done N "..." | say TEXT | save | undo | stop
 ```
 
 Use `formats.load(path)` to open a user's existing file, change it with the toolkit, and save it again.
@@ -220,6 +224,11 @@ Use `formats.load(path)` to open a user's existing file, change it with the tool
 - **No flat single-block walls or roofs** outside the styles that want them; no floating blocks.
 - **No bare surroundings:** trees of several kinds and sizes (never twice the same seed), a worn trail to the door, planting in
   drifts, and three or four signs of life where they are used (`props`).
+- **It must hold in the game:** end each script with `light.brighten(b)` (no dark corner where monsters appear) and
+  `physics.mend(b)` (nothing that drops); everything `finish` prints as `fix` is a bug. See
+  [references/survival.md](references/survival.md) (`references/survival.md`): light, physics, **building with only the blocks the
+  player has** (`stock`), and **after a picture** (`likeness.compare`).
+- **The roof stands out from the walls:** 40 of lightness apart or another colour (`study.contrast`, lint `contrast`).
 - **No empty houses:** furnish every room (`interiors.furnish`), link storeys with stairs, unless the user wants a shell.
 - **Match an existing style by measuring it:** `study` on the user's schematic before building next to it.
 - **Real block ids only**: use `family("spruce").stairs` and the cheat sheet rather than guessing.
@@ -236,4 +245,4 @@ Use `formats.load(path)` to open a user's existing file, change it with the tool
   See principles §9–11.
 - **Respect the asked material:** if the user names a main wood or stone, use it everywhere
   it fits; no default cobblestone mix on wooden builds.
-- Keep the build script in `~/Blockwright/scripts/`, without talking about it: you need it for later changes.
+- Keep the build script in `~/Gablecraft/scripts/`, without talking about it: you need it for later changes.

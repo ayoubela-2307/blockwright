@@ -2,7 +2,7 @@
 Choices: a stone ground floor, a timbered storey that juts out over the lane, a round stair tower in the
 angle of the two wings, a yard with a well, barrels and a cart."""
 from _common import run
-from mcbuild import Build, Material, elements, interiors, nature, plans, props, roofs, shapes
+from mcbuild import Build, Material, elements, interiors, light, nature, physics, plans, props, roofs, shapes
 
 
 def make_coaching_inn():
@@ -93,8 +93,8 @@ def make_coaching_inn():
         b.set(x, 10, 8, "lantern[hanging=true]")
 
     # the sign over the lane, the yard, what the guests left
-    b.fill(3, 6, -2, 3, 6, -3, "dark_oak_fence")
-    b.set(3, 5, -3, "red_wall_banner[facing=east]")
+    b.fill(3, 5, -2, 3, 6, -2, "dark_oak_fence")
+    b.set(3, 6, -3, "red_wall_banner[facing=north]")
     ex, ez = entrance
     nature.trail(b, [(-13, -6), (ex - 3, -5), (ex + 6, -6), (33, -9)], ground, 4, seed=3)
     nature.trail(b, [(ex, ez), (ex, -5)], ground, 2, seed=4)
@@ -113,6 +113,8 @@ def make_coaching_inn():
     nature.tree(b, 28, ground[(28, 8)] + 1, 8, "oak", size="large", seed=4)
     nature.woods(b, ground, ("oak", "birch"), 0.35, ("small", "medium"), keep=keep, clearings=0.2, seed=6)
     nature.undergrowth(b, ground, 0.14, seed=7)
+    physics.mend(b)                                          # nothing that the game would drop
+    light.brighten(b)                                        # no dark corner for monsters
     return b
 
 

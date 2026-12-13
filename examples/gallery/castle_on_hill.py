@@ -5,7 +5,7 @@ the keep: curtain wall (low), corner towers (middle), great hall, keep and its s
 (the highest point). The shape is built in plain blocks, then painted with paint.weather.
 """
 from _common import run
-from mcbuild import Build, Material, elements, nature, paint, roofs, shapes
+from mcbuild import Build, Material, elements, interiors, light, nature, paint, physics, roofs, shapes
 
 G = 18                                        # plateau ground layer
 STONE, BASE = "white_wool", "gray_wool"       # placeholders, painted at the end
@@ -183,6 +183,17 @@ def make_castle_on_hill():
     for i, (x, z, r) in enumerate(((-24, -40, 2.2), (30, -32, 1.8), (-40, 28, 2.0))):
         nature.rock(b, x, ground[(x, z)], z, r, seed=70 + i)
     nature.undergrowth(b, ground, density=0.2, seed=9)
+    # a hall to feast in, a keep to live in
+    interiors.furnish(b, 6, -7, 14, 2, G + 1, "dining", accent="red", hearth="stone_brick", seed=3)
+    interiors.furnish(b, 6, 3, 14, 13, G + 1, "tavern", accent="red", hearth="stone_brick", seed=4)
+    stairs = set()
+    for i in range(3):
+        stairs |= interiors.staircase(b, *((-10, G + 1 + 6 * i, 10, "east") if i % 2 == 0 else (-4, G + 1 + 6 * i, 4, "west")), 6, "spruce")
+    for y, room in ((G + 1, "kitchen"), (G + 7, "living"), (G + 13, "library"), (G + 19, "bedroom")):
+        interiors.furnish(b, -11, 3, -3, 11, y, room, accent="red", hearth="stone_brick" if room == "living" else None,
+                           keep=stairs, seed=y)
+    physics.mend(b)                                          # nothing that the game would drop
+    light.brighten(b)                                        # no dark corner for monsters
     return b
 
 

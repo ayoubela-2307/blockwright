@@ -23,6 +23,16 @@ class _Room:
         self.x0, self.x1, self.z0, self.z1 = min(x0, x1), max(x0, x1), min(z0, z1), max(z0, z1)
         self.cells = [(x, z) for x in range(self.x0, self.x1 + 1) for z in range(self.z0, self.z1 + 1)]
         self.free = {c for c in self.cells if self.air(c, 0) and self.air(c, 1) and not self.air(c, -1)}
+        left, best = set(self.free), set()           # a turret or a chimney may cut a corner off: the room is the rest
+        while left:
+            piece = [left.pop()]
+            for x, z in piece:
+                for n in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                    if n in left:
+                        left.discard(n)
+                        piece.append(n)
+            best = max(best, set(piece), key=len)
+        self.free = best
         self.keep = set(keep) & self.free
         self.used, self.carpet, self.count = set(), set(), 0
         self.slots = []                              # (x, z, side of the wall, has a window)

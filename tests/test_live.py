@@ -190,7 +190,7 @@ class Saving(unittest.TestCase):
         self.home, self.game, self.away = (os.path.join(tmp.name, n) for n in ("home", "game", "away"))
         for d in (self.home, self.game, self.away):
             os.makedirs(d)
-        env = mock.patch.dict(os.environ, {"BLOCKWRIGHT_DIR": self.home})
+        env = mock.patch.dict(os.environ, {"GABLECRAFT_DIR": self.home})
         env.start()
         self.addCleanup(env.stop)
 
@@ -267,6 +267,64 @@ class Saving(unittest.TestCase):
         self.assertEqual(int(read_nbt(s.save()["path"])[1]["MinecraftDataVersion"]), 5023)
 
 
+class Pins(unittest.TestCase):
+    """What the user writes on places of the build."""
+
+    def setUp(self):
+        self.home = tempfile.mkdtemp()
+        env = mock.patch.dict(os.environ, {"GABLECRAFT_DIR": self.home})
+        env.start()
+        self.addCleanup(env.stop)
+        self.path = os.path.join(self.home, "hut.litematic")
+        save(scene(), self.path)
+        self.s = Session.open(self.path, TextureChain("bundled"))
+
+    def test_mark_settle_remove(self):
+        self.s.select([(0, 0, 0), (1, 0, 0)])
+        one = self.s.pin("change", " higher ")
+        two = self.s.pin("like", cells=[(4, 1, 4)])
+        self.assertEqual((one["id"], one["text"], one["cells"], two["id"]), (1, "higher", [[0, 0, 0], [1, 0, 0]], 2))
+        self.assertEqual([p["id"] for p in self.s.report()["pins"]], [1, 2])
+        self.s.settle(1, "two blocks up")
+        self.assertEqual([p["id"] for p in self.s.report()["pins"]], [2])
+        self.assertEqual(self.s.state()["pins"][0]["answer"], "two blocks up")
+        self.assertEqual(self.s.push({(4, 1, 4): "stone"}, 0, "x")["liked"], [2])
+        self.assertEqual(self.s.push({(0, 1, 0): "stone"}, 0, "y")["liked"], [])
+        self.s.unpin(1)
+        self.assertEqual(len(self.s.pins), 1)
+        for bad in (lambda: self.s.pin("hate"), lambda: self.s.settle(9), lambda: self.s.unpin(9), lambda: self.s.pin("like", cells=[(1, 2)])):
+            with self.assertRaises(ValueError):
+                bad()
+        self.s.select([])
+        with self.assertRaises(ValueError):
+            self.s.pin("change", "where?")
+
+    def test_kept_with_the_build(self):
+        self.s.pin("change", "darker", [(0, 0, 0)])
+        again = Session.open(self.path, TextureChain("bundled"))
+        self.assertEqual([p["text"] for p in again.pins], ["darker"])
+        again.unpin(1)
+        self.assertEqual(os.listdir(os.path.join(self.home, "notes")), [])
+        with open(os.path.join(self.home, "notes", "hut.json"), "w") as f:
+            f.write("not json")
+        self.assertEqual(Session.open(self.path, TextureChain("bundled")).pins, [])
+
+    def test_claude_reads_and_answers(self):
+        srv = server.make_server(self.s, port=0)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        live = client.Live(srv.server_address[1])
+        live.ask("/api/pin", {"kind": "change", "text": "higher", "cells": [[0, 0, 0]]})
+        self.assertEqual([(p["text"], p["cells"]) for p in live.pins], [("higher", [(0, 0, 0)])])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            client.print_status(live)
+        self.assertIn("note 1, TO CHANGE: higher", out.getvalue())
+        live.settle(1, "done")
+        self.assertEqual(live.pins, [])
+
+
 class Server(unittest.TestCase):
     def setUp(self):
         self.s = Session(scene(), chain=TextureChain("bundled"))
@@ -278,7 +336,7 @@ class Server(unittest.TestCase):
 
     def ask(self, method, path, body=None, headers=None):
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
-        h = {"X-Blockwright": "1", "Content-Type": "application/json"} if headers is None else headers
+        h = {"X-Gablecraft": "1", "Content-Type": "application/json"} if headers is None else headers
         c.request(method, path, json.dumps(body) if body is not None else None, h)
         r = c.getresponse()
         data = r.read()
@@ -300,7 +358,7 @@ class Server(unittest.TestCase):
         body = {"op": "remove", "cells": [[0, 0, 0]]}
         self.assertEqual(self.ask("POST", "/api/edit", body, {"Content-Type": "text/plain"})[0], 403)
         self.assertEqual(self.ask("GET", "/api/state", None, {"Host": "evil.example"})[0], 403)
-        self.assertEqual(self.ask("POST", "/api/edit", body, {"X-Blockwright": "1", "Origin": "http://evil.example"})[0], 403)
+        self.assertEqual(self.ask("POST", "/api/edit", body, {"X-Gablecraft": "1", "Origin": "http://evil.example"})[0], 403)
         self.assertEqual(self.s.seq, 0)
         self.assertEqual(self.ask("POST", "/api/edit", body)[0], 200)
         self.assertEqual(self.s.build.get(0, 0, 0), AIR)

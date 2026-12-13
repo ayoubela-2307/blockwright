@@ -69,7 +69,7 @@ class WorkflowTests(unittest.TestCase):
         from unittest import mock
         b = Build("hut")
         b.fill(0, 0, 0, 2, 2, 2, "stone")
-        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"BLOCKWRIGHT_DIR": d}):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"GABLECRAFT_DIR": d}):
             r = finish(b, "hut", scale=2)
             self.assertEqual(sorted(os.listdir(d)), ["hut.litematic", "hut.nbt", "hut.schem", "previews", "scripts"])
             self.assertEqual(sorted(os.listdir(os.path.join(d, "previews"))), ["hut_ne.png", "hut_sw.png"])
@@ -79,8 +79,10 @@ class WorkflowTests(unittest.TestCase):
         from unittest import mock
         from mcbuild.workflow import shared_folder
         with mock.patch.dict(os.environ):
-            os.environ.pop("BLOCKWRIGHT_DIR", None)
-            self.assertEqual(shared_folder(), os.path.join(os.path.expanduser("~"), "Blockwright"))
+            os.environ.pop("GABLECRAFT_DIR", None)
+            with tempfile.TemporaryDirectory() as d:
+                os.environ.update(HOME=d, USERPROFILE=d)
+                self.assertEqual(shared_folder(), os.path.join(d, "Gablecraft"))
 
     def test_only_the_wanted_formats(self):
         b = Build("wall")

@@ -7,6 +7,9 @@ const T = {
   swap: "Replace with the chosen block, same orientation (G)", home: "See the whole build (H)", layers: "Hide the layers above, to see inside",
   selection: "Selection", journal: "Changes", panel: "Show the panel", close: "Close", search: "Search a block",
   doSwap: "Replace", doFill: "Fill the box", doRotate: "Rotate", doRemove: "Delete", doClear: "Clear",
+  pins: "Your notes", toChange: "To change…", toChangeTip: "Say what you want here (N)", likeIt: "I like it", likeTip: "Claude will leave it as it is",
+  add: "Add", pinHint: "What should change here?", doPins: "Ask Claude to do them", unpin: "Remove this note", liked: "Keep as it is",
+  pinsMessage: n => n > 1 ? `Please do the ${n} changes I marked in the build.` : "Please do the change I marked in the build.",
   only: "Only", onlyTip: b => `Keep only ${b}`, drop: "−", dropTip: b => `Leave out ${b}`,
   before: "Previous selection", beforeTip: "Go back to the selection before this one (P)",
   byClaude: "Claude selected this", adjust: "Adjust it: drag the arrows, Ctrl+click a block to add or remove it.",
@@ -40,7 +43,7 @@ const PAGE = Math.random().toString(36).slice(2);
 // --- talking to the server -------------------------------------------------------------------
 async function ask(path, body) {
   const r = await fetch("/api/" + path, body === undefined ? {} :
-    {method: "POST", headers: {"Content-Type": "application/json", "X-Blockwright": "1"}, body: JSON.stringify(body)});
+    {method: "POST", headers: {"Content-Type": "application/json", "X-Gablecraft": "1"}, body: JSON.stringify(body)});
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.error || r.status);
   return data;
@@ -65,7 +68,7 @@ async function start() {
   Object.assign(scene, view || {cut: Infinity});
   icons.clear();
   $("name").textContent = s.name;
-  document.title = s.name + " · Blockwright";
+  document.title = s.name + " · Gablecraft";
   flags(s);
   layers();
   $("log").replaceChildren();
@@ -74,6 +77,7 @@ async function start() {
   if (!again) earlier = [];
   setSelection(s.selection, {by: s.selected_by, label: s.selected_label, quiet: true});
   chat.load(s.chat);
+  showPins(s.pins);
   if (!bar.length) fillBar();
   drawBar();
   if (s.notes.length && !again) toast(T.losing, 9000);
@@ -92,6 +96,7 @@ function listen() {
       setSelection(e.cells, {by: e.by, label: e.label, quiet: true});
       if (e.by === "claude" && e.cells.length) toast(T.pointed(e.cells.length));
     }
+    if (e.type === "pins") showPins(e.pins);
     if (e.type === "chat") chat.add(e.entry);
     if (e.type === "chat-read") chat.read(e.ids);
     if (e.type === "chat-state") chat.set(e);
@@ -186,6 +191,58 @@ function previous() {
   if (was) setSelection(was.cells, {by: was.by, label: was.label, keep: false});
 }
 
+// --- notes on places: to change, liked --------------------------------------------------------
+let pins = [];
+const pinCells = p => p.cells.filter(c => scene.get(...c)).length ? p.cells : p.cells.slice(0, 1);
+
+function showPins(list) {
+  pins = list ?? [];
+  $("pinned").hidden = !pins.length;
+  $("pinList").replaceChildren(...pins.map(p => {
+    const li = document.createElement("li"), n = document.createElement("i"), what = document.createElement("div"), x = document.createElement("button");
+    li.className = p.done ? "done" : p.kind;
+    n.textContent = p.id;
+    what.textContent = p.text || (p.kind === "like" ? T.liked : T.toChange.replace("…", ""));
+    if (p.answer) { const s = document.createElement("small"); s.textContent = "✓ " + p.answer; what.append(s); }
+    x.textContent = "×";
+    x.setAttribute("aria-label", T.unpin); x.dataset.tipText = T.unpin;
+    x.onclick = e => { e.stopPropagation(); send("unpin", {id: p.id}); };
+    li.append(n, what, x);
+    li.onclick = () => goToPin(p);
+    return li;
+  }));
+  $("doPins").hidden = !pins.some(p => p.kind === "change" && !p.done);
+  $("flags").replaceChildren(...pins.map(p => {
+    const f = document.createElement("i");
+    f.className = p.done ? "done" : p.kind;
+    f.textContent = p.id;
+    f.dataset.tipText = p.text || (p.kind === "like" ? T.liked : T.toChange.replace("…", ""));
+    f.onclick = () => goToPin(p);
+    return f;
+  }));
+  scene.draw();
+}
+
+function goToPin(p) { setSelection(pinCells(p)); scene.focus(p.cells); }
+
+function placeFlags() {
+  pins.forEach((p, i) => {
+    const [lo, hi] = extent(p.cells), at = scene.project([(lo[0] + hi[0] + 1) / 2, hi[1] + 1.3, (lo[2] + hi[2] + 1) / 2]), f = $("flags").children[i];
+    f.hidden = !at;
+    if (at) f.style.transform = `translate(calc(${at[0]}px - 50%), calc(${at[1]}px - 50%))`;
+  });
+}
+
+function askPin(open = true) {
+  $("pinForm").hidden = !open || !selection.size;
+  if (open && selection.size) { $("side").classList.add("open"); $("pinText").value = ""; $("pinText").placeholder = T.pinHint; $("pinText").focus(); }
+}
+
+async function addPin(kind, text = "") {
+  if (!selection.size) return;
+  if (await send("pin", {kind, text, cells: [...selection.values()]})) askPin(false);
+}
+
 // --- arrows on the six sides of the selection ------------------------------------------------
 const AXES = [["east", 0, 1], ["west", 0, -1], ["up", 1, 1], ["down", 1, -1], ["south", 2, 1], ["north", 2, -1]];
 let pull = null;                               // the side being dragged
@@ -237,7 +294,7 @@ function makeHandles() {
     };
     $("handles").append(b);
   }
-  scene.onframe = placeHandles;
+  scene.onframe = () => { placeHandles(); placeFlags(); };
 }
 
 const middle = (lo, hi, i, way) => lo.map((v, k) => k === i ? (way > 0 ? hi[k] + 1 : v) : (v + hi[k] + 1) / 2);
@@ -286,6 +343,8 @@ function extent(cells) {
 function showSelection() {
   const cells = [...selection.values()];
   $("actions").hidden = !cells.length;
+  $("opinions").hidden = !cells.length;
+  if (!cells.length) $("pinForm").hidden = true;
   $("actions").style.display = cells.length ? "" : "none";
   $("pickedBlocks").replaceChildren();
   $("before").hidden = !earlier.length;
@@ -403,7 +462,7 @@ function layers() {
 
 // --- hotbar and block list -------------------------------------------------------------------
 function fillBar() {
-  try { bar = JSON.parse(localStorage.getItem("blockwright.bar")) ?? []; } catch { bar = []; }
+  try { bar = JSON.parse(localStorage.getItem("gablecraft.bar")) ?? []; } catch { bar = []; }
   if (bar.length === 9) return;
   const seen = new Map();
   for (const c of scene.chunks.values()) for (const i of c.cells) if (i) { const n = bare(scene.states[i]); seen.set(n, (seen.get(n) ?? 0) + 1); }
@@ -457,7 +516,7 @@ function hold(i) {
 function choose(state) {
   const name = bare(state), at = bar.indexOf(name);
   if (at >= 0) slot = at; else bar[slot] = name;
-  try { localStorage.setItem("blockwright.bar", JSON.stringify(bar)); } catch { /* private window */ }
+  try { localStorage.setItem("gablecraft.bar", JSON.stringify(bar)); } catch { /* private window */ }
   drawBar();
 }
 
@@ -534,6 +593,15 @@ function wire() {
   layout();
   makeHandles();
   $("before").onclick = previous;
+  $("toChange").onclick = () => askPin($("pinForm").hidden);
+  $("likeIt").onclick = () => addPin("like");
+  $("pinForm").onsubmit = e => { e.preventDefault(); const t = $("pinText").value.trim(); if (t) addPin("change", t).then(() => $("view").focus()); };
+  $("pinText").onkeydown = e => { 
+    e.stopPropagation();
+    if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $("pinForm").requestSubmit(); }
+    if (e.key === "Escape") { askPin(false); $("view").focus(); }
+  };
+  $("doPins").onclick = () => { chat.show(true); send("say", {text: T.pinsMessage(pins.filter(p => p.kind === "change" && !p.done).length)}); };
   $("words").onfocus = () => { for (const k of MOVES) scene.hold(k, false); };
   for (const b of $("tools").querySelectorAll("[data-tool]")) b.onclick = () => setTool(b.dataset.tool);
   for (const b of $("actions").children) b.onclick = () => act(b.dataset.act);
@@ -572,6 +640,7 @@ function wire() {
     else if (k === "e") { e.preventDefault(); openBlocks(); }
     else if (k === "t") { e.preventDefault(); chat.show(true, true); }
     else if (k === "p") previous();
+    else if (k === "n" && selection.size) { e.preventDefault(); askPin(); }
     else if (k === "h") scene.home();
     else if (k === "f" && selection.size) scene.focus([...selection.values()]);
     else if (k === "r") act("rotate");

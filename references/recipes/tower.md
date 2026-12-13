@@ -14,7 +14,7 @@ a castle.
 6. **Details:** a lantern by the door, a step, rocks and a path at the foot.
 
 ```python
-from mcbuild import Build, Material, elements, nature, paint, roofs, shapes
+from mcbuild import Build, Material, elements, light, nature, paint, roofs, shapes
 
 
 def build(radius=4, height=18, top="cone", palette=None, seed=0, roof_rise=3):
@@ -50,7 +50,8 @@ def build(radius=4, height=18, top="cone", palette=None, seed=0, roof_rise=3):
 
     elements.door(b, 0, BASE + 1, R, "south", wood="dark_oak")
     b.set(0, BASE + 3, R, "chiseled_stone_bricks")
-    b.set(0, BASE + 3, R + 1, "lantern[hanging=false]")
+    b.set(0, BASE + 4, R + 1, "dark_oak_fence")
+    b.set(0, BASE + 3, R + 1, "lantern[hanging=true]")
     b.set(0, BASE, R + 1, "stone_brick_stairs[facing=north,half=bottom,shape=straight]")
     b.set(0, BASE, R + 2, "stone_brick_stairs[facing=north,half=bottom,shape=straight]")
 
@@ -68,6 +69,7 @@ def build(radius=4, height=18, top="cone", palette=None, seed=0, roof_rise=3):
     nature.rock(b, -R - 3, ground[(-R - 3, 2)], 2, 1.2, seed=seed + 5)
     nature.bush(b, -R - 1, ground[(-R - 1, -R - 2)] + 1, -R - 2, seed=seed + 6)
     nature.path(b, [(0, R + 3), (1, R + 5), (3, m)], 2, ground=ground)
+    light.brighten(b)                                        # no dark corner for monsters
     return b
 ```
 
