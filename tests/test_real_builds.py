@@ -98,8 +98,8 @@ class Pitched(unittest.TestCase):
         b = self.roof("classic", trim="dark_oak")
         ends = {sid(s) for (x, y, z), s in b.blocks.items() if x in (-1, 15)}
         self.assertTrue(all(i.startswith("dark_oak") for i in ends), ends)
-        field = {sid(s) for (x, y, z), s in b.blocks.items() if x == 7 and y < 10}
-        self.assertTrue(all(i.startswith("spruce") for i in field), field)
+        field = {sid(s) for (x, y, z), s in b.blocks.items() if x == 7 and y < 10 and sid(s) != "calcite"}      # the wall itself goes up to the roof
+        self.assertTrue(field and all(i.startswith("spruce") for i in field), field)
         ridge = max(y for _, y, _ in b.blocks)
         self.assertTrue(sid(b.get(7, ridge, 5)).startswith("dark_oak"))
 
