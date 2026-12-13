@@ -193,8 +193,9 @@ def _soft_plant(state) -> bool:
     """A flower or some grass: it hides a missing step, it does not replace it."""
     from .connect import is_full
     from .physics import passable
+    from .study import _plant
     bid = block_id(state)
-    return _natural(bid) and passable(state) and not is_full(state) and "water" not in bid and "carpet" not in bid
+    return _plant(bid[10:]) and passable(state) and not is_full(state) and not bid.endswith(("carpet", "snow"))
 
 
 def _doors(blocks, kind) -> List[Issue]:
