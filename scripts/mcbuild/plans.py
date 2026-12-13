@@ -246,5 +246,17 @@ def roof(b: Build, wings, y: int, material, trim=None, pitch: str = "classic", o
             if not hidden:
                 done[p] = s
                 top = max(top, p[1])
+    if gable_fill is not None:                       # where one wing's eaves pass in front of another's gable
+        fill, at = resolve(gable_fill), {}
+        for wing, (_, _, (a, c, e, f)) in zip(wings, parts):
+            for x in range(a, e + 1):
+                for z in range(c, f + 1):
+                    low = wing[5] if len(wing) > 5 else y
+                    at[(x, z)] = max(low, at.get((x, z), low))
+        for (x, z), low in at.items():
+            if all((x + i, z + k) in at for i, k in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                continue
+            first = next((yy for yy in range(low, low + 4) if (x, yy, z) in done), low)
+            done.update({(x, yy, z): fill(x, yy, z) for yy in range(low, first)})
     b.blocks.update(done)
     return top

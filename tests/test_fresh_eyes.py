@@ -227,5 +227,14 @@ class PlotEdgeTests(unittest.TestCase):
         self.assertIn("flat_wall", kinds(b))
 
 
+class CrossingRoofsTests(unittest.TestCase):
+    def test_the_wall_meets_the_roof_all_around(self):
+        wings = [(-1, 12, 35, 23, "x"), (-1, -1, 9, 23, "z"), (25, 3, 35, 18, "z")]
+        for pitch in ("classic", "low", "swept", "steep"):
+            b = Build("r")
+            plans.roof(b, wings, 12, "spruce", pitch=pitch, gable_fill="calcite")
+            self.assertEqual([z for z in range(-1, 24) if b.get(-1, 12, z) == "minecraft:air"], [], pitch)
+
+
 if __name__ == "__main__":
     unittest.main()
