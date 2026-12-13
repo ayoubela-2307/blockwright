@@ -17,7 +17,7 @@ def kinds(build):
 
 
 def example(name):
-    spec = importlib.util.spec_from_file_location(name, os.path.join(REPO, "examples", name + ".py"))
+    spec = importlib.util.spec_from_file_location(name, os.path.join(REPO, "examples", "gallery", name + ".py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return getattr(mod, "make_" + name)()
@@ -154,7 +154,7 @@ class LintTests(unittest.TestCase):
         self.assertEqual(Issue._fields, ("kind", "message", "where"))
 
     def test_examples_lint_clean(self):
-        for name in ("cottage", "tower", "grove"):
+        for name in ("medieval_house", "deepslate_tower", "giant_tree"):
             with self.subTest(example=name):
                 bad = [i for i in lint(example(name)) if i.kind in ("flat_wall", "floating", "unknown_block")]
                 self.assertEqual(bad, [])

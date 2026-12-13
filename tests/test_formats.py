@@ -9,8 +9,8 @@ from mcbuild.formats import save, load, save_all
 from mcbuild.formats.structure import save_structure
 from mcbuild.nbt import write_nbt, read_nbt, Int, Short, IntArray, ByteArray
 
-sys.path.insert(0, os.path.join(_paths.REPO, "examples"))
-from house import make_house  # noqa: E402
+sys.path.insert(0, os.path.join(_paths.REPO, "examples", "gallery"))
+from medieval_house import make_medieval_house  # noqa: E402
 
 EXTS = (".schem", ".litematic", ".nbt")
 
@@ -37,7 +37,7 @@ class FormatTests(unittest.TestCase):
         self.assertEqual(relative(a), relative(b))
 
     def test_roundtrip_house(self):
-        h = make_house()
+        h = make_medieval_house()
         for ext in EXTS:
             with self.subTest(ext=ext):
                 got = self.roundtrip(h, ext)

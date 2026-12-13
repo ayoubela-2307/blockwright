@@ -7,14 +7,14 @@ from _paths import REPO
 from mcbuild.formats import save
 from mcbuild.render import render
 
-EXAMPLES = ("cottage", "tower", "grove")
+EXAMPLES = ("medieval_house", "deepslate_tower", "giant_tree")          # small ones, saved in every format
 GALLERY = ("deepslate_tower", "medieval_house", "stone_bridge", "japanese_pagoda", "fishing_village",
            "giant_tree", "castle_on_hill", "modern_house", "alpine_chalet",
            "nordic_longhouse", "desert_house", "japanese_house", "forest_cottage",
            "coaching_inn", "windmill_farm", "wizard_cliff", "paris_corner")
 
 
-def load(name, folder="examples"):
+def load(name, folder):
     import sys
     path = os.path.join(REPO, folder)
     if path not in sys.path:
@@ -30,7 +30,7 @@ class ExampleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             for name in EXAMPLES:
                 with self.subTest(example=name):
-                    b = load(name)
+                    b = load(name, os.path.join("examples", "gallery"))
                     self.assertTrue(list(b))
                     for ext in ("schem", "litematic", "nbt"):
                         if ext == "nbt" and max(b.bounds()[1]) > 48:
