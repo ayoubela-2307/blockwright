@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 (2026-12-13)
 
 **Blockwright is now Gablecraft**: some thirty projects shared the old name. The old variables (`BLOCKWRIGHT_*`) and folder (`~/Blockwright`) still work.
 
