@@ -98,6 +98,10 @@ def bench(b: Build, x: int, y: int, z: int, facing: str = "south", wood: str = "
     n0, fam = len(b.blocks), family(wood)
     for i in range(length):
         b.set(x + lx * i, y, z + lz * i, f"{fam.get('stairs')}[facing={OPPOSITE[facing]},half=bottom,shape=straight]")
+        for d in (1, 2):                                 # legs where the ground falls away
+            if not _air(b, x + lx * i, y - d, z + lz * i):
+                break
+            b.set(x + lx * i, y - d, z + lz * i, fam.get("fence"))
     for i, side in ((-1, OPPOSITE[_LEFT[facing]]), (length, _LEFT[facing])):
         if _air(b, x + lx * i, y, z + lz * i):
             b.set(x + lx * i, y, z + lz * i, f"{fam.get('trapdoor')}[facing={side},half=bottom,open=true]")

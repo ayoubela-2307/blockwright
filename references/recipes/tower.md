@@ -82,6 +82,9 @@ def build(radius=4, height=18, top="cone", palette=None, seed=0, roof_rise=3):
 
 ## Common mistakes
 
+- `height` is the shaft alone: the roof adds `roof_rise * (radius + 2) + 1`. For a total given by the user, subtract it (and the tip) first.
+- A stair that does not go round: a turn at radius 3 takes 24 steps, at radius 1 only 8. In a low tower put the spiral close to its core
+  (`examples/gallery/deepslate_tower.py` has a two-wide one in slabs).
 - A fat short tower: keep the height at 3–5× the diameter.
 - Spiral stairs at radius `r` (inside the wall) instead of `r - 1`.
 - A squat roof on a tall tower looks like an onion: the spire is at least 3× as high as the tower radius, usually as high as half the shaft.

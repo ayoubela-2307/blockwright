@@ -17,6 +17,9 @@ def kinds(build):
 
 
 def example(name):
+    folder = os.path.join(REPO, "examples", "gallery")
+    if folder not in sys.path:                       # for their shared _common.py
+        sys.path.insert(0, folder)
     spec = importlib.util.spec_from_file_location(name, os.path.join(REPO, "examples", "gallery", name + ".py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

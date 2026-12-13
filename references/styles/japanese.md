@@ -44,6 +44,9 @@ def palette():
 - Stone lanterns (walls, slabs, a lantern inside), gravel gardens (raked: gravel with stone paths), koi ponds, bamboo, cherry trees.
 - Red accents only on shrines and gates.
 
+- **Pagoda:** each storey 2 blocks narrower than the one below, its roof a skirt 3 blocks deep around the walls (not a closed `hip`), corners raised
+  *and* pushed out one block so that the upturn shows from the front. Read `examples/gallery/japanese_pagoda.py`.
+
 ## Avoid
 
 - Steep 45° gable roofs without overhang (that is medieval); cobblestone; glass walls.

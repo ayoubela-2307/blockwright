@@ -123,6 +123,8 @@ def resolve(spec) -> StateFn:
         return lambda x, y, z: state
     if isinstance(spec, Material):
         return spec                      # already returns normalized states
+    if isinstance(spec, (list, tuple)) and spec:
+        return Material(list(spec))      # a plain list of blocks is a mix
     if callable(spec):
         cache = {}
 

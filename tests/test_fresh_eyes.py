@@ -126,5 +126,71 @@ class ScaleTests(unittest.TestCase):
         self.assertLessEqual(auto_scale((11, 12, 9)), 16)
 
 
+class FullBlocksTests(unittest.TestCase):
+    def test_small_things_are_not_full_blocks(self):
+        from mcbuild.connect import is_full
+        for name in ("allium", "oxeye_daisy", "azure_bluet", "red_tulip", "lilac", "peony", "sugar_cane", "leaf_litter", "pink_petals", "lily_pad",
+                     "copper_lantern", "waxed_oxidized_copper_lantern", "brewing_stand", "enchanting_table", "grindstone", "stonecutter",
+                     "pointed_dripstone", "bamboo", "glow_lichen", "heavy_core", "sea_pickle", "nether_wart", "azalea", "conduit"):
+            self.assertFalse(is_full("minecraft:" + name), name)
+        for name in ("stone", "bamboo_block", "azalea_leaves", "brown_mushroom_block", "mushroom_stem", "shulker_box", "composter", "bookshelf",
+                     "amethyst_block", "nether_wart_block", "flowering_azalea_leaves", "sea_lantern", "dripstone_block"):
+            if not name.endswith("leaves"):
+                self.assertTrue(is_full("minecraft:" + name), name)
+
+    def test_light_goes_through_flowers(self):
+        from mcbuild import light
+        b = Build("row")
+        b.hollow(0, 0, 0, 8, 2, 2, "stone")
+        b.set(1, 1, 1, "lantern[hanging=false]")
+        b.set(2, 1, 1, "oxeye_daisy")
+        self.assertGreater(light.levels(b).get((4, 1, 1), 0), 10)
+
+
+class PictureTests(unittest.TestCase):
+    def test_flat_and_small_blocks_are_drawn_so(self):
+        from mcbuild.render.models import model_for
+        from mcbuild.render.textures import TextureChain
+        chain = TextureChain(None)
+        for state, top in (("lily_pad", 2), ("leaf_litter", 2), ("heavy_core", 8)):
+            m = model_for("minecraft:" + state, chain)
+            if m:
+                self.assertLessEqual(max(box.to[1] for box in m), top, state)
+
+
+class CoveredTests(unittest.TestCase):
+    def test_nothing_grows_in_a_cave(self):
+        b = plot()
+        ground = {(x, z): 4 for x in range(31) for z in range(31)}
+        b.fill(10, 8, 10, 20, 9, 20, "stone")
+        nature.undergrowth(b, ground, density=0.9)
+        self.assertTrue(all(b.get(x, 5, z) == "minecraft:air" for x in range(12, 19) for z in range(12, 19)))
+        self.assertTrue(any(b.get(x, 5, 3) != "minecraft:air" for x in range(31)))
+
+    def test_overgrowth_stays_out_of_rooms_and_off_the_water(self):
+        b = Build("t")
+        b.fill(-6, 0, -6, 12, 0, 12, "water")
+        b.hollow(0, 0, 0, 8, 12, 8, "stone_bricks")
+        b.fill(4, 1, 0, 4, 2, 0, "air")                  # an open doorway
+        nature.overgrow(b, amount=0.8)
+        leaves = [p for p, s in b.blocks.items() if "_leaves" in s]
+        self.assertEqual([p for p in leaves if b.get(p[0], p[1] - 1, p[2]) == "minecraft:water"], [])
+        self.assertEqual([p for p in leaves if 0 < p[0] < 8 and 0 < p[2] < 8 and p[1] < 12], [])
+
+
+class SmallThingsTests(unittest.TestCase):
+    def test_a_bench_over_a_slope_has_legs(self):
+        from mcbuild import props
+        b = Build("bench")
+        b.fill(0, 0, 0, 1, 0, 2, "grass_block")
+        b.fill(2, -1, 0, 4, -1, 2, "grass_block")
+        props.bench(b, 1, 1, 1, length=3)
+        self.assertIn("fence", b.get(2, 0, 1))
+
+    def test_a_list_is_a_palette_everywhere(self):
+        b = plot()
+        self.assertGreater(nature.rock(b, 10, 5, 10, 2, palette=["stone", "andesite"]), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

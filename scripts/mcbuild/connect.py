@@ -35,6 +35,17 @@ NOT_FULL_IDS = {"minecraft:air", "minecraft:cave_air", "minecraft:void_air",
                 "minecraft:sweet_berry_bush", "minecraft:melon_stem", "minecraft:pumpkin_stem", "minecraft:attached_melon_stem",
                 "minecraft:attached_pumpkin_stem", "minecraft:kelp", "minecraft:kelp_plant",
                 "minecraft:red_mushroom", "minecraft:brown_mushroom"}
+# The rest of what the game's own models draw smaller than a cube (checked against the 26.3 client).
+NOT_FULL_IDS |= {"minecraft:" + n for n in (
+    "allium azalea azure_bluet bamboo blue_orchid brewing_stand bubble_column calibrated_sculk_sensor chorus_plant closed_eyeblossom "
+    "cocoa conduit crimson_fungus crimson_roots daylight_detector dragon_egg dried_ghast enchanting_table end_gateway end_portal "
+    "end_portal_frame fire frogspawn glow_item_frame glow_lichen golden_dandelion grindstone hanging_roots heavy_core item_frame "
+    "leaf_litter light lilac lily_of_the_valley lily_pad mangrove_propagule nether_portal nether_sprouts nether_wart open_eyeblossom "
+    "oxeye_daisy pale_hanging_moss peony pink_petals wildflowers pitcher_crop pitcher_plant pointed_dripstone red_shrub resin_clump "
+    "sculk_sensor sculk_shrieker sculk_vein sea_pickle shelf_mushroom sniffer_egg soul_fire spore_blossom stonecutter structure_void "
+    "sugar_cane sulfur_spike tripwire tripwire_hook turtle_egg warped_fungus warped_roots wither_rose cornflower torchflower "
+    "firefly_bush cactus_flower").split()}
+NOT_FULL_ENDS = ("_coral", "_coral_fan", "_coral_wall_fan", "_tulip", "_lantern", "amethyst_bud", "amethyst_cluster", "golem_statue")
 FULL_SUFFIXES = ("_block", "mushroom_stem", "sea_lantern")
 TALL_PLANTS = {"tall_grass", "large_fern", "sunflower", "lilac", "rose_bush", "peony",
                "pitcher_plant", "tall_seagrass", "small_dripleaf"}
@@ -55,7 +66,7 @@ def is_full(state: str) -> bool:
     if bid in NOT_FULL_IDS:
         return False
     short = _short(bid)
-    if short.endswith(("_coral", "_coral_fan", "_coral_wall_fan")):
+    if short.endswith(NOT_FULL_ENDS) and short not in ("sea_lantern", "jack_o_lantern"):
         return False
     if short.endswith(FULL_SUFFIXES) and not short.endswith(("_fence_gate",)):
         return True

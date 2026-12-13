@@ -392,7 +392,7 @@ def undergrowth(b: Build, ground: Dict, density: float = 0.25, flowers=("oxeye_d
     count, keep = 0, set(keep)
     for (x, z), y in ground.items():
         soil = b.blocks.get((x, y, z), "")
-        if soil.partition("[")[0].replace("minecraft:", "") not in _SOIL or not _is_air(b, x, y + 1, z) or (x, z) in keep:
+        if soil.partition("[")[0].replace("minecraft:", "") not in _SOIL or not _is_air(b, x, y + 1, z) or (x, z) in keep or _covered(b, x, y + 1, z):
             continue
         beside = [b.get(x + dx, y + 1, z + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
         if any("_stairs" in s and f"facing={side}" in s and "half=bottom" in s for s, side in zip(beside, ("east", "west", "south", "north"))):
@@ -422,6 +422,17 @@ def undergrowth(b: Build, ground: Dict, density: float = 0.25, flowers=("oxeye_d
         b.set(x, y + 1, z, plant)
         count += 1
     return count
+
+
+def _covered(b: Build, x, y, z, reach: int = 16) -> bool:
+    """Under a roof, a floor or rock; the crown of a tree does not count."""
+    from .connect import is_full
+    for yy in range(y + 1, y + reach + 1):
+        s = b.blocks.get((x, yy, z))
+        if s is not None and s != "minecraft:air" and not s.partition("[")[0].endswith(("_log", "_wood", "_leaves")) and \
+                (is_full(s) or "_stairs" in s or "_slab" in s):
+            return True
+    return False
 
 
 def _is_air(b: Build, x, y, z) -> bool:
@@ -642,11 +653,12 @@ def overgrow(b: Build, box=None, amount: float = 0.35, seed: int = 0) -> int:
                         break
                     b.set(*q, f"vine[{face}=true]")
                     count += 1
-            floor = not _is_air(b, pos[0], y - 1, pos[2]) and "vine" not in b.get(pos[0], y - 1, pos[2])
+            floor = is_full(b.get(pos[0], y - 1, pos[2]))
             if floor and patch < amount + 0.05 and _is_air(b, *pos):
                 v = hash01(*pos, seed + 3)
                 door = any("door" in b.get(x + a, y + e, z + c) for a in (-1, 0, 1) for c in (-1, 0, 1) for e in (0, 1))
-                if v < amount * 0.5 and not door:
+                if v < amount * 0.5 and not door and not all(_covered(b, pos[0] + a, y, pos[2] + c) or not _is_air(b, pos[0] + a, y, pos[2] + c)
+                                                             for a in (-1, 0, 1) for c in (-1, 0, 1)):
                     b.set(*pos, _leaf("oak" if v < amount * 0.35 else "flowering_azalea"))
                     count += 1
         if _is_air(b, x, y + 1, z) and value_noise3(x, y, z, 3.0, seed + 4) < amount * 0.8 and sky.get((x, z)) == y and hash01(x, y, z, seed + 5) < 0.5:

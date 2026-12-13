@@ -63,6 +63,9 @@ def build(height=44, kind="oak", seed=0, company=True):
 - **Tree house:** platforms around the trunk at 1/3 and 2/3 of the height (`shapes.cylinder`, radius of the trunk + 3), braced
   by upside-down stairs, with fences, hanging lanterns, a rope bridge to a second tree.
 
+- **Over 50 blocks tall:** shape it by hand: a trunk a sixth of the height wide with furrows and crawling roots, boughs, then leaf clouds in
+  layers with gaps of sky; small trees and a way in at its foot give the scale. Read `examples/gallery/giant_tree.py`.
+
 ## Common mistakes
 
 - A straight cylinder with a ball on top: the trunk must lean, taper and split, the crown be many tufts with sky between.

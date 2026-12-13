@@ -419,7 +419,7 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
     if short.startswith("potted_"):
         plant = short[len("potted_"):]
         pot = _first(chain, ["terracotta", "bricks"])
-        leaf = _first(chain, [short + "_plant", plant + "_potted", plant, plant + "_top",
+        leaf = _first(chain, [short + "_plant", plant + "_potted", plant, plant + "_top", plant + "_stalk",
                               plant.replace("_bush", "") + "_top"])
         if not pot or not leaf:
             return None
@@ -505,7 +505,13 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
         return [_box(frm, to, tex, chain)] if tex else None
     if short.endswith("lightning_rod"):
         tex = _first(chain, ["copper_block", "cut_copper"])
-        return [_box((6, 0, 6), (10, 16, 10), tex, chain)] if tex else None
+        return [_box((7, 0, 7), (9, 16, 9), tex, chain)] if tex else None
+    if short in ("lily_pad", "leaf_litter", "frogspawn"):
+        tex = _first(chain, [short])
+        return [_box((0, 0, 0), (16, 0.5, 16), tex, chain)] if tex else None
+    if short == "heavy_core":
+        tex = _first(chain, ["iron_block", "polished_deepslate"])
+        return [_box((4, 0, 4), (12, 8, 12), tex, chain)] if tex else None
     if short in ("wheat", "carrots", "potatoes", "beetroots"):
         age = int(props.get("age", "7" if short != "beetroots" else "3"))
         stage = age if short in ("wheat", "beetroots") else (0, 0, 1, 1, 2, 2, 2, 3)[min(age, 7)]

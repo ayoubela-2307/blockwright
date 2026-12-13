@@ -78,3 +78,6 @@ look of a cushion, and tell the user they can add real ones in game.
 `python tools/update_blocks.py <folder of client jars>` (in the repository) rebuilds the list of blocks,
 their versions and colours. Until then, a newer block from the user's own `.jar` still shows in the 3D
 page, without a version.
+
+`iron_chain` was called `chain` before 1.21.9: one of them is enough for `finish` to ask for 1.21.9. For an older game pass
+`finish(..., version="1.21.4")`: the old name is written.

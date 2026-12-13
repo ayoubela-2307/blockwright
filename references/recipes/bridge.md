@@ -73,6 +73,8 @@ def build(span=24, width=5, height=9, arches=3, palette=None, seed=0):
 
 ## Variations
 
+- **What the numbers mean:** `span` counts from abutment to abutment (24 leaves 23 blocks open), `width` includes both parapets.
+- **One bold arch, humped road, boat and landing stage:** read `examples/gallery/stone_bridge.py`; it smooths the arch with stairs and slabs.
 - **Viaduct:** `span=60, arches=7, height=12`; increase the river valley depth with the height.
 - **Footbridge:** `width=3, arches=1`, wooden palette (spruce planks, fences as parapet).
 - **Covered bridge:** add walls and a gable roof (`roofs.gable` with `ridge="x"`) on the deck.
