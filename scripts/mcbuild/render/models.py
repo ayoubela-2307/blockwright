@@ -464,7 +464,8 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
         tex = _material(short, chain)
         return [_box((5, 0, 6), (11, 2, 10), tex, chain)] if tex else None
     if short.endswith("_pressure_plate"):
-        tex = _material(short, chain)
+        tex = _first(chain, {"light_weighted_pressure_plate": ["gold_block"], "heavy_weighted_pressure_plate": ["iron_block"]}.get(short, [])) \
+            or _material(short, chain)
         return [_box((1, 0, 1), (15, 1, 15), tex, chain)] if tex else None
     if short.endswith("_bed"):
         tex = _first(chain, [short.replace("_bed", "_wool")])

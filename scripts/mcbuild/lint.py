@@ -189,6 +189,14 @@ _INSIDE = ("bookshelf", "barrel", "furnace", "smoker", "crafting_table", "_table
 _DOOR_DIRS = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
 
 
+def _soft_plant(state) -> bool:
+    """A flower or some grass: it hides a missing step, it does not replace it."""
+    from .connect import is_full
+    from .physics import passable
+    bid = block_id(state)
+    return _natural(bid) and passable(state) and not is_full(state) and "water" not in bid and "carpet" not in bid
+
+
 def _doors(blocks, kind) -> List[Issue]:
     """Doors you cannot walk through: blocked at head or foot height, or a one-block jump."""
     issues = []
@@ -208,7 +216,7 @@ def _doors(blocks, kind) -> List[Issue]:
                                                                              "minecraft:tall_grass"))
                    for c in (here, head)):
                 issues.append(Issue("door_blocked", f"door at {(x, y, z)} is blocked on the {side}", (x, y, z)))
-            elif (cx, y - 1, cz) not in blocks and (cx, y - 2, cz) in blocks:
+            elif ((cx, y - 1, cz) not in blocks or _soft_plant(blocks[(cx, y - 1, cz)])) and (cx, y - 2, cz) in blocks:
                 issues.append(Issue("door_step", f"door at {(x, y, z)} is a block above the ground on the "
                                     f"{side}: add a stair (elements.door(..., step=...))", (x, y, z)))
     return issues

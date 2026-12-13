@@ -841,6 +841,7 @@ def make_fishing_village():
     moor(b, rowboat(RED), 53, 47, 3)
     moor(b, rowboat(TEAL), 20, 53)
 
+    b.set(83, 10, 36, "cobblestone_stairs[facing=north,half=bottom,shape=straight]")       # the step of the keeper's door
     life(b, ground)
     green(b, ground)
     physics.mend(b)                                       # nothing that the game would drop

@@ -245,5 +245,15 @@ class LastDarkCornerTests(unittest.TestCase):
         self.assertEqual(light.dark(b), [])
 
 
+class DoorStepTests(unittest.TestCase):
+    def test_a_flower_is_not_a_step(self):
+        b = plot()
+        b.fill(10, 5, 10, 16, 5, 16, "stone")
+        b.walls(10, 6, 10, 16, 9, 16, "oak_planks")
+        elements.door(b, 13, 6, 16, "south")
+        b.set(13, 5, 17, "cornflower")
+        self.assertIn("door_step", kinds(b))
+
+
 if __name__ == "__main__":
     unittest.main()
