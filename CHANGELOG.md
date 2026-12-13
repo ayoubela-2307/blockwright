@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-12-13)
 
 Five Claudes who only had the skill built a tavern (twice), a farm, a wizard's tower and a Paris street corner. What they stumbled on is fixed; what they did best is now in the skill.
 
