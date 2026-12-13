@@ -1,6 +1,6 @@
 """Save/load builds by file extension: .schem, .litematic, .nbt."""
 import os
-from typing import List
+from typing import List, Optional
 
 from ..build import Build
 from .litematic import load_litematic, save_litematic
@@ -37,6 +37,20 @@ def load(path: str) -> Build:
         if new != state:
             b.blocks[pos] = new
     return b
+
+
+def release_of(path: str) -> Optional[str]:
+    """The Minecraft release a file was written for ("1.21.4"); None when it is older than 1.20.1 or does not say."""
+    from ..nbt import read_nbt
+    return _release(read_nbt(path)[1])
+
+
+def _release(root) -> Optional[str]:
+    from ..versions import VERSIONS
+    root = root.get("Schematic", root)
+    number = root.get("MinecraftDataVersion", root.get("DataVersion"))
+    older = [v for v, n in VERSIONS.items() if number is not None and n <= int(number)]
+    return max(older, key=VERSIONS.get) if older else None
 
 
 def save_all(build: Build, base_path: str, version=None) -> List[str]:

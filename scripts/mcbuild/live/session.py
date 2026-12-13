@@ -12,12 +12,12 @@ from typing import Dict, List, Optional
 from ..blockstate import AIR, normalize
 from ..build import Build
 from ..connect import refresh
-from ..formats import load, save
+from ..formats import _release, load, save
 from ..render.quads import quads_for
 from ..render.textures import TextureChain
 from ..settings import deliver, digest, free_name
 from ..settings import get as remembered
-from ..versions import VERSIONS, needs
+from ..versions import DEFAULT_VERSION, needs
 from .place import DIRS, oriented, partner, replaceable, short, swapped
 
 MAX_CHANGES = 400_000
@@ -140,7 +140,7 @@ class Session:
 
     def _flags(self) -> dict:
         return {"dirty": self.seq != self.saved_seq, "undo": len(self.history), "redo": len(self.undone),
-                "saved_to": self.saved_to, "needs": list(needs(self.build)), "plays": remembered("version")}
+                "saved_to": self.saved_to, "needs": list(needs(self.build, self.version or DEFAULT_VERSION)), "plays": remembered("version")}
 
     def _emit(self, event: dict) -> None:
         event["n"] = self.first_event + len(self.events)
@@ -466,8 +466,6 @@ def _about(path: str):
     except Exception:
         return None, []
     root = root.get("Schematic", root)
-    number = root.get("MinecraftDataVersion", root.get("DataVersion"))
-    older = [v for v, n in VERSIONS.items() if number is not None and n <= int(number)]
     regions = list(root["Regions"].values()) if "Regions" in root else [root]
     notes = []
     if any(r.get("Entities") or r.get("entities") for r in regions):
@@ -476,4 +474,4 @@ def _about(path: str):
     if any(r.get("TileEntities") or r.get("BlockEntities") for r in regions) or \
             isinstance(blocks, list) and any("nbt" in b for b in blocks):
         notes.append("contents")
-    return (max(older, key=VERSIONS.get) if older else None), notes
+    return _release(root), notes

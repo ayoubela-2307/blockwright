@@ -33,6 +33,16 @@ class CliTests(unittest.TestCase):
         self.assertIn("minecraft:oak_planks", r.stdout)
         self.assertIn("5 x 4 x 5", r.stdout)
 
+    def test_info_counts_the_names_the_file_was_written_with(self):
+        b = Build("lamp")
+        b.set(0, 0, 0, "iron_chain[axis=y]")                # called chain before 1.21.9
+        for ext in (".schem", ".litematic", ".nbt"):
+            for version, least in ((None, "1.21.9"), ("1.21.1", "1.20.1")):
+                path = os.path.join(self.tmp.name, "lamp" + ext)
+                save(b, path, version=version)
+                r = run("info", path)
+                self.assertIn(f"needs Minecraft {least} or later", r.stdout, (ext, version))
+
     def test_convert(self):
         out = os.path.join(self.tmp.name, "hut.litematic")
         r = run("convert", self.schem, out, "--version", "1.21.1")

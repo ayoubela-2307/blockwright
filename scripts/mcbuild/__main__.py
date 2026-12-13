@@ -8,7 +8,7 @@ if __package__ in (None, ""):                      # run as `python scripts/mcbu
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     __package__ = "mcbuild"
 
-from mcbuild.formats import load, save  # noqa: E402
+from mcbuild.formats import load, release_of, save  # noqa: E402
 from mcbuild.render import VIEWS, render  # noqa: E402
 from mcbuild.render.textures import TextureChain  # noqa: E402
 from mcbuild.versions import needs  # noqa: E402
@@ -131,7 +131,7 @@ def cmd_info(args):
     counts = collections.Counter(s for _, s in b)
     print(f"{b.name}: {w} x {h} x {l} (x, y, z), {sum(counts.values())} blocks, "
           f"{len(counts)} block states")
-    least, recent = needs(b)
+    least, recent = needs(b, release_of(args.file))
     print(f"needs Minecraft {least or '1.20.1'} or later" + (f" ({', '.join(recent[:8])})" if recent else ""))
     for state, n in counts.most_common():
         print(f"  {n:6d}  {state}")
