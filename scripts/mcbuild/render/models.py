@@ -413,9 +413,12 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
             side = OPPOSITE[side]
         frm, to = _thin_by_side(side, 3)
         return [_box(frm, to, tex, chain)]
+    if short == "flower_pot":
+        pot = _first(chain, ["terracotta", "bricks"])
+        return [_box((5, 0, 5), (11, 6, 11), pot, chain)] if pot else None
     if short.startswith("potted_"):
         plant = short[len("potted_"):]
-        pot = _first(chain, ["flower_pot"])
+        pot = _first(chain, ["terracotta", "bricks"])
         leaf = _first(chain, [short + "_plant", plant + "_potted", plant, plant + "_top",
                               plant.replace("_bush", "") + "_top"])
         if not pot or not leaf:
@@ -466,10 +469,16 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
     if short.endswith("_bed"):
         tex = _first(chain, [short.replace("_bed", "_wool")])
         return [_box((0, 0, 0), (16, 9, 16), tex, chain)] if tex else None
-    if short in ("lantern", "soul_lantern"):
-        tex = _first(chain, [short])
+    if short.endswith("lantern") and short not in ("sea_lantern", "jack_o_lantern"):
+        # the picture of a small block is packed in a corner of its texture: draw with plain ones
+        glow = _first(chain, ["sea_lantern"] if short.startswith("soul") else ["shroomlight", "glowstone"])
+        iron = _first(chain, ["polished_blackstone", "blackstone", "deepslate", "stone"])
+        if not glow or not iron:
+            return None
         y0 = 1 if props.get("hanging") == "true" else 0
-        return [_box((5, y0, 5), (11, y0 + 8, 11), tex, chain)] if tex else None
+        out = [_box((5, y0 + 1, 5), (11, y0 + 6, 11), glow, chain), _box((5, y0, 5), (11, y0 + 1, 11), iron, chain),
+               _box((5, y0 + 6, 5), (11, y0 + 7, 11), iron, chain), _box((6, y0 + 7, 6), (10, y0 + 9, 10), iron, chain)]
+        return out + ([_box((7, y0 + 9, 7), (9, 16, 9), iron, chain)] if y0 else [])
     if short in SPIKES:
         thick = props.get("thickness", "tip")
         way = props.get("vertical_direction", "up")
@@ -484,13 +493,18 @@ def model_for(state: str, chain: TextureChain) -> Optional[List[Box]]:
             out.append(_box((0, 0, 7.5), (16, 16, 8.5), leaf, chain))
         return out
     if short.endswith("torch") or short == "end_rod":
-        tex = _first(chain, [short.replace("wall_", ""), short])
-        return [_box((7, 0, 7), (9, 10, 9), tex, chain)] if tex else None
+        if short == "end_rod":
+            tex = _first(chain, ["white_wool", "calcite"])
+            return [_box((7, 0, 7), (9, 16, 9), tex, chain)] if tex else None
+        stick = _first(chain, ["oak_planks"])
+        flame = _first(chain, {"soul": ["sea_lantern"], "reds": ["redstone_block"]}.get(short[:4], ["shroomlight", "glowstone"]))
+        return [_box((7, 0, 7), (9, 8, 9), stick, chain), _box((6.8, 8, 6.8), (9.2, 10.5, 9.2), flame, chain)] if stick and flame else None
     if short.endswith("_chain") and "command" not in short:         # iron_chain, copper chains
-        tex = _first(chain, [short, "chain"])
-        return [_box((7, 0, 7), (9, 16, 9), tex, chain)] if tex else None
+        tex = _first(chain, ["cut_copper"] if "copper" in short else ["polished_blackstone", "blackstone", "deepslate", "stone"])
+        frm, to = {"x": ((0, 7, 7), (16, 9, 9)), "z": ((7, 7, 0), (9, 9, 16))}.get(props.get("axis"), ((7, 0, 7), (9, 16, 9)))
+        return [_box(frm, to, tex, chain)] if tex else None
     if short.endswith("lightning_rod"):
-        tex = _first(chain, [short, "lightning_rod"])
+        tex = _first(chain, ["copper_block", "cut_copper"])
         return [_box((6, 0, 6), (10, 16, 10), tex, chain)] if tex else None
     if short in ("wheat", "carrots", "potatoes", "beetroots"):
         age = int(props.get("age", "7" if short != "beetroots" else "3"))

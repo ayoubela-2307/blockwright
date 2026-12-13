@@ -113,15 +113,20 @@ class Live:
     def wait(self, timeout: Optional[float] = None) -> str:
         """Wait until the user writes in the page: "message", "timeout", "closed" (the session
         ended) or "taken" (something else already waits)."""
-        token, end = uuid.uuid4().hex, time.time() + timeout if timeout else None
+        token, end, misses = uuid.uuid4().hex, time.time() + timeout if timeout else None, 0
         while True:
             left = 10.0 if end is None else min(10.0, end - time.time())
             if left <= 0:
                 return "timeout"
             try:
                 r = self.ask("/api/wait", {"token": token, "timeout": left}, timeout=60)
-            except NotRunning:
-                return "closed"
+            except NotRunning:                       # closed, or the computer slept: ask a few times
+                misses += 1
+                if misses > 5:
+                    return "closed"
+                time.sleep(2)
+                continue
+            misses = 0
             if r["ready"] or r["taken"]:
                 return "message" if r["ready"] else "taken"
 

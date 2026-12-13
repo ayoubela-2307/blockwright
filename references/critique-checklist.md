@@ -12,7 +12,7 @@ question honestly; every "no" is a fix.
 6. **Do proportions match the style file?** → storey 4–5 blocks, windows about a third of a bay, towers 3–5× as tall as wide.
 7. **Does the build sit on the ground, with nothing floating?** (lint `floating`) → connect or remove floating parts; sink the foundation; fill gaps under walls on uneven terrain.
 8. **Are all block ids real?** (lint `unknown_block`) → use `family(...)` instead of typed ids.
-9. **Do doors, windows and paths make sense?** → a door at ground level reachable by a path, windows on every side that has rooms, nothing blocked. Cut the build (`cut="y:N"`) on every storey: is each room furnished, lit and reachable by stairs?
+9. **Do doors, windows and paths make sense?** → a door at ground level reachable by a path, windows on every side that has rooms, nothing blocked. Look into every storey (`render.floors`): is each room furnished, lit and reachable by stairs?
 10. **Is the palette 2–3 materials + 1 accent, with light/dark contrast, even in the small render?** → frame darker or lighter than infill, roof darker than walls.
 11. **Is the terrain alive?** → trees of different kinds, sizes and seeds that frame (not hide) the facade, with roots and sky between their tufts; a curved worn trail (`nature.trail`) to the door; planting in drifts (`nature.undergrowth`); bare rock only where it is steep; three or four `props` where they are used ([nature.md](nature.md)).
 12. **Is there detail where the eye goes?** → entrance, corners, roof edges, window frames; scale of detail fits the size of the build.

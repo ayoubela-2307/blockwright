@@ -65,7 +65,7 @@ cells = s.selection                             # [(x, y, z), ...]
 for x, y, z in cells:
     if b.get(x, y, z) == "minecraft:stone_bricks":
         b.set(x, y, z, "white_wool")            # placeholder, then a real gradient
-paint.weather(b, "white_wool", ["calcite", "diorite", "stone"])
+paint.weather(b, "white_wool", ["calcite", "white_concrete", "smooth_stone", "andesite"])
 print(s.push("worn plaster on this wall"))      # {"seq": 12, "count": 84, "kept": []}
 ```
 

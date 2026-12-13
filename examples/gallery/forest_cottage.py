@@ -22,7 +22,7 @@ def make_forest_cottage():
     # the house, its own terrain left out
     house = recipe("house")(width=11, depth=9, storeys=1, seed=5, pitch="swept", palette={
         "foundation": Material([("cobblestone", 3), ("mossy_cobblestone", 2), ("stone", 1)], seed=4),
-        "wall": Material([("calcite", 5), ("white_concrete", 2), ("polished_diorite", 1)], scale=2.0, seed=6),
+        "wall": Material([("calcite", 5), ("white_concrete", 2)], scale=2.0, seed=6),
         "frame_family": "dark_oak", "roof_family": "spruce", "trim_family": "dark_oak",
         "accent": Material([("bricks", 4), ("mud_bricks", 1)], seed=7)})
     for (x, y, z), s in house.blocks.items():

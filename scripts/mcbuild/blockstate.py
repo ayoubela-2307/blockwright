@@ -2,6 +2,8 @@
 from typing import Dict, Tuple
 
 AIR = "minecraft:air"
+# Names a block had before: accepted everywhere, and written back for the versions that use them.
+FORMER = {"minecraft:chain": "minecraft:iron_chain", "minecraft:grass": "minecraft:short_grass"}
 
 
 def parse_state(state: str) -> Tuple[str, Dict[str, str]]:
@@ -11,6 +13,7 @@ def parse_state(state: str) -> Tuple[str, Dict[str, str]]:
     name = name.strip()
     if ":" not in name:
         name = "minecraft:" + name
+    name = FORMER.get(name, name)
     props: Dict[str, str] = {}
     if rest:
         for part in rest.rstrip("]").split(","):

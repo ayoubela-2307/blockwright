@@ -217,7 +217,7 @@ def spire(b: Build, cx, cz, y, r, spec, height=None, overhang: int = 1, flare: f
     return count
 
 
-PITCHES = ("low", "classic", "steep", "swept")
+PITCHES = ("low", "classic", "steep", "swept", "gambrel")
 
 
 def _rises(pitch: str, n: int):
@@ -228,6 +228,9 @@ def _rises(pitch: str, n: int):
         return [2] * n
     if pitch == "steep":
         return [4] * n
+    if pitch == "gambrel":                           # barns: nearly upright, then nearly flat
+        low = max(1, round(n * 0.45))
+        return ([2] + [4] * (low - 1) if n > 2 else [4] * low) + [1 if n > 4 else 2] * (n - low)
     foot = 2 if n >= 4 else 0                        # two slab courses at the eaves
     top = max(1, round((n - foot) * 0.45)) if n > foot else 0
     return [1] * foot + [2] * (n - foot - top) + [4] * top
@@ -280,7 +283,7 @@ def _bands(material):
 def pitched(b: Build, x0, z0, x1, z1, y, material, ridge: str = "x", pitch: str = "classic", overhang: int = 1,
             trim=None, gable_fill=None, gable_frame=None) -> int:
     """Gable roof with a choice of slope and a finished edge. pitch: "low" (slabs, 1 in 2),
-    "classic" (45 degrees), "steep" (2 in 1) or "swept" (flat eaves curving up to a steep ridge).
+    "classic" (45 degrees), "steep" (2 in 1) "swept" (flat eaves curving up to a steep ridge) or "gambrel" (a barn: steep, then flat).
     `material`: a family name, or a list of them from the eaves to the ridge. `trim`: a second
     family for the verges (with their underside) and the ridge. gable_frame: a wood family that
     draws posts and a tie beam in the filled gables."""
@@ -392,11 +395,14 @@ def dormer(b: Build, x, y, z, facing: str, material: str, wall, glass: str = "gl
     ax, az = (1, 0) if fz else (0, 1)
     faces = ("east", "west") if ax else ("south", "north")
     tops = {}
-    for (bx, by, bz) in b.blocks:
-        if (bx, bz) not in tops or by > tops[(bx, bz)]:
+    for (bx, by, bz), s in b.blocks.items():         # an explicit "air" is no roof
+        if s != AIR and ((bx, bz) not in tops or by > tops[(bx, bz)]):
             tops[(bx, bz)] = by
     y = max([y] + [tops[c] + 1 for c in ((x - ax, z - az), (x, z), (x + ax, z + az)) if c in tops])
     count = 0
+    ahead = [tops.get((x - fx * k, z - fz * k), -10 ** 6) for k in range(1, 24)]
+    if max(ahead) < y + 3:                           # it would stick out of the other side
+        raise ValueError(f"the roof is too low behind a dormer at {(x, y, z)}: put it nearer to the eaves, or leave it out")
 
     def cell(side, up, back):
         return x + ax * side - fx * back, y + up, z + az * side - fz * back

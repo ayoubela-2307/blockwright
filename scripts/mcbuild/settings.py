@@ -34,7 +34,9 @@ def _write(data: dict) -> None:
 
 
 def get(key: str, default=None):
-    """A remembered value: "pack", "formats", "version" or "game_folder"."""
+    """A remembered value: "pack", "formats", "version" or "game_folder". BLOCKWRIGHT_GAME=none: no game folder."""
+    if key == "game_folder" and os.environ.get("BLOCKWRIGHT_GAME") == "none":
+        return default
     return _read().get(key, default)
 
 

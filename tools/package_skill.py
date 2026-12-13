@@ -10,7 +10,7 @@ import zipfile
 NAME = "blockwright"
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = ["SKILL.md", "LICENSE", "README.md", "CHANGELOG.md"]
-FOLDERS = ["scripts", "references", "textures"]
+FOLDERS = ["scripts", "references", "examples", "textures"]
 SKIP_DIRS = {"__pycache__", ".git"}
 STAMP = (2026, 1, 1, 0, 0, 0)
 

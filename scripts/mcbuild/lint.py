@@ -3,7 +3,7 @@ in game, found without looking at a picture.
 
     for issue in lint(build): print(issue.kind, issue.message)
 
-Kinds: flat_wall, flat_roof, floating, unknown_block, log_infill, door_step, door_blocked. Issues are advice: a modern
+Kinds: flat_wall, flat_roof, floating, unknown_block, log_infill, door_step, door_blocked, unreachable, would_drop. Issues are advice: a modern
 house may have a flat roof on purpose.
 """
 from collections import deque
@@ -192,6 +192,97 @@ def _doors(blocks, kind) -> List[Issue]:
     return issues
 
 
+def _unreachable(blocks, kind) -> List[Issue]:
+    """Doors that nobody can get to on foot from outside: no stairs, furniture in the way..."""
+    doors = [(p, s) for p, s in blocks.items() if block_id(s).endswith("_door") and "half=lower" in s and s.find("iron") < 0]
+    if not doors:
+        return []
+    from .connect import is_full
+    thin = ("_carpet", "_button", "_sign", "torch", "_door", "_pressure_plate", "_banner", "ladder", "vine", "rail", "_fence_gate", "_petals",
+            "flower", "fern", "short_grass", "tall_grass", "_tulip", "daisy", "poppy", "snow", "leaf_litter", "cornflower", "lever", "bluet",
+            "allium", "lantern", "chain", "_sapling", "wheat", "bush", "scaffolding", "lily_of_the_valley", "dandelion", "orchid", "lilac", "peony")
+    cache = {}
+
+    def free(p):                                     # a body goes through
+        s = blocks.get(p)
+        if s is None:
+            return True
+        if s not in cache:
+            short = block_id(s)[10:]
+            cache[s] = short.endswith(thin) or short.startswith("snow[") or "_trapdoor" in short and "open=true" in s or "potted" in short
+        return cache[s]
+
+    def holds(p):                                    # feet rest on it, or climb it
+        s = blocks.get(p)
+        return s is not None and not free(p) and not block_id(s).endswith(("_fence", "_wall", "_pane", "water"))
+
+    def climbs(p):
+        s = blocks.get(p)
+        return s is not None and block_id(s).endswith(("ladder", "scaffolding", "vine"))
+
+    def stands(p):
+        x, y, z = p
+        s = blocks.get(p)
+        low = s is not None and not is_full(s) and block_id(s).endswith(("_slab", "_stairs", "_bed", "farmland", "dirt_path"))
+        return (free(p) or low and "type=double" not in s) and free((x, y + 1, z)) and (low or climbs(p) or holds((x, y - 1, z)))
+    tops = {}                                        # people arrive on open ground, under the sky
+    for x, y, z in blocks:
+        if (x, z) not in tops or y > tops[(x, z)]:
+            tops[(x, z)] = y
+    low_door = min(p[1] for p, _ in doors)
+    soil = {"grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "mycelium", "dirt_path", "mud", "sand", "red_sand", "gravel",
+            "snow_block", "moss_block", "pale_moss_block", "netherrack", "crimson_nylium", "warped_nylium", "soul_sand", "soul_soil", "end_stone"}
+    start = []
+    for (x, z), y in tops.items():
+        while y > -64 and free((x, y, z)) and (x, y, z) in blocks:
+            y -= 1                                   # through grass and flowers
+        s = blocks.get((x, y, z))
+        if s is not None and (block_id(s)[10:] in soil or y < low_door):
+            start += [c for c in ((x, y + 1, z), (x, y, z)) if stands(c)]
+    if not start:
+        return []
+    seen, todo = set(start), deque(start)
+    while todo:
+        x, y, z = todo.popleft()
+        near = [(x + dx, y + dy, z + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)) for dy in (0, 1, -1, -2, -3)]
+        near += [(x, y + 1, z), (x, y - 1, z)]
+        for q in near:
+            if q in seen or not stands(q):
+                continue
+            if q[1] > y and not free((x, y + 2, z)):   # no room to jump
+                continue
+            if q[1] < y and (q[0], q[2]) != (x, z) and not all(free((q[0], yy, q[2])) for yy in range(q[1] + 1, y + 2)):
+                continue
+            if (q[0], q[2]) == (x, z) and not (climbs(q) or climbs((x, y, z)) or q[1] < y):
+                continue
+            seen.add(q)
+            todo.append(q)
+    issues = []
+    for (x, y, z), s in doors:
+        if (x, y, z) not in seen:
+            issues.append(Issue("unreachable", f"nobody can walk to the door at {(x, y, z)} from outside: check the stairs, the "
+                                "landing and the furniture on the way", (x, y, z)))
+    return issues
+
+
+def _would_drop(blocks, kind) -> List[Issue]:
+    """Blocks that the game breaks or changes as soon as something moves next to them."""
+    issues = []
+    for (x, y, z), s in blocks.items():
+        short = block_id(s)[10:]
+        why = None
+        if short.endswith("lantern") and short not in ("sea_lantern", "jack_o_lantern"):
+            hung = "hanging=true" in s
+            rest = blocks.get((x, y + 1 if hung else y - 1, z))
+            if rest is None or hung and "_slab[type=top" in rest or not hung and "_slab[type=bottom" in rest:
+                why = "has nothing to hang from" if hung else "stands on nothing"
+        elif short.startswith(("dirt_path", "farmland")) and kind(blocks.get((x, y + 1, z), AIR))[1]:
+            why = "turns into dirt under a full block"
+        if why:
+            issues.append(Issue("would_drop", f"{short.partition('[')[0]} at {(x, y, z)} {why}", (x, y, z)))
+    return issues
+
+
 def _flat_roofs(blocks, kind, min_y) -> List[Issue]:
     """Flat tops open to the sky (nothing above them in their column)."""
     top = {}
@@ -267,5 +358,5 @@ def lint(build: Build, pack=None) -> List[Issue]:
     min_y = min(p[1] for p in blocks)
     issues = (_flat_walls(blocks, kind) + _flat_roofs(blocks, kind, min_y)
               + _floating(blocks, min_y) + _unknown(blocks, pack)
-              + _log_infill(blocks) + _doors(blocks, kind))
+              + _log_infill(blocks) + _doors(blocks, kind) + _unreachable(blocks, kind) + _would_drop(blocks, kind))
     return sorted(issues, key=lambda i: (i.kind, i.where))

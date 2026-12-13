@@ -78,12 +78,11 @@ class LintTests(unittest.TestCase):
             b.set(i, 0, 0, s)
         self.assertEqual([i.message for i in lint(b) if i.kind == "unknown_block"], [])
 
-    def test_renamed_chain_is_unknown(self):
+    def test_former_names_are_understood(self):
         b = Build()
         b.fill(0, 0, 0, 2, 0, 2, "stone")
         b.set(1, 1, 1, "chain[axis=y]")                     # renamed iron_chain in 1.21.9
-        self.assertIn("unknown_block", [i.kind for i in lint(b)])
-        b.set(1, 1, 1, "iron_chain[axis=y]")
+        self.assertEqual(b.get(1, 1, 1), "minecraft:iron_chain[axis=y]")
         self.assertEqual([i.kind for i in lint(b)], [])
 
     def test_pack_makes_blocks_known(self):

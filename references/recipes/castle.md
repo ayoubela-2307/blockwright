@@ -22,7 +22,7 @@ from mcbuild import Build, Material, elements, nature, paint, roofs, shapes
 def build(size=31, wall_height=9, palette=None, seed=0):
     p = palette or {
         "wall": "white_wool",                            # placeholder, painted at the end
-        "paint": ["calcite", "polished_diorite", "diorite", "stone", "cobblestone", "stone_bricks"],
+        "paint": ["calcite", "white_concrete", "smooth_stone", "andesite", "stone", "stone_bricks"],
         "foundation": Material([("cobblestone", 3), ("mossy_cobblestone", 2), ("stone", 1)], seed=seed + 1),
         "trim": Material([("polished_andesite", 3), ("stone_bricks", 1)], seed=seed + 2),
         "roof": Material([("deepslate_tiles", 5), ("deepslate_bricks", 1)], seed=seed + 3),

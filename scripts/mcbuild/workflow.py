@@ -26,13 +26,14 @@ def shared_folder() -> str:
 
 def finish(build: Build, base: str, views: Sequence[str] = ("sw", "ne"), scale: Optional[int] = None,
            version: Optional[str] = None, cut=None, pack: Optional[str] = None,
-           formats: Optional[Sequence[str]] = None) -> dict:
+           formats: Optional[Sequence[str]] = None, area=None) -> dict:
     """Write <base>.schem, .litematic and (if it fits a structure block) .nbt, render
     <base>_<view>.png for each view, lint, print a short summary and return
     {"files", "copies", "images", "issues", "notes", "size", "blocks", "needs"}. A bare name ("cabin") writes to
     shared_folder(), with the renders in previews/, and copies the schematic into the user's game
     folder if settings know it; a path writes everything there.
-    formats: only these, e.g. ("litematic",). Formats, version and pack default to the settings."""
+    area=(x0, z0, x1, z1): one more picture, <base>_close.png, of that part alone: the building
+    without its grounds. formats: only these, e.g. ("litematic",). Formats, version and pack default to the settings."""
     from . import settings
     from .render import VIEWS
     formats = formats or settings.get("formats") or FORMATS
@@ -49,7 +50,7 @@ def finish(build: Build, base: str, views: Sequence[str] = ("sw", "ne"), scale: 
         raise ValueError(f"unknown format(s) {', '.join(map(repr, wrong))}; use {', '.join(FORMATS)}")
     final = finalize(build)
     (_, size) = final.bounds()
-    least, recent = needs(final)
+    least, recent = needs(final, version or DEFAULT_VERSION)
     w, h, l = size
     picture, shared = base, not os.path.dirname(base)
     if shared:
@@ -76,6 +77,10 @@ def finish(build: Build, base: str, views: Sequence[str] = ("sw", "ne"), scale: 
     scale = scale or auto_scale(size)
     for view in views:
         images.append(render(final, f"{picture}_{view}.png", view=view, scale=scale, pack=pack, cut=cut))
+    if area is not None:
+        from .render import crop
+        near = crop(final, area)
+        images.append(render(near, f"{picture}_close.png", view=views[0], scale=auto_scale(near.bounds()[1]), pack=pack))
     issues = lint(final, pack=pack)
     blocks = sum(1 for _ in final)
     result = {"files": files, "copies": copies, "images": images, "issues": issues, "notes": notes,

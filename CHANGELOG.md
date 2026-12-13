@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+Five Claudes who only had the skill built a tavern (twice), a farm, a wizard's tower and a Paris street corner. What they stumbled on is fixed; what they did best is now in the skill.
+
+- **Free plans:** `plans` builds L, T and U houses with jetties and roofs that meet in valleys; new recipe "house with wings" for inns and manors.
+- **Worked examples** in the package: a windmill farm, a wizard's tower on a cliff, a Parisian corner building, a coaching inn.
+- **New checks:** doors nobody can walk to (`unreachable`), lanterns and paths the game would drop (`would_drop`).
+- `render.floors` looks into each storey; `finish(area=...)` adds a close-up; `cut="y=12"` uses the coordinates of the build.
+- `mcbuild doc` prints the help of a function, `mcbuild new` starts a script from a recipe.
+- Spiral stairs arrive in front of a door and have landings; taverns get a real bar; `"gambrel"` barn roofs.
+- **Calmer walls:** mixes come in patches, and the pale palettes no longer use diorite, far too busy in the official textures. `nature.path` is a worn trail.
+- Fixed: dormers over explicit air; lanterns, chains and torches invisible in renders; vines inside closed buildings; the minimum version of renamed blocks (`iron_chain`: 1.21.9); `BLOCKWRIGHT_GAME=none` still copied into the game; `live wait` took a sleeping computer for a closed session.
+
 ## 0.6.0 (2026-12-12)
 
 Talk to Claude without leaving the 3D page.

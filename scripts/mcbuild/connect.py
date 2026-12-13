@@ -32,7 +32,8 @@ NOT_FULL_IDS = {"minecraft:air", "minecraft:cave_air", "minecraft:void_air",
                 "minecraft:snow", "minecraft:lantern", "minecraft:soul_lantern",
                 "minecraft:iron_chain", "minecraft:chain", "minecraft:copper_chain",
                 "minecraft:wheat", "minecraft:carrots", "minecraft:potatoes", "minecraft:beetroots",
-                "minecraft:sweet_berry_bush", "minecraft:melon_stem", "minecraft:pumpkin_stem", "minecraft:kelp", "minecraft:kelp_plant",
+                "minecraft:sweet_berry_bush", "minecraft:melon_stem", "minecraft:pumpkin_stem", "minecraft:attached_melon_stem",
+                "minecraft:attached_pumpkin_stem", "minecraft:kelp", "minecraft:kelp_plant",
                 "minecraft:red_mushroom", "minecraft:brown_mushroom"}
 FULL_SUFFIXES = ("_block", "mushroom_stem", "sea_lantern")
 TALL_PLANTS = {"tall_grass", "large_fern", "sunflower", "lilac", "rose_bush", "peony",

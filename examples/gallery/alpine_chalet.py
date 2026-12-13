@@ -75,6 +75,12 @@ def make_alpine_chalet():
     gy = ground[(9, L + 1)] + 1
     b.fill(9, gy, L + 1, 10, gy, L + 1, "spruce_stairs[facing=north,half=bottom,shape=straight]")
     b.set(6, ground[(6, L + 1)] + 1, L + 1, "air")
+    for x in range(4, 9):                                    # the ground comes down to the door
+        for z in range(L, L + 3):
+            for y in range(1, ground[(x, z)] + 1):
+                b.set(x, y, z, "air")
+            b.set(x, min(0, ground[(x, z)]), z, "grass_block")
+            ground[(x, z)] = min(0, ground[(x, z)])
     nature.path(b, [(6, L + 1), (6, 20), (3, 26)], 3, ground=ground)
     for x, z, size in ((-7, -4, "large"), (20, -3, "medium"), (21, 14, "large"), (-7, 18, "medium")):
         nature.tree(b, x, ground[(x, z)] + 1, z, "spruce", seed=x + z, size=size)

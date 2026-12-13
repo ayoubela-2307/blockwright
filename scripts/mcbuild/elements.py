@@ -405,10 +405,12 @@ _STEP_FACING = {(1, 0): "east", (-1, 0): "west", (0, 1): "south", (0, -1): "nort
 
 
 def spiral_stairs(b: Build, cx: int, cz: int, y0: int, y1: int, r: int, material: str,
-                  core=None, clockwise: bool = True) -> int:
+                  core=None, clockwise: bool = True, arrive=None, landings=()) -> int:
     """Spiral staircase around a centre column: one step per layer from y0 to y1 on the
     ring of radius r, each step facing the next one (the climb). Put it inside a hollow
-    tower of radius r + 1 so the steps rest on the wall."""
+    tower of radius r + 1 so the steps rest on the wall. arrive: the side ("north"...) where the last
+    step ends, in front of the upper door. landings: floor layers in between where one can also step
+    out on that side."""
     if r < 1:
         raise ValueError("spiral stairs need r >= 1")
     if cx != int(cx) or cz != int(cz):
@@ -421,14 +423,30 @@ def spiral_stairs(b: Build, cx: int, cz: int, y0: int, y1: int, r: int, material
     if n < 4 or any(abs(path[i][0] - path[(i + 1) % n][0]) + abs(path[i][1] - path[(i + 1) % n][1]) != 1
                     for i in range(n)):
         raise ValueError(f"cannot lay a spiral of radius {r} here")
-    count = 0
+    end = 0
+    if arrive is not None:
+        dx, dz = _dir(arrive)
+        end = min(range(n), key=lambda i: (path[i][0] - cx - dx * r) ** 2 + (path[i][1] - cz - dz * r) ** 2)
+    elif landings:
+        raise ValueError("landings need a side: pass arrive")
     b.fill(cx, y0, cz, cx, y1, cz, core if core is not None else fam.block)
-    count += y1 - y0 + 1
-    n = len(path)
-    for k in range(y1 - y0 + 1):
-        x, z = path[k % n]
-        nx, nz = path[(k + 1) % n]
-        facing = _STEP_FACING[(nx - x, nz - z)]
-        b.set(x, y0 + k, z, f"{stairs}[facing={facing},half=bottom,shape=straight]")
-        count += 1
+    count = y1 - y0 + 1
+    start = y0
+    for stop in [*sorted(landings), y1]:
+        if not start <= stop <= y1:
+            raise ValueError("landings must lie between y0 and y1")
+        first = (end - (stop - start)) % n if arrive is not None else 0
+        if start > y0:                               # from the door to the foot of the next flight
+            k = (end + 1) % n
+            while k != first:
+                b.set(path[k][0], start - 1, path[k][1], fam.block)
+                count += 1
+                k = (k + 1) % n
+        for k in range(stop - start + 1):
+            x, z = path[(first + k) % n]
+            nx, nz = path[(first + k + 1) % n]
+            facing = _STEP_FACING[(nx - x, nz - z)]
+            b.set(x, start + k, z, f"{stairs}[facing={facing},half=bottom,shape=straight]")
+            count += 1
+        start = stop + 1
     return count

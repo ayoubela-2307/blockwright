@@ -9,7 +9,7 @@ from mcbuild import Build, Material, elements, nature, paint, roofs, shapes
 
 G = 18                                        # plateau ground layer
 STONE, BASE = "white_wool", "gray_wool"       # placeholders, painted at the end
-PALE = ["calcite", "polished_diorite", "diorite", "stone", "cobblestone", "stone_bricks"]
+PALE = ["calcite", "white_concrete", "smooth_stone", "andesite", "stone", "stone_bricks"]
 ROUGH = ["stone", "cobblestone", "stone_bricks", "mossy_stone_bricks"]
 SLATE = Material([("deepslate_tiles", 7), ("deepslate_bricks", 2), ("cracked_deepslate_tiles", 1)], scale=5.0, seed=7)
 FLOOR = "spruce_planks"

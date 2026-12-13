@@ -267,7 +267,7 @@ class FurnitureModels(unittest.TestCase):
         chain = TextureChain()
         for s, height in (("chest[facing=north]", 14), ("candle[candles=3,lit=true]", 8), ("cake", 8),
                           ("decorated_pot", 16), ("water_cauldron[level=3]", 16), ("stonecutter[facing=north]", 9),
-                          ("lectern[facing=north]", 16), ("anvil[facing=north]", 16), ("lantern[hanging=true]", 9),
+                          ("lectern[facing=north]", 16), ("anvil[facing=north]", 16), ("lantern[hanging=false]", 9),
                           ("grindstone[face=floor,facing=north]", 16), ("brewing_stand", 14)):
             with self.subTest(state=s):
                 boxes = model_for(normalize(s), chain)

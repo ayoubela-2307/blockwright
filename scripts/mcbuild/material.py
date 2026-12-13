@@ -26,31 +26,31 @@ def _weighted(blocks) -> List[Tuple[str, float]]:
     return table
 
 
-def _raw(noise: float, speckle: float) -> float:
-    return 0.5 * noise + 0.5 * speckle
+def _raw(noise: float, speckle: float, grain: float) -> float:
+    return (1 - grain) * noise + grain * speckle
 
 
 _QUANTILES = {}
 
 
-def _quantiles(scale: float) -> List[float]:
+def _quantiles(scale: float, grain: float) -> List[float]:
     """Measured distribution of the raw mix at integer block positions for this
-    clump scale (computed once per scale, deterministically)."""
-    if scale not in _QUANTILES:
+    clump scale and grain (computed once for each, deterministically)."""
+    if (scale, grain) not in _QUANTILES:
         samples = []
         for i in range(8192):
             x = int(hash01(i, 1, 0, 515) * 4096) - 2048
             y = int(hash01(i, 2, 0, 515) * 512) - 256
             z = int(hash01(i, 3, 0, 515) * 4096) - 2048
-            samples.append(_raw(value_noise3(x, y, z, scale, 99991), hash01(x, y, z, 424242)))
-        _QUANTILES[scale] = sorted(samples)
-    return _QUANTILES[scale]
+            samples.append(_raw(value_noise3(x, y, z, scale, 99991), hash01(x, y, z, 424242), grain))
+        _QUANTILES[(scale, grain)] = sorted(samples)
+    return _QUANTILES[(scale, grain)]
 
 
-def _to_uniform(raw: float, scale: float) -> float:
+def _to_uniform(raw: float, scale: float, grain: float = 0.25) -> float:
     """Map a raw mix value through its measured distribution so block weights
     come out as asked."""
-    q = _quantiles(scale)
+    q = _quantiles(scale, grain)
     i = bisect.bisect_left(q, raw)
     return min(i / len(q), 0.9999999)
 
@@ -71,14 +71,16 @@ class Material:
     """A textured mix of blocks.
 
     blocks:   ["stone", "andesite"] or [("stone", 3), ("andesite", 1)]
-    scale:    size of the clumps in blocks (noise); speckle is mixed in.
+    scale:    size of the clumps in blocks (noise).
+    grain:    0 to 1, how many lone blocks are scattered over the clumps. Low values read as worn
+              masonry, high ones as confetti.
     gradient: (y_bottom, y_top, bottom_blocks) -- below y_top the mix shifts
               towards bottom_blocks, fully at y_bottom (moss at the foot of a wall...).
     """
 
-    def __init__(self, blocks: Sequence, scale: float = 3.0, seed: int = 0, gradient=None):
+    def __init__(self, blocks: Sequence, scale: float = 3.0, seed: int = 0, gradient=None, grain: float = 0.25):
         self.table = _weighted(blocks)
-        self.scale = scale
+        self.scale, self.grain = scale, min(1.0, max(0.0, grain))
         self.seed = seed
         self._q = None
         self.gradient = None
@@ -89,10 +91,10 @@ class Material:
     def _value(self, x, y, z, salt: int) -> float:
         """Clumpy-but-speckled value with a uniform distribution on [0, 1)."""
         s = _mix(self.seed, salt)
-        raw = 0.5 * value_noise3(x, y, z, self.scale, s) + 0.5 * (_hash(int(x), int(y), int(z), s ^ 0x5BD1E995) / 4294967296.0)
+        raw = _raw(value_noise3(x, y, z, self.scale, s), _hash(int(x), int(y), int(z), s ^ 0x5BD1E995) / 4294967296.0, self.grain)
         q = self._q
         if q is None:
-            q = self._q = _quantiles(self.scale)
+            q = self._q = _quantiles(self.scale, self.grain)
         i = bisect.bisect_left(q, raw)
         return min(i / len(q), 0.9999999)
 

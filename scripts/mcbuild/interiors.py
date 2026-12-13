@@ -130,6 +130,24 @@ class _Room:
             return p
         return self.try_walls(n, make, salt)
 
+    def bar(self, n, salt=0):
+        """A wall of barrels, room for the keeper, a counter with stools; open at one end."""
+        def make(run, s):
+            dx, dz = DIRS[s]
+            p = {}
+            for i, (x, z) in enumerate(run):
+                for up in (0, 1):
+                    if up == 0 or (x, z) not in self.window:
+                        p[(x, up, z)] = f"barrel[facing={OPPOSITE[s]}]"
+                if i < len(run) - 1:
+                    c = (x - 2 * dx, z - 2 * dz)
+                    p[(c[0], 0, c[1])] = self.top()
+                    if i % 2 == 0:
+                        p[(c[0], 1, c[1])] = ("candle[candles=3,lit=true]", "potted_fern", "brewing_stand")[i // 2 % 3]
+                        p[(x - 3 * dx, 0, z - 3 * dz)] = self.stair(OPPOSITE[s])
+            return p
+        return self.try_walls(n, make, salt)
+
     def hearth(self, salt=0):
         if self.stone is None:
             return False
@@ -279,7 +297,7 @@ def furnish(b: Build, x0, z0, x1, z1, y, room: str = "living", wood: str = "spru
         if big:
             r.hearth(6)
     elif room == "tavern":
-        r.counter(5, 7, ("barrel[facing={in}]", "barrel[facing=up]", "barrel[facing={in}]")) or r.counter(3, 7)
+        (big and r.bar(5, 7)) or r.bar(4, 7) or r.counter(5, 7, ("barrel[facing={in}]", "barrel[facing=up]", "barrel[facing={in}]")) or r.counter(3, 7)
         if big:
             r.hearth(8)
         r.tables(max(1, area // 22), 2, on="candle[candles=2,lit=true]")

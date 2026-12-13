@@ -53,10 +53,9 @@ def make_fishing_village():
             if b.get(x, y, z) == "minecraft:air":
                 b.set(x, y, z, "water")
 
-    lane = Material([("dirt_path", 3), ("coarse_dirt", 2), ("gravel", 1), ("cobblestone", 1)], seed=34)
-    nature.path(b, [(-6, 21), (8, 20), (28, 21), (46, 20), (58, 21)], 3, lane, ground=ground)
+    nature.trail(b, [(-6, 21), (8, 20), (28, 21), (46, 20), (58, 21)], ground, 4, seed=34)
     for pts in ([(9, 17), (9, 20)], [(28, 17), (28, 20)], [(46, 15), (46, 20)], [(30, 22), (30, 33)]):
-        nature.path(b, pts, 3 if pts[0][0] == 30 else 2, lane, ground=ground)
+        nature.trail(b, pts, ground, 3 if pts[0][0] == 30 else 2, seed=pts[0][0])
 
     # a well where the pier path leaves the lane
     b.fill(35, LAND, 23, 37, LAND + 1, 25, Material([("cobblestone", 2), ("mossy_cobblestone", 1)], seed=35))

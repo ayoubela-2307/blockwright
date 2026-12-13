@@ -19,13 +19,13 @@ class PackageTests(unittest.TestCase):
             with zipfile.ZipFile(out) as z:
                 names = z.namelist()
             for must in ("blockwright/SKILL.md", "blockwright/LICENSE",
-                         "blockwright/scripts/mcbuild/__init__.py", "blockwright/references/api.md",
+                         "blockwright/scripts/mcbuild/__init__.py", "blockwright/references/api.md", "blockwright/examples/gallery/windmill_farm.py",
                          "blockwright/textures/default/LICENSE.md", "blockwright/textures/fallback_colors.json"):
                 self.assertIn(must, names)
             for n in names:
                 self.assertTrue(n.startswith("blockwright/"), n)
                 parts = n.split("/")
-                self.assertFalse(set(parts[1:2]) & {"tests", "docs", "examples", "out", "dist", "tools",
+                self.assertFalse(set(parts[1:2]) & {"tests", "docs", "out", "dist", "tools",
                                                     ".superpowers", "sortie", ".git"}, n)
                 self.assertNotIn("__pycache__", parts, n)
                 self.assertFalse(n.endswith(".pyc"), n)

@@ -14,7 +14,7 @@ from _paths import REPO, SCRIPTS
 
 REFS = os.path.join(REPO, "references")
 CALL_LINE = re.compile(r"^`((?:[A-Za-z_]+\.)+)([A-Za-z_]\w*)\(([^`]*)\)`")
-TOOLKIT = ["shapes", "roofs", "elements", "nature", "compose", "paint", "interiors", "study", "props", "trees"]
+TOOLKIT = ["shapes", "roofs", "elements", "nature", "compose", "paint", "interiors", "study", "props", "trees", "plans"]
 EXTRA = [("families", "family"), ("workflow", "finish"), ("lint", "lint"), ("render", "render"),
          ("render", "render_set"), ("formats", "save"), ("formats", "load"), ("formats", "save_all"),
          ("connect", "finalize"), ("live", "connect"), ("live", "open_file"), ("render", "sheet"),

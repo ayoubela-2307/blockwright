@@ -5,7 +5,7 @@ The default for houses, villages, castles and bridges when the user gives no sty
 ## Palette
 
 - **Foundation:** cobblestone, stone and mossy cobblestone, mossier at the bottom, for stone buildings and a low plinth (1–2 blocks) under timber houses; none when the user wants an all-wood build.
-- **Walls:** light plaster infill (calcite with a little white concrete and polished diorite; white terracotta is pink next to them in the vanilla textures) or stone bricks for stone buildings.
+- **Walls:** light plaster infill (calcite with a little white concrete, never diorite: its texture is too busy; white terracotta is pink next to them in the vanilla textures) or stone bricks for stone buildings.
 - **Frame:** dark oak or spruce logs, posts and beams proud of the infill. Logs only as frame, never as panel infill; closed frames (`elements.timber_frame`).
 - **Pale masonry (26.4):** `calcite`, `polished_calcite`, `polished_calcite_bricks` with their own stairs, slabs and walls: towers, cornices and battlements in one stone.
 - **Roof:** spruce or dark oak stairs, or deepslate tiles for richer buildings, with the verges and the ridge in a second wood (`roofs.pitched(..., trim=)`).
@@ -18,7 +18,7 @@ def palette():
     return {
         "foundation": Material([("cobblestone", 3), ("stone", 1), ("andesite", 1)], seed=1,
                                gradient=(0, 2, [("mossy_cobblestone", 2), ("cobblestone", 1)])),
-        "wall": Material([("calcite", 5), ("white_concrete", 2), ("polished_diorite", 1)], scale=2.0, seed=2),
+        "wall": Material([("calcite", 5), ("white_concrete", 2)], scale=2.0, seed=2),
         "stone_wall": Material([("stone_bricks", 6), ("cracked_stone_bricks", 1), ("stone", 1)], seed=3,
                                gradient=(0, 4, [("mossy_stone_bricks", 2), ("mossy_cobblestone", 1)])),
         "frame": "dark_oak_log[axis=y]",

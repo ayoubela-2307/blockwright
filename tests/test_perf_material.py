@@ -11,9 +11,9 @@ from mcbuild import material as material_mod
 GOLDEN = [
     (dict(blocks=[("stone", 3), ("andesite", 1)], seed=4,
           gradient=(0, 10, ["mossy_cobblestone", "cobblestone"])),
-     "406252364860c531fc6ed36c653bc3e0fddefc09d3c521d54b3a9ce95709a31e"),
+     "d20b068e1af5d9b9bc6832a83b4689b64bca1209fea6ef7e4a9cbc19d6ae4027"),
     (dict(blocks=[("stone", 3), ("andesite", 1)], scale=1.5, seed=9),
-     "70a12d942692e6f2fae31cefcbb4e9d571a43980d22b87a2e68a748888b99edc"),
+     "e38e3a561d6ec2371980ce29288695c6bdede4bbaea2f3e5a26813929c81fe33"),
 ]
 
 

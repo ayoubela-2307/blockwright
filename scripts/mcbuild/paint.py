@@ -75,7 +75,7 @@ def weather(b: Build, targets, palette: Sequence[str], box=None, reach: int = 4,
     """Repaint every `targets` block (an id or a list of ids) with `palette`, ordered light
     to dark. Darkness grows over `reach` blocks at the foot of the walls, in drips below
     openings and at corners, with broad noise in between; two touching cells never differ by
-    more than one step of the palette. box=(x0, y0, z0, x1, y1, z1) limits the area."""
+    more than one step of the palette. box=((x0, y0, z0), (x1, y1, z1)) limits the area."""
     from .connect import is_full
     states = [normalize(s) for s in palette]
     if not states:
@@ -83,6 +83,7 @@ def weather(b: Build, targets, palette: Sequence[str], box=None, reach: int = 4,
     ids = {block_id(normalize(t)) for t in ([targets] if isinstance(targets, str) else targets)}
     cells = {p for p, s in b.blocks.items() if block_id(s) in ids}
     if box is not None:
+        box = tuple(box[0]) + tuple(box[1]) if len(box) == 2 else box
         lo = [min(box[i], box[i + 3]) for i in range(3)]
         hi = [max(box[i], box[i + 3]) for i in range(3)]
         cells = {p for p in cells if all(lo[i] <= p[i] <= hi[i] for i in range(3))}

@@ -206,13 +206,13 @@ class Together(WithLog):
 
     def test_messages_and_status(self):
         self.s.select([(0, 3, 0)])
-        self.srv.chat.say("plus foncé ici 🌳", self.s.selection)
+        self.srv.chat.say("señal aquí 🌳", self.s.selection)
         self.s.select([(1, 3, 0)])
         self.assertEqual(self.live.wait(5), "message")
         out = self.status()
-        self.assertIn("plus foncé ici 🌳", out)
+        self.assertIn("señal aquí 🌳", out)
         self.assertIn("selected then: (0, 3, 0)", out)
-        self.assertNotIn("plus foncé", self.status())                    # told once
+        self.assertNotIn("señal", self.status())                    # told once
         self.assertEqual(self.live.wait(0.2), "timeout")
 
     def test_the_page_gets_the_conversation(self):
@@ -234,7 +234,8 @@ class Together(WithLog):
     def test_closed(self):
         self.srv.shutdown()
         self.srv.server_close()
-        self.assertEqual(self.live.wait(5), "closed")
+        with mock.patch("mcbuild.live.client.time.sleep"):
+            self.assertEqual(self.live.wait(), "closed")
 
 
 class CommandLine(WithLog):
@@ -261,10 +262,10 @@ class CommandLine(WithLog):
                 time.sleep(.1)
             import http.client
             c = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
-            c.request("POST", "/api/say", json.dumps({"text": "Été 🌳"}), {"X-Blockwright": "1"})
+            c.request("POST", "/api/say", json.dumps({"text": "Señal 🌳"}), {"X-Blockwright": "1"})
             self.assertEqual(c.getresponse().status, 200)
             c.close()
-            self.assertIn("Été 🌳", waiting.communicate(timeout=30)[0].decode("utf-8"))
+            self.assertIn("Señal 🌳", waiting.communicate(timeout=30)[0].decode("utf-8"))
         finally:
             subprocess.run(run + ["stop"], env=env, capture_output=True, timeout=60)
 

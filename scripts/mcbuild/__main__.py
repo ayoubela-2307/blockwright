@@ -1,4 +1,4 @@
-"""Command line: python scripts/mcbuild <render|convert|info|lint|study|setup|pack|live> ...  (or python -m mcbuild)."""
+"""Command line: python scripts/mcbuild <render|convert|info|lint|study|doc|new|setup|pack|live> ...  (or python -m mcbuild)."""
 import argparse
 import collections
 import os
@@ -21,10 +21,51 @@ class CliError(Exception):
 def _parse_cut(text):
     if not text:
         return None
+    if "=" in text:                                  # the build's own coordinates
+        return text
     axis, _, value = text.partition(":")
     if axis not in ("x", "y", "z") or not value.lstrip("-").isdigit():
         raise CliError(f"--cut must look like y:3 (axis x, y or z), got {text!r}")
     return axis, int(value)
+
+
+def cmd_doc(args):
+    import importlib
+    import inspect
+    for name in args.names:
+        module, _, what = name.partition(".")
+        try:
+            mod = importlib.import_module("mcbuild." + module)
+        except ImportError:
+            raise CliError(f"no module {module!r} in the toolkit") from None
+        found = [what] if what else [n for n, f in vars(mod).items() if inspect.isfunction(f) and f.__module__ == mod.__name__ and n[0] != "_"]
+        for n in found:
+            f = getattr(mod, n, None)
+            if f is None:
+                raise CliError(f"no {n!r} in {module}")
+            sign = str(inspect.signature(f)) if callable(f) else ""
+            text = inspect.getdoc(f) or ""
+            print(f"{module}.{n}{sign}\n    " + (text if what else text.split("\n\n")[0]).replace("\n", "\n    ") + "\n")
+
+
+def cmd_new(args):
+    import re
+    here = os.path.dirname(os.path.abspath(__file__))
+    folder = os.path.join(here, "..", "..", "references", "recipes")
+    path = os.path.join(folder, os.path.basename(args.recipe) + ".md")
+    if not os.path.isfile(path):
+        known = ", ".join(sorted(f[:-3] for f in os.listdir(folder) if f.endswith(".md")))
+        raise CliError(f"no recipe {args.recipe!r} (known: {known})")
+    if os.path.exists(args.out):
+        raise CliError(f"{args.out} exists already: choose another name")
+    with open(path, encoding="utf-8") as f:
+        code = next(c for c in re.findall(r"```python\n(.*?)```", f.read(), re.S) if "def build(" in c)
+    name = os.path.splitext(os.path.basename(args.out))[0]
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "w", encoding="utf-8", newline="\n") as f:
+        f.write(f'import sys\n\nsys.path.insert(0, r"{os.path.dirname(here)}")\n' + code.rstrip() +
+                f'\n\n\nif __name__ == "__main__":\n    from mcbuild import finish\n    finish(build(), "{name}")\n')
+    print(args.out)
 
 
 def cmd_info(args):
@@ -100,7 +141,7 @@ def main(argv=None):
     r.add_argument("--views", default="sw,ne", help="comma list of: " + ", ".join(VIEWS))
     r.add_argument("--scale", type=int, default=8, help="pixels per block (default 8)")
     r.add_argument("--pack", help="your resource pack: folder, .zip or client .jar")
-    r.add_argument("--cut", help="keep layers up to N from the bottom/west/north, e.g. y:3")
+    r.add_argument("--cut", help="y:3 keeps the 4 lowest layers; y=12, x=4, z=4 cut at that coordinate of the build")
     r.add_argument("--out", help="output folder (default: next to the file)")
     r.set_defaults(func=cmd_render)
 
@@ -133,6 +174,15 @@ def main(argv=None):
     k = sub.add_parser("pack", help="show or choose the textures every render uses")
     k.add_argument("path", nargs="?", help="resource pack folder, .zip or client .jar; 'bundled' to go back")
     k.set_defaults(func=cmd_pack)
+
+    d = sub.add_parser("doc", help="signature and help of toolkit functions, e.g. doc roofs.dormer nature (a whole module)")
+    d.add_argument("names", nargs="+")
+    d.set_defaults(func=cmd_doc)
+
+    n = sub.add_parser("new", help="start a build script from a recipe, e.g. new house builds/mill.py")
+    n.add_argument("recipe", help="a file of references/recipes, without .md")
+    n.add_argument("out")
+    n.set_defaults(func=cmd_new)
 
     from mcbuild.live import client
     client.add_commands(sub)

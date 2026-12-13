@@ -31,6 +31,9 @@ def hut(block="stone"):
 
 class Base(unittest.TestCase):
     def setUp(self):
+        game = mock.patch.dict(os.environ, {"BLOCKWRIGHT_GAME": ""})
+        game.start()
+        self.addCleanup(game.stop)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.home, self.game = os.path.join(tmp.name, "home"), os.path.join(tmp.name, "game")

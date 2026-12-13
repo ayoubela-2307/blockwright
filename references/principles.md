@@ -36,6 +36,9 @@ age a wall.
 - **Big or important walls: paint instead of scattering.** Random variants on a large wall read as
   noise ("splatter"), or as camouflage when their tints differ. Build in a placeholder block,
   then `paint.weather` with a palette ordered light to dark (see section 12).
+- **Mind the texture, not only the colour.** In the official textures `diorite` and `polished_diorite` are twice as busy as their
+  neighbours: a few of them in a pale wall look like holes. Calm ones: `calcite`, `white_concrete`, `smooth_stone`, `andesite`,
+  `stone`. Never mushroom stems (their inner side shows). Keep mixes in patches (`Material(..., grain=0.25)` or less).
 - Main block ≈ 60–80 %, variants ≈ 20–40 %.
 - Variants should be close in colour (stone bricks / cracked / andesite), not random.
 - Gradient over the first 2–5 blocks: mossy, cracked, cobbled.
@@ -44,7 +47,7 @@ age a wall.
 from mcbuild import Material
 stone_wall = Material([("stone_bricks", 6), ("cracked_stone_bricks", 1), ("andesite", 1)], seed=3,
                       gradient=(0, 4, [("mossy_stone_bricks", 2), ("mossy_cobblestone", 1)]))
-plaster = Material([("calcite", 5), ("white_concrete", 2), ("polished_diorite", 1)], scale=2.0)
+plaster = Material([("calcite", 5), ("white_concrete", 2)], scale=2.0)
 roof = Material([("dark_oak_planks", 4), ("spruce_planks", 1)])
 ```
 
@@ -66,7 +69,8 @@ The outline against the sky is what people see first.
 - Break long ridges: chimneys, dormers, a cross gable, a small tower.
 - A chimney **comes out of the roof**, near the ridge and above the hearth, and rises 1–3 blocks over it. Do not run a stack
   up the outside wall from the ground unless the user asks for one.
-- Vary heights: a main volume and smaller annexes; never one big box.
+- Vary heights: a main volume and smaller annexes; never one big box. `plans` makes L, T and U plans with joined roofs
+  ([recipes/wings.md](recipes/wings.md)).
 - Asymmetry is fine and often better (a chimney on one side, an extension on the other).
 
 ```python
@@ -195,7 +199,7 @@ shapes.cylinder(b, 0, 0, 13, 28, 4, "white_wool", hollow=True)         # shaft
 elements.window(b, 4, 20, 0, "east", height=2, glass="air")
 elements.machicolation_ring(b, 0, 0, 4, 29, "white_wool", battlement=False)
 roofs.spire(b, 0, 0, 32, 5, "deepslate_tiles", tip="lightning_rod")
-paint.weather(b, "white_wool", ["calcite", "polished_diorite", "diorite", "stone", "cobblestone"])
+paint.weather(b, "white_wool", ["calcite", "white_concrete", "smooth_stone", "andesite", "stone"])
 paint.weather(b, "gray_wool", ["stone", "cobblestone", "stone_bricks", "mossy_stone_bricks"])
 nature.undergrowth(b, ground)
 ```

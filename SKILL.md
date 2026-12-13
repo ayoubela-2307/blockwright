@@ -16,6 +16,9 @@ absolute path.
 Everything goes into **one shared folder** for all builds, `~/Blockwright` (the `BLOCKWRIGHT_DIR`
 variable changes it). Never create a folder per build or write into the user's project.
 
+To write elsewhere (a test, a trial), set `BLOCKWRIGHT_DIR` **and** `BLOCKWRIGHT_GAME=none` at the top of the script itself, before
+importing `mcbuild`: variables set in one shell command are gone in the next, and the build would land in the user's game.
+
 ```text
 ~/Blockwright/
   cabin.litematic, castle.litematic ...   the schematics, directly here
@@ -52,7 +55,7 @@ need, and a copy where Litematica reads it. Details: [references/user-setup.md](
    village, a big scene): explain the two modes in two lines, recommend one; the user chooses,
    and you wait for the choice. Subagent mode needs a tool to start subagents (Claude Code
    has one); without it, say so in one line and use direct mode. For a single building, go straight to direct mode and mention that subagent mode
-   exists for bigger scenes.
+   exists for bigger scenes. If nobody can answer, take direct mode and go on.
 
 ## Direct mode
 
@@ -60,13 +63,15 @@ You build everything yourself in one script. Best for one or a few buildings (up
 60 blocks wide): fast, coherent, cheap.
 
 1. **Read** [references/principles.md](references/principles.md), the style file and the
-   recipe that fit (lists below), and [references/api.md](references/api.md) for exact
-   signatures. Check [references/block-states.md](references/block-states.md) when placing
+   recipe that fit (lists below). Skim the headings of [references/api.md](references/api.md), then ask for what you
+   use with `python "<skill dir>/scripts/mcbuild" doc roofs.dormer nature`. Check [references/block-states.md](references/block-states.md) when placing
    stairs, logs, doors or anything with properties.
    For anything outdoors, also read [references/nature.md](references/nature.md) (`references/nature.md`):
    trees, woods, trails, ponds, overgrowth and the small things that make a place lived in.
 2. **Plan** in a few lines: footprint, heights, volumes, palette (from the style file),
-   signature details, surroundings.
+   signature details, surroundings. **Do not settle for the recipe's box:** more than a cottage deserves an L or T plan, a
+   storey that juts out, two roof heights, and one feature people will remember (a stair tower, a bridge, a gallery). Read a
+   worked example that resembles the request (below) to see how far to go.
 3. **Write the script** as `~/Blockwright/scripts/<name>.py`:
 
 ```python
@@ -84,15 +89,16 @@ result = finish(b, "cabin")              # ~/Blockwright/cabin.* + previews/ + l
 4. **Run it, then critique the renders.** Open both PNGs (`previews/<name>_sw.png`,
    `previews/<name>_ne.png`), read the lint lines, and go through
    [references/critique-checklist.md](references/critique-checklist.md). Use
-   `cut="y:N"` or a side view (`views=("south",)`) to check interiors and arches, and
-   render the four elevations at scale 12+ to see doors and frames as a player would.
+   `finish(..., area=(x0, z0, x1, z1))` for a close-up without the grounds, `render.floors(b, "floors.png", [1, 6],
+   area=...)` to look into every storey, and side views (`views=("south",)`) at scale 12+ to see doors and frames as a player would.
+   **Treat `unreachable`, `door_blocked` and `would_drop` as bugs**, the rest of the lint as advice.
 5. **Fix and re-run** at least once. Stop when the checklist passes, not when the script runs.
 6. **Hand over the schematic itself** (send the file if you can, and give its path), the renders,
    size, block count and the minimum Minecraft version. Never present the script as the result, and do not mention it unless asked.
    If you know which mod they use, save and hand over only that format (`setup --formats litematic`);
    otherwise say which file is for which mod (`.schem` for WorldEdit/FAWE `//schem load`, `.litematic` for Litematica,
    `.nbt` for a structure block; `.nbt` is skipped above 48 blocks per side), and one or two
-   variations they could ask for. Offer a cut view (`cut="y:N"`) if the build has interiors.
+   variations they could ask for. Show the floors if the build has interiors.
 
 ## Live 3D editor
 
@@ -176,10 +182,16 @@ looking at real examples if you can ([references/studying-builds.md](references/
 [house](references/recipes/house.md) (`references/recipes/house.md`),
 [tower](references/recipes/tower.md) (`references/recipes/tower.md`),
 [castle](references/recipes/castle.md) (`references/recipes/castle.md`),
+[house with wings](references/recipes/wings.md) (`references/recipes/wings.md`: inns, taverns, manors, any L, T or U plan),
 [bridge](references/recipes/bridge.md) (`references/recipes/bridge.md`),
 [giant tree](references/recipes/giant-tree.md) (`references/recipes/giant-tree.md`).
-Copy a recipe's `build()` into your script and adapt it rather than starting from zero; for
-something with no recipe, combine the closest ones.
+`python "<skill dir>/scripts/mcbuild" new wings tavern.py` starts your script from a recipe: adapt it rather than starting
+from zero; for something with no recipe, combine the closest ones.
+
+**Worked examples** (`examples/gallery/`, complete scripts, no need to read them whole: find the part you need):
+`windmill_farm.py` (tower mill and sails, gambrel barn, fields), `wizard_cliff.py` (cliffs, river, waterfall, towers, hanging
+bridge), `paris_corner.py` (city block, mansard and dome, shop front, courtyard), `coaching_inn.py` (L plan), `castle_on_hill.py`,
+`forest_cottage.py` (garden and woods).
 
 ## Command line
 
@@ -190,6 +202,8 @@ python "<skill dir>/scripts/mcbuild" convert build.schem build.litematic
 python "<skill dir>/scripts/mcbuild" info    build.litematic
 python "<skill dir>/scripts/mcbuild" lint    build.nbt
 python "<skill dir>/scripts/mcbuild" study   build.litematic
+python "<skill dir>/scripts/mcbuild" doc     roofs.dormer plans          # help of functions or modules
+python "<skill dir>/scripts/mcbuild" new     wings tavern.py              # a script from a recipe
 python "<skill dir>/scripts/mcbuild" setup   [--pack P] [--formats F] [--version V] [--game-folder D]
 python "<skill dir>/scripts/mcbuild" live    open FILE | status | wait | say TEXT | save | undo | stop
 ```

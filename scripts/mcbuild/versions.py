@@ -124,16 +124,19 @@ def newer(a: Optional[str], b: Optional[str]) -> bool:
     return b is None or _numbers(a) > _numbers(b)
 
 
-def needs(build) -> Tuple[Optional[str], List[str]]:
+def needs(build, version: Optional[str] = None) -> Tuple[Optional[str], List[str]]:
     """The oldest release that has every block of `build` (a Build, or block states), and the blocks
-    that ask for it: ("26.4", ["snow_bricks"]). (None, []) when 1.20.1 is enough."""
+    that ask for it: ("26.4", ["snow_bricks"]). (None, []) when 1.20.1 is enough. `version`: the release a
+    file is written for; its names count too: an iron_chain was called chain before 1.21.9."""
+    renamed = {new: next(v for v, n in sorted(VERSIONS.items(), key=lambda i: i[1]) if n >= dv) for dv, new, _ in RENAMES
+               if version is not None and data_version(version) >= dv}
     states = set(build.blocks.values()) if hasattr(build, "blocks") else set(build)
     best, blocks = None, set()
     for state in states:
         name = state.partition("[")[0]
         if not name.startswith("minecraft:"):
             continue
-        v = block_version(name)
+        v = block_version(name) or renamed.get(name[len("minecraft:"):])
         if newer(v, best):
             best, blocks = v, set()
         if v is not None and v == best:

@@ -242,11 +242,14 @@ def terrain(b: Build, x0, z0, x1, z1, base_y: int, amplitude: float, scale: floa
 
 
 def path(b: Build, points_xz, width: int, spec=None, ground=None, y: Optional[int] = None) -> int:
-    """Path along a polyline, replacing the ground surface (needs `ground` or a fixed y)."""
+    """Path along a polyline, replacing the ground surface (needs `ground` or a fixed y): for paving, with
+    its own `spec` and an exact width. Without a spec on natural ground it is a `trail`."""
     if ground is None and y is None:
         raise ValueError("path needs ground (from terrain) or a fixed y")
+    if spec is None and ground is not None and width >= 1:
+        return trail(b, points_xz, ground, width)
     fn = resolve(spec if spec is not None else
-                 Material([("dirt_path", 3), ("coarse_dirt", 1), ("gravel", 1)], scale=2.0))
+                 Material([("dirt_path", 4), ("coarse_dirt", 1)], scale=4.0, grain=0.1))
     if width < 1:
         raise ValueError("path width must be >= 1")
     c = 0.0 if width % 2 else 0.5               # even widths: brush centred between cells
@@ -381,15 +384,18 @@ _SOIL = ("grass_block", "podzol", "moss_block", "mycelium")
 
 
 def undergrowth(b: Build, ground: Dict, density: float = 0.25, flowers=("oxeye_daisy", "cornflower", "poppy"),
-                seed: int = 0) -> int:
+                seed: int = 0, keep=()) -> int:
     """Planting in drifts, not confetti: grass and ferns grow in patches, each flower kind in
     its own patch, and everything gathers at the foot of walls, trunks and rocks. Plants only
-    grow into air on grass. density: rough share of the open grass that gets a plant."""
-    count = 0
+    grow into air on grass. density: rough share of the open grass that gets a plant. keep: (x, z)
+    cells left bare."""
+    count, keep = 0, set(keep)
     for (x, z), y in ground.items():
         soil = b.blocks.get((x, y, z), "")
-        if soil.partition("[")[0].replace("minecraft:", "") not in _SOIL or not _is_air(b, x, y + 1, z):
+        if soil.partition("[")[0].replace("minecraft:", "") not in _SOIL or not _is_air(b, x, y + 1, z) or (x, z) in keep:
             continue
+        beside = [b.get(x + dx, y + 1, z + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+        hides = any("_fence" in s or "_door" in s or "lantern" in s or "barrel" in s for s in beside)
         foot = any(not _is_air(b, x + dx, y + 1, z + dz) and not _is_plant(b.blocks[(x + dx, y + 1, z + dz)])
                    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
         drift = value_noise3(x, 0, z, 6.0, seed)
@@ -400,7 +406,7 @@ def undergrowth(b: Build, ground: Dict, density: float = 0.25, flowers=("oxeye_d
         if flowers and value_noise3(x, 0, z, 4.0, seed + 5) > 0.68:
             patch = int(value_noise3(x, 0, z, 18.0, seed + 6) * len(flowers))
             plant = flowers[min(patch, len(flowers) - 1)]
-        elif foot and v < 0.3:
+        elif foot and v < 0.3 and not hides:
             plant = "oak_leaves[persistent=true]"
         elif v < 0.2:
             plant = "fern"
@@ -445,6 +451,10 @@ def icicles(b: Build, x, y, z, length: int, up: bool = False, kind: str = "icicl
 
 
 # --- trails, woods and overgrowth --------------------------------------------------------------------
+def _door_near(b: Build, x: int, y: int, z: int) -> bool:
+    return any("_door[" in b.get(x + i, y + j, z + k) for i in (-2, -1, 0, 1, 2) for j in (0, 1) for k in (-2, -1, 0, 1, 2))
+
+
 def trail(b: Build, points_xz, ground: Dict, width: int = 3, mix=("dirt_path", "dirt_path", "coarse_dirt", "rooted_dirt"),
           stones="gravel", edge: bool = True, seed: int = 0) -> int:
     """A path worn by feet: it curves through the points, its width wavers and its rim frays into
@@ -480,7 +490,7 @@ def trail(b: Build, points_xz, ground: Dict, width: int = 3, mix=("dirt_path", "
             if _is_plant(b.get(x, y + 1, z)) and "leaves" not in b.get(x, y + 1, z):
                 b.set(x, y + 1, z, "air")
             count += 1
-        elif edge and d > 0.9 and _is_air(b, x, y + 1, z) and v < 0.24 and b.get(x, y, z).partition("[")[0][10:] in _SOIL:
+        elif edge and d > 0.9 and not _door_near(b, x, y + 1, z) and _is_air(b, x, y + 1, z) and v < 0.24 and b.get(x, y, z).partition("[")[0][10:] in _SOIL:
             b.set(x, y + 1, z, "short_grass" if v < 0.12 else "stone_button[face=floor,facing=north]" if v < 0.17 else "fern" if v < 0.22 else "mossy_cobblestone_slab[type=bottom]")
             count += 1
     return count
@@ -567,6 +577,27 @@ def _under_trees(b: Build, ground: Dict, placed, litter: bool, seed: int) -> Non
                     break
 
 
+def _outside(b: Build, cells) -> set:
+    """The free cells around `cells` that the open air reaches: not those inside a closed building."""
+    if not cells:
+        return set()
+    lo = [min(p[i] for p in cells) - 1 for i in range(3)]
+    hi = [max(p[i] for p in cells) + 1 for i in range(3)]
+
+    def through(p):
+        s = b.blocks.get(p, "minecraft:air")
+        return s == "minecraft:air" or _is_plant(s) or "_fence" in s or "trapdoor" in s or "lantern" in s
+    todo = [(x, hi[1], z) for x in range(lo[0], hi[0] + 1) for z in range(lo[2], hi[2] + 1)]
+    seen = set(todo)
+    for x, y, z in todo:
+        for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+            p = (x + dx, y + dy, z + dz)
+            if p not in seen and all(lo[i] <= p[i] <= hi[i] for i in range(3)) and through(p):
+                seen.add(p)
+                todo.append(p)
+    return seen
+
+
 def overgrow(b: Build, box=None, amount: float = 0.35, seed: int = 0) -> int:
     """Let nature take a wall back: vines hang from ledges and roofs in patches, leaves gather at the
     foot and in corners, moss lies on sills. Only on built blocks, never over doors or glass.
@@ -574,6 +605,8 @@ def overgrow(b: Build, box=None, amount: float = 0.35, seed: int = 0) -> int:
     from .connect import is_full
     from .lint import _natural
     full, count = {}, 0
+    if box is not None and len(box) == 6:
+        box = (box[:3], box[3:])
 
     def solid(pos):
         state = b.blocks.get(pos)
@@ -588,9 +621,12 @@ def overgrow(b: Build, box=None, amount: float = 0.35, seed: int = 0) -> int:
     for x, y, z in b.blocks:
         if b.blocks[(x, y, z)] != "minecraft:air":
             sky[(x, z)] = max(y, sky.get((x, z), y))
+    outside = _outside(b, cells)
     for x, y, z in sorted(cells):
         for side, (dx, dz) in sides.items():
             pos = (x + dx, y, z + dz)
+            if pos not in outside:
+                continue                                 # a room, a stair tower
             if not _is_air(b, *pos) or sky.get((pos[0], pos[2]), y - 99) > y + 3 and not _is_air(b, pos[0], y + 1, pos[2]):
                 continue
             face = {"north": "south", "south": "north", "east": "west", "west": "east"}[side]

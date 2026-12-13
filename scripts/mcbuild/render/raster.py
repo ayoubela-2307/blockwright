@@ -81,9 +81,20 @@ class _Canvas:
         self.depth = [math.inf] * (width * height)
 
 
-def _cut(build: Build, cut) -> Build:
+def _cut(build: Build, cut, view: str = "sw") -> Build:
+    """"y:3": the 4 lowest layers. "y=12": up to the layer y = 12 of the build's own coordinates, and
+    "x=4" / "z=4" open the building at that plane, on the side of the camera."""
     if not cut:
         return build
+    if isinstance(cut, str) and "=" in cut:
+        axis, _, num = cut.partition("=")
+        if axis not in ("x", "y", "z") or not num.lstrip("-").isdigit():
+            raise ValueError(f"cut must look like 'y=12' or 'y:3', got {cut!r}")
+        i, at = "xyz".index(axis), int(num)
+        far = axis == "z" and view in ("north", "ne", "nw") or axis == "x" and view in ("west", "nw", "sw")
+        out = Build(build.name, build.author)
+        out.blocks = {p: s for p, s in build.blocks.items() if (p[i] >= at if far else p[i] <= at)}
+        return out
     if isinstance(cut, str):
         axis, _, num = cut.partition(":")
         if axis not in ("x", "y", "z") or not num.lstrip("-").isdigit():
@@ -108,7 +119,7 @@ def render(build: Build, path: str, view: str = "sw", scale: int = 8, pack: Opti
     build.bounds()                                   # raises on an empty build
     camera, turns = VIEWS[view]
     chain = chain or TextureChain(pack)
-    world = _cut(finalize(build), cut)
+    world = _cut(finalize(build), cut, view)
     if not any(s != AIR for s in world.blocks.values()):
         raise ValueError("nothing left to render after the cut")
     if turns:
@@ -279,6 +290,30 @@ def render_set(build: Build, out_dir: str, views: Sequence[str] = ("sw", "ne"), 
     os.makedirs(out_dir, exist_ok=True)
     return [render(build, os.path.join(out_dir, f"{build.name}_{v}.png"), view=v, scale=scale,
                    cut=cut, chain=chain) for v in views]
+
+
+def crop(build: Build, area) -> Build:
+    """The part of a build inside area = (x0, z0, x1, z1), for a close-up."""
+    x0, x1, z0, z1 = min(area[0], area[2]), max(area[0], area[2]), min(area[1], area[3]), max(area[1], area[3])
+    out = Build(build.name, build.author)
+    out.blocks = {p: s for p, s in build.blocks.items() if x0 <= p[0] <= x1 and z0 <= p[2] <= z1}
+    return out
+
+
+def floors(build: Build, path: str, levels: Sequence[int], area=None, pack: Optional[str] = None, cell: int = 0) -> str:
+    """Look inside: one picture per storey, its roof and ceiling taken off. levels: the y of each floor
+    (the block people stand on); area=(x0, z0, x1, z1): the building alone, without its garden."""
+    parts = []
+    whole = finalize(build)
+    for y in levels:
+        part = Build(f"floor {y}")
+        part.blocks = {p: s for p, s in whole.blocks.items() if y <= p[1] <= y + 2 and s != AIR and
+                       (area is None or area[0] <= p[0] <= area[2] and area[1] <= p[2] <= area[3])}
+        if not part.blocks:
+            raise ValueError(f"nothing at y = {y}")
+        parts.append(part)
+    w, _, l = parts[0].bounds()[1]
+    return sheet(parts, path, columns=min(2, len(parts)), cell=cell or int(max(240, min(1100, (w + l) * 11))), pack=pack)
 
 
 def sheet(builds: Sequence[Build], path: str, columns: int = 4, cell: int = 420, view: str = "sw",

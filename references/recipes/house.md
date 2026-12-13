@@ -1,7 +1,7 @@
 # Recipe: house
 
 A timber-frame house of 1 to 3 storeys on a small plot. Works for cottages, village houses,
-inns (bigger, 2–3 storeys) and, with the style palette swapped, for most styles that use
+small farmhouses and, for anything bigger or more striking see [wings](wings.md), with the style palette swapped, for most styles that use
 pitched roofs. Read the style file first; this recipe uses the medieval palette by default.
 
 ## Steps
@@ -69,7 +69,7 @@ def build(width=11, depth=9, storeys=1, palette=None, seed=0, bay=3.5, windows=N
     p = palette or {
         "foundation": Material([("cobblestone", 3), ("stone", 1), ("andesite", 1)], seed=seed,
                                gradient=(-2, 1, [("mossy_cobblestone", 2), ("cobblestone", 1)])),
-        "wall": Material([("calcite", 5), ("white_concrete", 2), ("polished_diorite", 1)], scale=2.0, seed=seed + 1),
+        "wall": Material([("calcite", 5), ("white_concrete", 2)], scale=2.0, seed=seed + 1),
         "frame_family": "dark_oak",
         "roof_family": "spruce",
         "trim_family": "dark_oak",

@@ -21,7 +21,7 @@ def build(radius=4, height=18, top="cone", palette=None, seed=0, roof_rise=3):
     p = palette or {
         "foundation": Material([("cobblestone", 3), ("mossy_cobblestone", 2), ("stone", 1)], seed=seed),
         "wall": "white_wool",                            # placeholder, painted at the end
-        "paint": ["calcite", "polished_diorite", "diorite", "stone", "cobblestone", "stone_bricks"],
+        "paint": ["calcite", "white_concrete", "smooth_stone", "andesite", "stone", "stone_bricks"],
         "band": Material([("polished_andesite", 3), ("stone_bricks", 1)], seed=seed + 2),
         "roof": Material([("dark_oak_planks", 4), ("spruce_planks", 1)], seed=seed + 3),
         "stairs_family": "stone_brick",
