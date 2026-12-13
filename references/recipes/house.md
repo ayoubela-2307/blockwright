@@ -153,12 +153,13 @@ def build(width=11, depth=9, storeys=1, palette=None, seed=0, bay=3.5, windows=N
 ## Variations
 
 - **Fewer windows:** `windows=lambda facing, storey, i: facing in ("north", "south")` keeps the long facades only; `bay=5` gives wider bays.
+- **An exact number of windows:** choose them by hand (two beside the door, two above, one in each gable end make six), then count the groups of panes in the result: gables, dormers and half-glazed doors count too.
 - **Bigger house or inn:** `build(width=15, depth=11, storeys=2)`; add a second chimney and a sign.
 - **Stone house:** replace `wall` with the style's `stone_wall` and drop the frame posts except at corners.
 - **Other styles:** pass `palette=` from a style file (`frame_family`, `roof_family`, `wall`, `foundation`, `accent`).
 - **L-shaped house:** build two houses (`build(...)`) and `paste` the second turned with `rotated(1)`, so the roofs meet in a cross gable.
 - **Other roof lines:** `pitch="swept"` for a storybook cottage, `"steep"` for the north, `"low"` for the Alps; give the roof a list of two shades (`["cobbled_deepslate", "deepslate_brick"]`).
-- **Attic window:** `roofs.dormer(b, x, TOP + 3, 2, "north", roof, wall)` on the long slope.
+- **Attic window:** `roofs.dormer(b, x, TOP + 3, 2, "north", roof, wall)` on the long slope (on a house up to 9 deep: `z` = 0, right above the wall).
 - **Hip roof:** swap `roofs.pitched` for `roofs.hip` (no gable fill or frame).
 
 ## Common mistakes

@@ -208,6 +208,8 @@ paint.weather(b, "gray_wool", ["stone", "cobblestone", "stone_bricks", "mossy_st
 nature.undergrowth(b, ground)
 ```
 
+Only full blocks take the paint: give battlements, trims and stairs their final stone from the start.
+
 ## 13. What real schematics measure
 
 Medians by style, from about 400 published buildings (Mojang's villages and open-licensed structure packs,

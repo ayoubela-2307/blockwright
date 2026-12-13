@@ -47,14 +47,33 @@ def _top(counter, n=5):
     return [(k, round(100 * v / total)) for k, v in counter.most_common(n)]
 
 
+def _trunks(build: Build) -> set:
+    """The logs of the trees of a garden: pieces of bark wood with leaves all around, apart from any house."""
+    wood = {p for p, s in build.blocks.items() if _short(s).endswith(("_wood", "_log")) and not _short(s).startswith("stripped_")}
+    near = [(i, j, k) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1) if (i, j, k) != (0, 0, 0)]
+    found = set()
+    while wood:
+        piece, leafy = [wood.pop()], 0
+        for x, y, z in piece:
+            around = [(x + i, y + j, z + k) for i, j, k in near]
+            leafy += any(build.blocks.get(c, AIR).partition("[")[0].endswith("_leaves") for c in around)
+            for c in around:
+                if c in wood:
+                    wood.remove(c)
+                    piece.append(c)
+        if leafy >= 0.25 * len(piece):
+            found.update(piece)
+    return found
+
+
 def study(build: Build) -> Dict:
     """The measures, as a dict (shares are percentages). See report()."""
     from .connect import is_full
     full_of: Dict[str, bool] = {}
-    cells, plants, ground = {}, 0, set()
+    cells, plants, ground, trunks = {}, 0, set(), _trunks(build)
     for p, state in build.blocks.items():
         s = _short(state)
-        if state == AIR or s in _SKIP:
+        if state == AIR or s in _SKIP or p in trunks:
             continue
         if _plant(s):
             plants += 1

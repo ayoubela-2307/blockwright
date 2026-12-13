@@ -395,6 +395,8 @@ def undergrowth(b: Build, ground: Dict, density: float = 0.25, flowers=("oxeye_d
         if soil.partition("[")[0].replace("minecraft:", "") not in _SOIL or not _is_air(b, x, y + 1, z) or (x, z) in keep:
             continue
         beside = [b.get(x + dx, y + 1, z + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+        if any("_stairs" in s and f"facing={side}" in s and "half=bottom" in s for s, side in zip(beside, ("east", "west", "south", "north"))):
+            continue                                 # the foot of the steps stays free
         hides = any("_fence" in s or "_door" in s or "lantern" in s or "barrel" in s for s in beside)
         foot = any(not _is_air(b, x + dx, y + 1, z + dz) and not _is_plant(b.blocks[(x + dx, y + 1, z + dz)])
                    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))

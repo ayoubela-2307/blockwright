@@ -15,8 +15,8 @@ FORMATS = ("schem", "litematic", "nbt")
 
 
 def auto_scale(size) -> int:
-    w, h, l = size
-    return max(2, min(16, 900 // max(1, w + l + h)))
+    w, h, l = size                                   # a picture is about (w + l) * scale wide
+    return max(3, min(16, 1200 // max(1, w + l + h // 2)))
 
 
 def shared_folder() -> str:

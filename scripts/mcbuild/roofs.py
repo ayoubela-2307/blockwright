@@ -402,7 +402,8 @@ def dormer(b: Build, x, y, z, facing: str, material: str, wall, glass: str = "gl
     count = 0
     ahead = [tops.get((x - fx * k, z - fz * k), -10 ** 6) for k in range(1, 24)]
     if max(ahead) < y + 3:                           # it would stick out of the other side
-        raise ValueError(f"the roof is too low behind a dormer at {(x, y, z)}: put it nearer to the eaves, or leave it out")
+        raise ValueError(f"the roof does not close behind a dormer at {(x, y, z)}: put it nearer to the eaves, away from any turret "
+                         "or chimney that stands over the slope there, or leave it out")
 
     def cell(side, up, back):
         return x + ax * side - fx * back, y + up, z + az * side - fz * back

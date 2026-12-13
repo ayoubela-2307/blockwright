@@ -302,9 +302,10 @@ def crop(build: Build, area) -> Build:
 
 def floors(build: Build, path: str, levels: Sequence[int], area=None, pack: Optional[str] = None, cell: int = 0) -> str:
     """Look inside: one picture per storey, its roof and ceiling taken off. levels: the y of each floor
-    (the block people stand on); area=(x0, z0, x1, z1): the building alone, without its garden."""
+    (the block people stand on); area=(x0, z0, x1, z1): the building alone, without its garden;
+    cell: width of one picture in pixels, for a closer look (no wider than 16 pixels a block)."""
     parts = []
-    whole = finalize(build)
+    whole, most = finalize(build), 0
     for y in levels:
         part = Build(f"floor {y}")
         part.blocks = {p: s for p, s in whole.blocks.items() if y <= p[1] <= y + 2 and s != AIR and
@@ -312,8 +313,10 @@ def floors(build: Build, path: str, levels: Sequence[int], area=None, pack: Opti
         if not part.blocks:
             raise ValueError(f"nothing at y = {y}")
         parts.append(part)
+        (w, h, l) = part.bounds()[1]
+        most = max(most, int(16.5 * max((w + l) * 0.75, h * 0.9 + (w + l) * 0.4)))     # 16 pixels a block, the textures' own size
     w, _, l = parts[0].bounds()[1]
-    return sheet(parts, path, columns=min(2, len(parts)), cell=cell or int(max(240, min(1100, (w + l) * 11))), pack=pack)
+    return sheet(parts, path, columns=min(2, len(parts)), cell=min(cell, most) if cell else int(max(240, min(1100, (w + l) * 11))), pack=pack)
 
 
 def sheet(builds: Sequence[Build], path: str, columns: int = 4, cell: int = 420, view: str = "sw",

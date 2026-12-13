@@ -11,7 +11,7 @@ from .elements import DIRS, OPPOSITE
 from .families import family
 from .noise import hash01
 
-ROOMS = ("living", "bedroom", "kitchen", "dining", "tavern", "library", "workshop", "storage")
+ROOMS = ("living", "bedroom", "kitchen", "dining", "tavern", "library", "workshop", "storage", "bathroom")
 _TURN = {"north": "east", "east": "south", "south": "west", "west": "north"}
 
 
@@ -217,6 +217,17 @@ class _Room:
     def sofa(self, n, salt=0):
         return self.try_walls(n, lambda run, s: {(x, 0, z): self.stair(s) for x, z in run}, salt)
 
+    def bath(self, n, salt=40):
+        """A tub along a wall: cauldrons of water (nothing can flow away) behind a low rim of trapdoors."""
+        rim = self.wood.get("trapdoor")
+
+        def make(run, s):
+            dx, dz = DIRS[s]
+            p = {(x, 0, z): "water_cauldron[level=3]" for x, z in run}
+            p.update({(x - dx, 0, z - dz): f"{rim}[facing={OPPOSITE[s]},half=bottom,open=true]" for x, z in run[1:]})
+            return p
+        return self.try_walls(n, make, salt)
+
     def rug(self, w, l):
         mx, mz = (self.x0 + self.x1) / 2, (self.z0 + self.z1) / 2
         left = self.free - self.used - self.carpet
@@ -272,6 +283,7 @@ _FILL = {
     "library": (("bookshelf", "bookshelf"), ("chiseled_bookshelf[facing={in}]", "candle[candles=3,lit=true]"), ("bookshelf", "potted_fern")),
     "workshop": (("barrel[facing=up]", "lantern[hanging=false]"), ("chest[facing={in}]", None), ("composter", None)),
     "storage": (("barrel[facing={in}]", "barrel[facing=up]"), ("chest[facing={in}]", None), ("hay_block", "hay_block"), ("barrel[facing=up]", None)),
+    "bathroom": (("potted_fern", None), ("composter", "potted_azalea_bush")),
 }
 
 
@@ -322,8 +334,14 @@ def furnish(b: Build, x0, z0, x1, z1, y, room: str = "living", wood: str = "spru
                                "grindstone[face=floor,facing={in}]", "stonecutter[facing={in}]", "anvil[facing=north]")):
             r.low(w, 30 + i)
         r.tables(1, 2, chairs=False, on="lantern[hanging=false]")
+    elif room == "bathroom":
+        r.bath(3) or r.bath(2)
+        r.low("water_cauldron[level=3]", 41)
+        r.low(r.top(), 42, "candle[candles=2,lit=true]")
+        r.sofa(1, 43)
+        r.rug(2, 2)
     r.lights()
-    goal = 0.3 * area + 1                            # real houses: 20 to 50 furnishings per 100 cells
+    goal = (0.15 if room == "bathroom" else 0.3) * area + 1                            # real houses: 20 to 50 furnishings per 100 cells
     for i in range(24):
         if len(r.used) >= goal:
             break

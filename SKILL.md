@@ -59,8 +59,8 @@ need, and a copy where Litematica reads it. Details: [references/user-setup.md](
 
 ## Direct mode
 
-You build everything yourself in one script. Best for one or a few buildings (up to about
-60 blocks wide): fast, coherent, cheap.
+You build everything yourself in one script. Best for one or a few buildings, up to a small
+village or a castle with its hill (about 100 blocks wide): fast, coherent, cheap.
 
 1. **Read** [references/principles.md](references/principles.md), the style file and the
    recipe that fit (lists below). Skim the headings of [references/api.md](references/api.md), then ask for what you
@@ -69,7 +69,8 @@ You build everything yourself in one script. Best for one or a few buildings (up
    For anything outdoors, also read [references/nature.md](references/nature.md) (`references/nature.md`):
    trees, woods, trails, ponds, overgrowth and the small things that make a place lived in.
 2. **Plan** in a few lines: footprint, heights, volumes, palette (from the style file),
-   signature details, surroundings. **Do not settle for the recipe's box:** more than a cottage deserves an L or T plan, a
+   signature details, surroundings. **Do not settle for the recipe's box** (unless the user gave the footprint: then keep it exactly, and
+   put the relief in roofs, jetties, porches and the grounds): more than a cottage deserves an L or T plan, a
    storey that juts out, two roof heights, and one feature people will remember (a stair tower, a bridge, a gallery). Read a
    worked example that resembles the request (below) to see how far to go.
 3. **Write the script** as `~/Gablecraft/scripts/<name>.py`:
@@ -90,8 +91,9 @@ result = finish(b, "cabin")              # ~/Gablecraft/cabin.* + previews/ + li
    `previews/<name>_ne.png`), read the lint lines, and go through
    [references/critique-checklist.md](references/critique-checklist.md). Use
    `finish(..., area=(x0, z0, x1, z1))` for a close-up without the grounds, `render.floors(b, "floors.png", [1, 7], area=...)` to look into
-   every storey (the list holds the y of each floor; a bare file name lands in the current folder), and side views (`views=("south",)`) at scale 12+ to see doors and frames as a player would.
-   The two default views may both miss the front: add the view of the side with the door, at `scale=12`.
+   every storey (the list holds the y of each floor; `cell=900` for a closer look; a bare file name lands in the current folder), and side views (`views=("south",)`) at scale 12+ to see doors and frames as a player would.
+   The two default views may both miss the front: add the view of the side with the door, at `scale=12`. For a big build
+   look at each part alone: `render.render(render.crop(b, (x0, z0, x1, z1)), "keep.png", view="sw", scale=12)`.
    **What the lint calls `fix` is a bug in the game; `consider` is advice about looks.**
 5. **Fix and re-run** at least once. Stop when the checklist passes, not when the script runs.
 6. **Hand over the schematic itself** (send the file if you can, and give its path), the renders,
@@ -135,8 +137,8 @@ print(s.push("stone bricks here"))
 ## Subagent mode
 
 You plan the scene and split it into parts; one subagent builds each part in parallel;
-you assemble, critique and finish. Best for villages, castles with towns, or scenes over
-about 60 blocks wide: more detail per part, slower and costlier.
+you assemble, critique and finish. Best for towns, castles with their town, or scenes over
+about 100 blocks wide: more detail per part, slower and costlier.
 
 1. **Plan the whole scene** yourself: terrain, the zones, each part's origin and size,
    one shared style and palette, paths and connections between parts. Write it down.
@@ -192,8 +194,10 @@ from zero; for something with no recipe, combine the closest ones.
 
 **Worked examples** (`examples/gallery/`, complete scripts, no need to read them whole: find the part you need):
 `windmill_farm.py` (tower mill and sails, gambrel barn, fields), `wizard_cliff.py` (cliffs, river, waterfall, towers, hanging
-bridge), `paris_corner.py` (city block, mansard and dome, shop front, courtyard), `coaching_inn.py` (L plan), `castle_on_hill.py`,
-`forest_cottage.py` (garden and woods).
+bridge), `paris_corner.py` (city block, mansard and dome, shop front, courtyard), `coaching_inn.py` (L plan),
+`castle_on_hill.py` (wards that follow the hill, slanted curtain walls, ravine, drawbridge, climbing road), `fishing_village.py` (quay,
+jetties, boats, lighthouse, net huts, streets on a slope), `modern_house.py` (crossed volumes, modern furniture, pool, carport),
+`medieval_house.py` (exact footprint, timber frame, jetty), `forest_cottage.py` (garden and woods).
 
 ## Command line
 

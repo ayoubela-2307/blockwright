@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **The gallery is being built again** by Claudes that had never seen the project, each with version 0.8 of the skill and without the example of its own request: castle, fishermen's village, modern house, medieval house so far.
+- What they stumbled on:
+  - lint `blind_window`: glass in front of a wall nobody cut; `unreachable` now starts from the edge of the plot, so a gate or a bridge that leads nowhere is found; a deck on the ground is no longer called a flat roof.
+  - `interiors.furnish(..., "bathroom")`; `plans.storey(..., step={"south": 5})` for the posts of one side.
+  - `study` leaves garden trees out; nothing grows at the foot of steps any more; big builds get bigger pictures.
+  - `info` and the 3D editor forgot that a file written for a recent game uses recent names (`iron_chain`) when they gave its minimum version.
+  - `from mcbuild import lint` then `lint.lint(b)` or `lint.BUGS` works.
+
 ## 0.8.0 (2026-12-13)
 
 **Blockwright is now Gablecraft**: some thirty projects shared the old name. The old variables (`BLOCKWRIGHT_*`) and folder (`~/Blockwright`) still work.

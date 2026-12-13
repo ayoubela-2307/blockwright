@@ -168,6 +168,10 @@ def _log_infill(blocks) -> List[Issue]:
     return issues
 
 
+_EARTH = {"grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "mycelium", "dirt_path", "mud", "sand", "red_sand", "gravel",
+          "snow_block", "moss_block", "pale_moss_block", "netherrack", "crimson_nylium", "warped_nylium", "soul_sand", "soul_soil", "end_stone"}
+_INSIDE = ("bookshelf", "barrel", "furnace", "smoker", "crafting_table", "_table", "loom", "hay_block", "jukebox", "note_block", "sea_lantern",
+           "glowstone", "shroomlight", "froglight", "redstone_lamp", "copper_bulb", "_shelf", "leaves")    # what may stand behind a window
 _DOOR_DIRS = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
 
 
@@ -225,17 +229,19 @@ def _unreachable(blocks, kind) -> List[Issue]:
         if (x, z) not in tops or y > tops[(x, z)]:
             tops[(x, z)] = y
     low_door = min(p[1] for p, _ in doors)
-    soil = {"grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "mycelium", "dirt_path", "mud", "sand", "red_sand", "gravel",
-            "snow_block", "moss_block", "pale_moss_block", "netherrack", "crimson_nylium", "warped_nylium", "soul_sand", "soul_soil", "end_stone"}
     start = []
     for (x, z), y in tops.items():
         while y > -64 and free((x, y, z)) and (x, y, z) in blocks:
             y -= 1                                   # through grass and flowers
         s = blocks.get((x, y, z))
-        if s is not None and (block_id(s)[10:] in soil or y < low_door):
+        if s is not None and (block_id(s)[10:] in _EARTH or y < low_door):
             start += [c for c in ((x, y + 1, z), (x, y, z)) if stands(c)]
     if not start:
         return []
+    lo_x, hi_x = min(c[0] for c in tops), max(c[0] for c in tops)
+    lo_z, hi_z = min(c[1] for c in tops), max(c[1] for c in tops)
+    edge = [p for p in start if min(p[0] - lo_x, hi_x - p[0], p[2] - lo_z, hi_z - p[2]) <= 1]
+    start = edge or start                            # from the edge of the plot: a closed courtyard is not outside
     seen, todo = set(start), deque(start)
     while todo:
         x, y, z = todo.popleft()
@@ -284,10 +290,12 @@ def _contrast(build, pack) -> List[Issue]:
 
 def _flat_roofs(blocks, kind, min_y) -> List[Issue]:
     """Flat tops open to the sky (nothing above them in their column)."""
-    top = {}
-    for (x, y, z) in blocks:
+    top, soil = {}, {}
+    for (x, y, z), s in blocks.items():
         if y > top.get((x, z), y - 1):
             top[(x, z)] = y
+        if block_id(s)[10:] in _EARTH and y > soil.get((x, z), y - 1):
+            soil[(x, z)] = y
     groups = {}
     for (x, z), y in top.items():
         s = blocks[(x, y, z)]
@@ -303,11 +311,46 @@ def _flat_roofs(blocks, kind, min_y) -> List[Issue]:
         if len(cells) < FLAT_ROOF_MIN:
             continue
         for region in _regions(cells, nb):
-            if len(region) >= FLAT_ROOF_MIN:
+            if len(region) >= FLAT_ROOF_MIN and not _on_the_ground(region, soil, nb):
                 where = min(region)
                 issues.append(Issue("flat_roof", f"{len(region)} cells of {bid} form a flat top at y={where[1]}: "
                                     "use a pitched roof unless the style wants it flat", where))
     return issues
+
+
+def _on_the_ground(region, soil, nb) -> bool:
+    """A deck, a yard or a quay: the ground around it is about as high as it is."""
+    cells = set(region)
+    edge = {(n[0], n[2]) for c in region for n in nb(c) if n not in cells}
+    y = region[0][1]
+    return sum(abs(soil.get(c, y - 9) - y) <= 1 for c in edge) >= 0.3 * len(edge)
+
+
+def _blind_windows(blocks, kind) -> List[Issue]:
+    """Glass with a solid wall right behind it: the opening was never cut through."""
+    def full(p):
+        s = blocks.get(p)
+        return s is not None and kind(s)[1] and "glass" not in s and not any(f in s for f in _INSIDE)
+
+    def open_(p):
+        s = blocks.get(p)
+        return s is None or not kind(s)[1] and "glass" not in s
+    blind = set()
+    for (x, y, z), s in blocks.items():
+        if "glass" not in s:
+            continue
+        for dx, dz in ((1, 0), (0, 1)):
+            if (x + dz, y, z + dx) not in blocks or (x - dz, y, z - dx) not in blocks:
+                continue                             # the wall runs the other way
+            a, b = (x + dx, y, z + dz), (x - dx, y, z - dz)
+            if full(a) and open_(b) or full(b) and open_(a):
+                blind.add((x, y, z))
+
+    def nb(c):
+        x, y, z = c
+        return ((x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1), (x, y + 1, z), (x, y - 1, z))
+    return [Issue("blind_window", f"{len(r)} pane{'s' if len(r) > 1 else ''} at {min(r)} in front of a solid wall: cut the wall behind, or "
+                  "recess the window", min(r)) for r in _regions(blind, nb)]
 
 
 def _floating(blocks, min_y) -> List[Issue]:
@@ -357,6 +400,10 @@ def lint(build: Build, pack=None) -> List[Issue]:
     min_y = min(p[1] for p in blocks)
     issues = (_flat_walls(blocks, kind) + _flat_roofs(blocks, kind, min_y)
               + _floating(blocks, min_y) + _unknown(blocks, pack)
-              + _log_infill(blocks) + _doors(blocks, kind) + _unreachable(blocks, kind) + _dark(build)
+              + _log_infill(blocks) + _doors(blocks, kind) + _unreachable(blocks, kind) + _blind_windows(blocks, kind) + _dark(build)
               + [Issue(*t) for t in troubles(build)] + _contrast(build, pack))
     return sorted(issues, key=lambda i: (i.kind, i.where))
+
+
+# `from mcbuild import lint` gives the function: let lint.lint(b) and lint.BUGS work on it as on the module
+lint.lint, lint.BUGS, lint.Issue = lint, BUGS, Issue

@@ -105,9 +105,10 @@ class Plan:
         return out
 
 
-def storey(b: Build, plan: Plan, y0: int, y1: int, frame: Optional[str], infill, step: int = 4) -> List[Bay]:
+def storey(b: Build, plan: Plan, y0: int, y1: int, frame: Optional[str], infill, step=4) -> List[Bay]:
     """The walls of one storey, from its first layer y0 to the beam y1. `frame`: a wood family; posts at
-    the corners and every `step` blocks on the outer layer, a beam at y1, `infill` one block behind,
+    the corners and every `step` blocks on the outer layer
+    (a number, or one per side: step={"south": 5}; the other sides keep 4), a beam at y1, `infill` one block behind,
     so that every panel has depth. frame=None: thick masonry of `infill`. The inside is emptied.
     Returns the bays, where windows and doors go (see `window`, `door`)."""
     if y1 - y0 < 3:
@@ -131,7 +132,7 @@ def storey(b: Build, plan: Plan, y0: int, y1: int, frame: Optional[str], infill,
     for facing, first, last, fixed, sharp0, sharp1 in plan.walls():
         dx, dz = SIDES[facing]
         lo, hi = (first if sharp0 else first - 1), (last if sharp1 else last + 1)
-        n = max(1, round((hi - lo) / step))
+        n = max(1, round((hi - lo) / (step.get(facing, 4) if isinstance(step, dict) else step)))
         at = sorted({round(lo + i * (hi - lo) / n) for i in range(n + 1)})
         posts.update((p, fixed) if dz else (fixed, p) for p in at)
         for p, q in zip(at, at[1:]):

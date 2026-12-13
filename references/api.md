@@ -69,7 +69,7 @@ b.walls(0, 0, 0, 8, 6, 6, wall)
 
 ## Painting (`from mcbuild import paint`)
 
-Build in placeholder blocks (one per surface type, e.g. `"white_wool"` for walls), then paint.
+Build in placeholder blocks (one per surface type, e.g. `"white_wool"` for walls), then paint. `weather` repaints that exact block only: trims, battlements and stairs take their final family from the start (since 26.3 wool has stairs and slabs too, so a placeholder there would stay wool, and ask for 26.3).
 
 `paint.weather(b, targets, palette, box=None, reach=4, strength=1.0, scale=4.0, seed=0)` — repaint every `targets` block with a palette ordered light to dark: darker at the foot, in drips below openings and at corners; touching cells never differ by more than one step. Do it after the openings are cut.
 `paint.order(blocks, pack=None)` — sort blocks from light to dark.
@@ -110,7 +110,7 @@ paint.weather(b, "white_wool", pale)
 `roofs.gable(b, x0, z0, x1, z1, y, material, ridge='x', overhang=1, gable_fill=None)` — two slopes, ridge along `"x"` or `"z"`; `material` is a family name (`"spruce"`, `"deepslate_tile"`); odd spans end in a slab ridge; `gable_fill` fills the end triangles.
 `roofs.pitched(b, x0, z0, x1, z1, y, material, ridge='x', pitch='classic', overhang=1, trim=None, gable_fill=None, gable_frame=None)` — the gable to prefer. `pitch`: `"low"` (slabs, 1 in 2: alpine), `"classic"` (45°), `"steep"` (2 in 1: nordic), `"swept"` (flat eaves curving up to a steep ridge: storybook), `"gambrel"` (steep then flat: barns). `material`: a family, or a list from the eaves to the ridge. `trim`: a second family for the verges, their underside and the ridge. `gable_frame`: a wood family that timbers the filled gables.
 `roofs.irimoya(b, x0, z0, x1, z1, y, material, ridge='x', overhang=2, skirt=4, trim=None, gable_fill=None)` — Japanese hip-and-gable roof: a wide hipped skirt with lifted corners under a smaller gable.
-`roofs.dormer(b, x, y, z, facing, material, wall, glass='glass_pane', trim=None)` — a 3-wide gabled window on a slope falling towards `facing`; `(x, y, z)` = the middle of its front wall, raised to the slope if needed. Call it after the roof.
+`roofs.dormer(b, x, y, z, facing, material, wall, glass='glass_pane', trim=None)` — a 3-wide gabled window on a slope falling towards `facing`; `(x, y, z)` = the middle of its front wall, raised to the slope if needed. Call it after the roof. On a house up to 9 deep there is only room right above the wall: give the `z` of the wall itself.
 `roofs.hip(b, x0, z0, x1, z1, y, material, overhang=1)` — four slopes.
 `roofs.mansard(b, x0, z0, x1, z1, y, material, steep_height=3, top='hip')` — steep lower part, then `"hip"` or `"flat"`.
 `roofs.cone_roof(b, cx, cz, y, r, spec, overhang=1, tip=None, rise=1)` — round tower roof; `rise=2` or `3` makes a steep spire; `tip` is a block placed on top.
@@ -123,7 +123,7 @@ L, T, U and courtyard buildings with roofs that meet: see the [wings](recipes/wi
 
 `plans.Plan(*rects)` — union of rectangles `(x0, z0, x1, z1)`, 5 or more wide. `.grown(north=0, south=0, west=0, east=0)`: outer sides moved out (a jetty); `.cells`, `.ring` (frame), `.inner` (wall behind it), `.room`.
 `plans.base(b, plan, y0, y1, spec)` — solid foundation, its top layer `y1` carries the walls.
-`plans.storey(b, plan, y0, y1, frame, infill, step=4)` — framed walls from `y0` to the beam at `y1`, emptied inside; `frame=None`: thick masonry. Returns the `Bay`s: `facing, x, z, width, y0, y1`, `.middle`, `.outside`.
+`plans.storey(b, plan, y0, y1, frame, infill, step=4)` — framed walls from `y0` to the beam at `y1`, emptied inside; `step={"south": 5}`: posts further apart on one side, so that an odd number of bays leaves the middle to the door; `frame=None`: thick masonry. Returns the `Bay`s: `facing, x, z, width, y0, y1`, `.middle`, `.outside`.
 `plans.window(b, bay, y, width=0, height=2, wood='spruce', shutters=False, flowers=False, glass='glass_pane')` — as wide as fits; `False` if the bay is too small.
 `plans.door(b, bay, wood='dark_oak', step='stone_brick', light=True)` — returns the `(x, z)` in front of it, for the path.
 `plans.floor(b, plan, y, spec)` — floorboards inside the walls.
@@ -134,7 +134,7 @@ L, T, U and courtyard buildings with roofs that meet: see the [wings](recipes/wi
 
 `elements.column(b, x, y, z, height, spec, base=None, capital=None)`
 `elements.beam(b, p0, p1, wood)` — axis-aligned log beam with the right `axis`; `wood`: `"oak"`, `"stripped_spruce"`...
-`elements.window(b, x, y, z, facing, width=1, height=2, glass='glass_pane', sill=None, shutters=None, lintel=None, recess=1)` — opening in an existing wall; the pane is recessed only as deep as the wall is thick; `sill` and `shutters` accept a family name (`"spruce"`).
+`elements.window(b, x, y, z, facing, width=1, height=2, glass='glass_pane', sill=None, shutters=None, lintel=None, recess=1)` — opening in an existing wall; the pane is recessed only as deep as the wall is thick; on a wall two blocks thick keep `recess=1`, or cut the block behind yourself; `sill` and `shutters` accept a family name (`"spruce"`).
 `elements.flower_box(b, x, y, z, facing, width=1, wood='spruce', flowers=('poppy', 'dandelion', 'azure_bluet', 'oxeye_daisy'))` — potted flowers on a ledge outside a window: same position, facing and width as `window`; replaces its sill.
 `elements.door(b, x, y, z, facing, wood='oak', hinge='left', step=None, frame=None)` — two-block door in the wall cell; `step="spruce"` puts a stair outside at `y - 1` when the floor is above the ground (always pass it when the floor is raised); `frame="spruce"` adds log posts on both sides and a lintel.
 `elements.timber_frame(b, x0, z0, x1, z1, y0, y1, frame, infill, step=4)` — `frame`: `"spruce"` or `"stripped_spruce"`; the four walls of one storey as a closed timber frame: log posts at the corners and every `step` blocks over the full height, log beams at `y0` and `y1`, `infill` (planks, a `Material`, plaster) in the panels. Stack storeys by sharing the beam row (`y1` of one = `y0` of the next). Put windows in the middle of the panels.
@@ -145,13 +145,13 @@ L, T, U and courtyard buildings with roofs that meet: see the [wings](recipes/wi
 `elements.battlements_ring(b, cx, cz, y, r, spec, merlon=1, gap=1)` — crenellations on a round tower.
 `elements.machicolation(b, x0, z0, x1, z1, y, spec, corbel='stone_brick', spacing=2, battlement=True)` — corbelled head of a square tower: a parapet one block out on upside-down stairs with shadow gaps. `y` = first layer above the wall; it uses `y .. y + 2`, merlons at `y + 3`. With `battlement=False` put a `spire` at `y + 3`.
 `elements.machicolation_ring(b, cx, cz, r, y, spec, corbel='stone_brick', spacing=2, battlement=True)` — the same on a round tower of radius `r`.
-`elements.spiral_stairs(b, cx, cz, y0, y1, r, material, core=None, clockwise=True, arrive=None, landings=())` — one step per layer around a centre column (integer centre only); put it in a hollow tower of radius `r + 1` so steps rest on the wall. `arrive="north"`: the last step ends on that side, at the upper door; `landings`: the floor layers in between that also open on that side.
+`elements.spiral_stairs(b, cx, cz, y0, y1, r, material, core=None, clockwise=True, arrive=None, landings=())` — one step per layer around a centre column (integer centre only); put it in a hollow tower of radius `r + 1` so steps rest on the wall. `arrive="north"`: the last step ends on that side, at the upper door; `landings`: the floor layers in between that also open on that side. It does not cut the floors it goes through: clear the ring `r` in each. With `r=2` a gap stays around the core: prefer `r=1`, or a core of 3x3.
 
 ## Interiors (`from mcbuild import interiors`)
 
 Call these last, once walls, floors, ceilings, doors and windows are in place.
 
-`interiors.furnish(b, x0, z0, x1, z1, y, room='living', wood='spruce', accent='red', hearth='brick', keep=(), seed=0)` — furnish the room between the walls `x0..x1, z0..z1`, `y` = first air layer. `room`: `living, bedroom, kitchen, dining, tavern, library, workshop, storage`. Doors, stairs and windows stay usable and the whole floor stays walkable. `hearth`: stone family of the fireplace, or `None`. Split a big space into zones with one call each.
+`interiors.furnish(b, x0, z0, x1, z1, y, room='living', wood='spruce', accent='red', hearth='brick', keep=(), seed=0)` — furnish the room between the walls `x0..x1, z0..z1`, `y` = first air layer. `room`: `living, bedroom, kitchen, dining, tavern, library, workshop, storage, bathroom`. Doors, stairs and windows stay usable and the whole floor stays walkable. `hearth`: stone family of the fireplace, or `None`. Split a big space (over about 60 cells) into zones with one call each, and look at it with `render.floors`: a room full of stairs and posts may stay half empty.
 `interiors.staircase(b, x, y, z, facing, rise, wood='spruce', railing=True)` — a straight flight climbing towards `facing`, `rise` steps, the last one level with the upper floor (floor blocks at `y + rise - 1`); opens and rails the floor above. Returns the cells to pass as `keep=` to `furnish` on both floors.
 
 ```python
@@ -176,7 +176,7 @@ How to use it all: [nature.md](nature.md).
 `nature.fallen_log(b, x, y, z, kind='oak', length=None, facing='east', seed=0, with_stump=True)` — stump and mossy trunk.
 `nature.stump(b, x, y, z, kind='oak', height=1, seed=0)`
 `nature.boulders(b, x, z, ground, size=2.0, n=3, seed=0, palette=None)` — a group of rocks set in the ground, with pebbles and ferns.
-`nature.trail(b, points_xz, ground, width=3, mix=('dirt_path', 'dirt_path', 'coarse_dirt', 'rooted_dirt'), stones='gravel', edge=True, seed=0)` — a curved, worn path; `mix` from the middle to the rim. Prefer it to `path`.
+`nature.trail(b, points_xz, ground, width=3, mix=('dirt_path', 'dirt_path', 'coarse_dirt', 'rooted_dirt'), stones='gravel', edge=True, seed=0)` — a curved, worn path; `mix` from the middle to the rim. Prefer it to `path`. On a slope steeper than a block every 2, add the steps yourself: a stair in each cell where the trail climbs.
 `nature.overgrow(b, box=None, amount=0.35, seed=0)` — vines, leaves and moss on the outside of built walls. `box=((x0, y0, z0), (x1, y1, z1))`.
 `nature.bush(b, x, y, z, size=1, seed=0, kind='oak', shade=True)` — kind: any leaves; darker ones below unless `shade=False`.
 `nature.canopy(b, cx, cy, cz, r, kind='oak', seed=0, flat=0.7)` — a noisy leaf crown centred on a point (for big custom trees); grows only into air.
@@ -215,7 +215,7 @@ How to use it all: [nature.md](nature.md).
 
 `workflow.finish(build, base, views=('sw', 'ne'), scale=None, version=None, cut=None, pack=None, formats=None, area=None)` — `base` is a bare name (`"cabin"`: the shared folder, renders in its `previews/`) or a path. Finalize, save `<base>.schem`, `.litematic` and (≤ 48 per side) `.nbt`, render `<base>_<view>.png`, lint, print a summary; returns `{"files", "copies", "images", "issues", "notes", "size", "blocks", "needs"}` (`needs`: the minimum version, `None` for 1.20.1). `formats`, `version` and `pack` default to what `setup` remembers; with a bare name, the schematic is also copied into the game folder it knows. `cut="y:12"` keeps layers up to 12 above the bottom (also `x:` and `z:`).
 `workflow.shared_folder()` — the folder that collects every build: `~/Gablecraft`, or `GABLECRAFT_DIR` if set.
-`lint.lint(build, pack=None)` — list of `Issue(kind, message, where)`; kinds `flat_wall`, `flat_roof`, `floating`, `unknown_block`, `log_infill` (a panel of horizontal bark logs), `door_step` (a door a block above the ground: add a stair), `door_blocked`, `unreachable` (a door nobody can walk to from outside: missing stairs or landing, furniture in the way), `would_drop` (a lantern that hangs from nothing, sand over a void...), `would_flow`, `would_melt`, `dark` (indoor floor without light), `contrast` (a roof that melts into the walls). `lint.BUGS`: the kinds that are bugs, not advice. Blocks newer than the bundled pack (e.g. poplar, 26.x) count as unknown unless `pack=` is the user's pack or client jar; `finish(pack=...)` passes it on.
+`lint(build, pack=None)` (`from mcbuild import lint`) — list of `Issue(kind, message, where)`; kinds `flat_wall`, `flat_roof`, `floating`, `unknown_block`, `log_infill` (a panel of horizontal bark logs), `door_step` (a door a block above the ground: add a stair), `door_blocked`, `unreachable` (a door nobody can walk to from the edge of the plot: a closed courtyard, missing stairs or landing, furniture in the way), `would_drop` (a lantern that hangs from nothing, sand over a void...), `would_flow`, `would_melt`, `blind_window` (glass in front of a wall nobody cut), `dark` (indoor floor without light), `contrast` (a roof that melts into the walls). `lint.BUGS`: the kinds that are bugs, not advice. Blocks newer than the bundled pack (e.g. poplar, 26.x) count as unknown unless `pack=` is the user's pack or client jar; `finish(pack=...)` passes it on.
 `study.study(build)` — measures a build as a viewer sees it: facade relief, share of small detail, glass, materials of walls and roof, furnishings per 100 floor cells, lights. Use it on your build, or on a schematic whose style the user wants you to match.
 `study.section(build, axis, at)` — one slice as text (plane `x = at` or `z = at`), to read how a wall, an eave or a roof is made.
 `study.report(m)` — the same as readable lines (also `python scripts/mcbuild study file`).
@@ -265,7 +265,7 @@ Command line: `mcbuild live open FILE [--copy-to FOLDER]`, `status [--all] [--ke
 ## Rendering and files
 
 `render.render(build, path, view='sw', scale=8, pack=None, cut=None, background=(0, 0, 0, 0), chain=None)` — one PNG. Views: `sw, se, ne, nw` (3/4), `south, east, north, west`, `top`.
-`render.floors(build, path, levels, area=None, pack=None, cell=0)` — look inside: one picture per storey with its ceiling off; `levels`: the y of each floor; `area=(x0, z0, x1, z1)`: the building without its garden. **Use it to check every furnished build.**
+`render.floors(build, path, levels, area=None, pack=None, cell=0)` — look inside: one picture per storey with its ceiling off; `cell`: width of one picture in pixels (900 to check furniture); `levels`: the y of each floor; `area=(x0, z0, x1, z1)`: the building without its garden. **Use it to check every furnished build.**
 `render.crop(build, area)` — that part alone, to render a close-up (`finish(..., area=...)` adds one).
 `render.render_set(build, out_dir, views=('sw', 'ne'), scale=8, pack=None, cut=None)`
 `render.sheet(builds, path, columns=4, cell=420, view='sw', pack=None, cut=None, background=(232, 236, 240, 255))` — several builds side by side in one picture.
