@@ -7,6 +7,10 @@ This product includes Gablecraft, created by Ayoubela2307.
 If you share Gablecraft, or anything that contains or is derived from its code or documentation, keep this
 notice and the license, and say what you changed (Apache License 2.0, section 4).
 
+You may not sell Gablecraft, nor a product or service whose value comes substantially from it (Commons Clause, at the
+top of the LICENSE file). Schematics, pictures and worlds made with Gablecraft are not the Software: they belong to whoever
+made them, who may do what they want with them.
+
 The textures in textures/default are not covered by this license: Pixel Perfection Fidelity by SourAlien,
 based on Pixel Perfection by XSSheep, CC BY-SA 4.0. See textures/default/ATTRIBUTION.md.
 

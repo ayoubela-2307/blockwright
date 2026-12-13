@@ -169,8 +169,8 @@ Once called Blockwright, like some thirty other projects. Three of them gave goo
 
 ## Licences
 
-- **Code and documentation:** © 2026 Ayoubela2307, under the [Apache License 2.0](LICENSE). You may use, change and share them, also
-  commercially, **if you credit the author**: keep the [NOTICE](NOTICE) file and the license, and say what you changed. Versions up
+- **Code and documentation:** © 2026 Ayoubela2307, under the [Apache License 2.0 with the Commons Clause](LICENSE). You may use,
+  change and share them for free **if you credit the author**, but **not sell them**, nor a product or service built mostly on them: keep the [NOTICE](NOTICE) file and the license, and say what you changed. Versions up
   to 0.8.1 were under MIT.
 - **What you build with it is yours:** schematics and pictures you make need no credit.
 - **Textures:** Pixel Perfection Fidelity by SourAlien, based on Pixel Perfection by XSSheep,
