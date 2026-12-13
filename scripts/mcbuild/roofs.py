@@ -302,6 +302,29 @@ def pitched(b: Build, x0, z0, x1, z1, y, material, ridge: str = "x", pitch: str 
         if gable_frame is not None:
             fill = _gable_timber(fill, gable_frame, ridge, c0, c1, y, sum(_rises(pitch, (c1 - c0 + 1) // 2)) // 2)
         count += _gable_ends(b, ridge, (a0, a1), c0, c1, y, fill)
+        count += _close(b, ridge, a0, a1, c0, c1, y, resolve(gable_fill))
+    return count
+
+
+def _close(b: Build, ridge, a0, a1, c0, c1, y, fill) -> int:
+    """No daylight between the walls and the roof: fill under the roof along the eaves, and make a raised
+    slab over a wall a double one."""
+    count = 0
+    rim = {(a, c) for a in range(a0, a1 + 1) for c in (c0, c1)} | {(a, c) for a in (a0, a1) for c in range(c0, c1 + 1)}
+    for a, c in sorted(rim):
+        x, z = (a, c) if ridge == "x" else (c, a)
+        top = next((yy for yy in range(y, y + 4) if b.get(x, yy, z) != AIR), None) if c in (c0, c1) else None
+        for yy in range(y, top if top is not None else y):
+            b.blocks[(x, yy, z)] = fill(x, yy, z)
+            count += 1
+        for yy in range(y, y + 256):
+            s = b.get(x, yy, z)
+            if s == AIR:
+                break
+            if "_slab[" in s:
+                if "type=top" in s:
+                    b.blocks[(x, yy, z)] = s.replace("type=top", "type=double")
+                break
     return count
 
 

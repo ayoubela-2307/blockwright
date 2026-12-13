@@ -192,5 +192,28 @@ class SmallThingsTests(unittest.TestCase):
         self.assertGreater(nature.rock(b, 10, 5, 10, 2, palette=["stone", "andesite"]), 0)
 
 
+class ClosedRoofTests(unittest.TestCase):
+    def test_no_slit_under_any_roof(self):
+        from mcbuild import roofs
+        for pitch in roofs.PITCHES:
+            for depth in (7, 8, 11, 12):
+                for ridge in ("x", "z"):
+                    b = Build("r")
+                    w, d = (12, depth) if ridge == "x" else (depth, 12)
+                    b.walls(0, 0, 0, w, 4, d, "calcite")
+                    roofs.pitched(b, 0, 0, w, d, 5, "dark_oak", ridge=ridge, pitch=pitch, gable_fill="calcite")
+                    open_ = []
+                    for x in range(w + 1):
+                        for z in range(d + 1):
+                            if x not in (0, w) and z not in (0, d):
+                                continue
+                            y = 5
+                            while b.get(x, y, z) == "minecraft:calcite":
+                                y += 1
+                            if b.get(x, y, z) == "minecraft:air" or "type=top" in b.get(x, y, z):
+                                open_.append((x, y, z))
+                    self.assertEqual(open_, [], (pitch, depth, ridge))
+
+
 if __name__ == "__main__":
     unittest.main()
