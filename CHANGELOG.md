@@ -2,12 +2,18 @@
 
 ## Unreleased
 
-- **The gallery is being built again** by Claudes that had never seen the project, each with version 0.8 of the skill and without the example of its own request: castle, fishermen's village, modern house, medieval house so far.
+- **The whole gallery is new:** the same seventeen requests, each given to a Claude that had never seen the project, with only the skill and without the example of its own request.
 - What they stumbled on:
   - lint `blind_window`: glass in front of a wall nobody cut; `unreachable` now starts from the edge of the plot, so a gate or a bridge that leads nowhere is found; a deck on the ground is no longer called a flat roof.
   - `interiors.furnish(..., "bathroom")`; `plans.storey(..., step={"south": 5})` for the posts of one side.
   - `study` leaves garden trees out; nothing grows at the foot of steps any more; big builds get bigger pictures.
   - `info` and the 3D editor forgot that a file written for a recent game uses recent names (`iron_chain`) when they gave its minimum version.
+  - About a hundred small blocks (flowers, copper lanterns, sugar cane, leaf litter...) were taken for full ones and stopped the light; the list now follows the game's own models.
+  - Roofs: no daylight under a `low`, `swept` or `gambrel` roof, nor where one wing's eaves pass in front of another's gable.
+  - `light.brighten` leaves no dark corner where a lamp does not fit: glow lichen on the floor.
+  - Plants and overgrowth stay out of caves, rooms and water; a bench on a slope has legs; the cut side of the ground is no flat wall.
+  - A plain list of blocks works wherever a palette does; lily pads, leaf litter and potted bamboo are drawn properly.
+  - Styles and recipes: plain plaster between timbers, pagodas, longhouses, desert terraces, chalets, Japanese houses, total height of a tower, what `span` counts.
   - `from mcbuild import lint` then `lint.lint(b)` or `lint.BUGS` works.
 
 ## 0.8.0 (2026-12-13)

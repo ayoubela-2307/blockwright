@@ -8,6 +8,7 @@ from typing import Dict, List, Optional, Tuple
 
 from .blockstate import AIR, normalize, parse_state
 from .build import Build
+from .connect import is_full
 from .physics import OPPOSITE, SIDES, full_faces, holds, name, passable
 
 Pos = Tuple[int, int, int]
@@ -216,9 +217,12 @@ def brighten(build: Build, lamp: str = "lantern", area=None, limit: int = 400) -
             at = next(filter(None, map(hang, order[:60])), None) if hangs else None
             at = at or next(filter(None, map(stand, sorted(order[:200], key=lambda p: -sum(
                 not passable(solid.get((p[0] + dx, p[1], p[2] + dz), AIR)) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))))), None)
-            if at is None:
-                tried.update(group)
-                continue
+            if at is None:                           # no room for a lamp: lichen on the floor glows and is walked over
+                at = next((p for p in order if solid.get(p, AIR) == AIR and is_full(solid.get((p[0], p[1] - 1, p[2]), AIR))), None)
+                if at is None:
+                    tried.update(group)
+                    continue
+                put(at, "glow_lichen[down=true]")
             added += 1
             _spread(solid, light, {at: level(solid[at])})
             if added >= limit:

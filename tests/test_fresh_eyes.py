@@ -236,5 +236,14 @@ class CrossingRoofsTests(unittest.TestCase):
             self.assertEqual([z for z in range(-1, 24) if b.get(-1, 12, z) == "minecraft:air"], [], pitch)
 
 
+class LastDarkCornerTests(unittest.TestCase):
+    def test_a_passage_too_low_for_a_lamp(self):
+        from mcbuild import light
+        b = Build("tunnel")
+        b.hollow(0, 0, 0, 14, 3, 2, "stone")
+        light.brighten(b)
+        self.assertEqual(light.dark(b), [])
+
+
 if __name__ == "__main__":
     unittest.main()
