@@ -167,6 +167,12 @@ Once called Blockwright, like some thirty other projects. Three of them gave goo
 [AIKUSAN/blockwright-mcp](https://github.com/AIKUSAN/blockwright-mcp) (comparing outlines with a picture) and
 [gildaltar/Blockwright](https://github.com/gildaltar/Blockwright) (notes on places).
 
+## Found a bug?
+
+When Claude meets a bug of the skill itself, it offers a report: it writes it without your names or files, shows it to you, and gives
+you a link to a form filled in with it (no account needed) and one to a GitHub issue. Nothing is sent unless you press *Submit*. You can
+also use [the form](https://tally.so/r/aOBRx2) or [open an issue](https://github.com/ayoubela-2307/gablecraft/issues/new) yourself.
+
 ## Licences
 
 - **Code and documentation:** © 2026 Ayoubela2307, under the [Apache License 2.0 with the Commons Clause](LICENSE). You may use,

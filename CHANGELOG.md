@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.4 (2026-12-15)
+
+- **Bug reports:** when Claude meets a bug of the skill itself, it offers a report. `mcbuild report` (or `report.report`) writes it
+  without names, home folders or e-mail addresses, saves it in `reports/` of the shared folder, and gives two links filled in with it:
+  [a form](https://tally.so/r/aOBRx2) that needs no account, and a GitHub issue. Nothing is sent until the user reads it and presses Submit.
+
 ## 0.8.3 (2026-12-15)
 
 - **Played in the game:** the gallery was walked through in Minecraft, and what a player found is now fixed for every build:

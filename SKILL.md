@@ -215,6 +215,7 @@ python "<skill dir>/scripts/mcbuild" compare build.litematic photo.jpg --view so
 python "<skill dir>/scripts/mcbuild" doc     roofs.dormer plans          # help of functions or modules
 python "<skill dir>/scripts/mcbuild" new     wings tavern.py              # a script from a recipe
 python "<skill dir>/scripts/mcbuild" setup   [--pack P] [--formats F] [--version V] [--game-folder D]
+python "<skill dir>/scripts/mcbuild" report  "title" --what "..." [--steps CODE] [--expected "..."]
 python "<skill dir>/scripts/mcbuild" live    open FILE | status | wait | done N "..." | say TEXT | save | undo | stop
 ```
 
@@ -251,4 +252,8 @@ Use `formats.load(path)` to open a user's existing file, change it with the tool
   See principles §9–11.
 - **Respect the asked material:** if the user names a main wood or stone, use it everywhere
   it fits; no default cobblestone mix on wooden builds.
+- **A bug of the skill itself** (a function that crashes or does the wrong thing, a lint that is wrong, something you had to work around by
+  hand): at the end, tell the user in one line and offer a report. Only with their yes, run `mcbuild report` with the shortest code that
+  shows it, show them the text, and give them the two links (a form that needs no account, and GitHub): they read it and send it themselves. Never send anything yourself, never put their
+  build, names or files in it, and never report a matter of taste.
 - Keep the build script in `~/Gablecraft/scripts/`, without talking about it: you need it for later changes.

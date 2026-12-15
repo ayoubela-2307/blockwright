@@ -188,6 +188,16 @@ def cmd_pack(args):
     print("default textures:", default_pack() or "bundled free pack")
 
 
+def cmd_report(args):
+    from mcbuild.report import report
+    r = report(args.title, args.what, args.steps or "", args.expected or "")
+    print(r["text"])
+    print("saved in", r["path"])
+    print("nothing was sent. To send it, open one of these links, read it and press Submit:")
+    print("  no account needed:", r["form"])
+    print("  with a GitHub account:", r["url"])
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="mcbuild", description="Inspect, convert and render "
                                 "Minecraft builds (.schem, .litematic, .nbt).")
@@ -256,6 +266,13 @@ def main(argv=None):
     v.add_argument("--outline", help="its corners in the picture: \"0.1,0.9 0.1,0.4 0.5,0.1 ...\"")
     v.add_argument("--mirror", action="store_true")
     v.set_defaults(func=cmd_compare)
+
+    rp = sub.add_parser("report", help="a bug report about the skill, for the user to read and send (sends nothing)")
+    rp.add_argument("title")
+    rp.add_argument("--what", required=True, help="what went wrong")
+    rp.add_argument("--steps", help="the shortest code that shows it")
+    rp.add_argument("--expected", help="what should have happened")
+    rp.set_defaults(func=cmd_report)
 
     d = sub.add_parser("doc", help="signature and help of toolkit functions, e.g. doc roofs.dormer nature (a whole module)")
     d.add_argument("names", nargs="+")

@@ -270,6 +270,16 @@ How and when: [survival.md](survival.md).
 
 Command line: `mcbuild live open FILE [--copy-to FOLDER]`, `status [--all] [--keep] [--json]`, `save [OUT]`, `undo`, `stop`.
 
+## Bug reports (`from mcbuild import report`)
+
+`report.report(title, what, steps='', expected='')` — a report on a bug of the skill itself, saved in `reports/` of the shared folder: `{"text", "form", "url", "path"}`; `form` opens a form filled in with it (no account needed), `url` a GitHub issue. Sends nothing; home folders and e-mail addresses are taken out.
+
+`report.form_link(text)` — the form link alone.
+
+`report.link(title, body)` — the GitHub link, cut to a length browsers accept.
+
+`report.skill_version()` — the version of the skill.
+
 ## Rendering and files
 
 `render.render(build, path, view='sw', scale=8, pack=None, cut=None, background=(0, 0, 0, 0), chain=None)` — one PNG. Views: `sw, se, ne, nw` (3/4), `south, east, north, west`, `top`.
