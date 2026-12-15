@@ -167,6 +167,12 @@ Once called Blockwright, like some thirty other projects. Three of them gave goo
 [AIKUSAN/blockwright-mcp](https://github.com/AIKUSAN/blockwright-mcp) (comparing outlines with a picture) and
 [gildaltar/Blockwright](https://github.com/gildaltar/Blockwright) (notes on places).
 
+## Share a recipe
+
+Built something no recipe covers, and liked it? Claude can turn it into a recipe for everyone: it writes it without your names or
+files, draws it, and gives you a link to a GitHub issue where you drop the two files (it needs a GitHub account). Each recipe is read
+and checked before it joins [the community recipes](references/recipes/community/), with your name if you want credit.
+
 ## Found a bug?
 
 When Claude meets a bug of the skill itself, it offers a report: it writes it without your names or files, shows it to you, and gives

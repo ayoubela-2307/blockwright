@@ -108,14 +108,21 @@ def cmd_new(args):
     import re
     here = os.path.dirname(os.path.abspath(__file__))
     folder = os.path.join(here, "..", "..", "references", "recipes")
-    path = os.path.join(folder, os.path.basename(args.recipe) + ".md")
-    if not os.path.isfile(path):
-        known = ", ".join(sorted(f[:-3] for f in os.listdir(folder) if f.endswith(".md")))
+    parts = [p for p in args.recipe.replace("\\", "/").split("/") if p not in ("", ".", "..")]
+    path = os.path.join(folder, *parts[-2:]) + ".md"
+    if not os.path.isfile(path) or os.path.basename(path) == "README.md":
+        community = os.path.join(folder, "community")
+        known = ", ".join(sorted(f[:-3] for f in os.listdir(folder) if f.endswith(".md")) +
+                          sorted("community/" + f[:-3] for f in os.listdir(community) if f.endswith(".md") and f != "README.md"))
         raise CliError(f"no recipe {args.recipe!r} (known: {known})")
     if os.path.exists(args.out):
         raise CliError(f"{args.out} exists already: choose another name")
     with open(path, encoding="utf-8") as f:
-        code = next(c for c in re.findall(r"```python\n(.*?)```", f.read(), re.S) if "def build(" in c)
+        code = next((c for c in re.findall(r"```python\n(.*?)```", f.read(), re.S) if "def build(" in c), "")
+    from mcbuild.recipes import check
+    problems = check(code)
+    if problems:                                   # never hand over code that could harm, even from the skill's folders
+        raise CliError(f"recipe {args.recipe!r} refused, it could be harmful or is incomplete: " + "; ".join(problems))
     name = os.path.splitext(os.path.basename(args.out))[0]
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8", newline="\n") as f:
@@ -198,6 +205,30 @@ def cmd_report(args):
     print("  with a GitHub account:", r["url"])
 
 
+def cmd_share(args):
+    from mcbuild.recipes import RecipeError, share
+    try:
+        r = share(args.script, args.name, args.notes, args.author)
+    except RecipeError as e:
+        raise CliError(str(e))
+    print("recipe:", r["path"])
+    print("picture:", r["picture"])
+    print("nothing was sent. To share it, open this link (a GitHub account is needed), tick the licence box, drag both files in, Submit:")
+    print(r["url"])
+
+
+def cmd_check_recipe(args):
+    from mcbuild.recipes import review
+    r = review(args.file)
+    for p in r["problems"]:
+        print("problem:", p)
+    for a in r["advice"]:
+        print("advice:", a)
+    if r["problems"]:
+        raise CliError(f"{len(r['problems'])} problem(s): do not add this recipe as it is")
+    print(f"no problem found: {r['blocks']} blocks, picture {r['picture']}. Read the code too before adding it.")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="mcbuild", description="Inspect, convert and render "
                                 "Minecraft builds (.schem, .litematic, .nbt).")
@@ -266,6 +297,17 @@ def main(argv=None):
     v.add_argument("--outline", help="its corners in the picture: \"0.1,0.9 0.1,0.4 0.5,0.1 ...\"")
     v.add_argument("--mirror", action="store_true")
     v.set_defaults(func=cmd_compare)
+
+    sh = sub.add_parser("share", help="a recipe from a build script, for the user to send (sends nothing)")
+    sh.add_argument("script", help="a script that defines build() and returns the Build")
+    sh.add_argument("--name", required=True, help="the name of the recipe, e.g. 'Water mill'")
+    sh.add_argument("--notes", required=True, help="markdown: one paragraph, then ## Steps, ## Variations, ## Common mistakes")
+    sh.add_argument("--author", help="the name to credit, only if the user wants it")
+    sh.set_defaults(func=cmd_share)
+
+    cr = sub.add_parser("check-recipe", help="for the maintainer: is a shared recipe safe, does it build, a picture of it")
+    cr.add_argument("file")
+    cr.set_defaults(func=cmd_check_recipe)
 
     rp = sub.add_parser("report", help="a bug report about the skill, for the user to read and send (sends nothing)")
     rp.add_argument("title")

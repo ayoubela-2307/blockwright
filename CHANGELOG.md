@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.5 (2026-12-15)
+
+- **Shared recipes:** when a user liked a build that no recipe covered, Claude offers to share it. `mcbuild share` turns the script into
+  a recipe (steps, code, variations, mistakes, a picture) without names, folders or e-mail addresses, builds it to be sure, and gives a
+  GitHub link where the user drops the files and accepts the licence. Recipes that pass review join `references/recipes/community/`;
+  `mcbuild new community/<name>` starts from one.
+- **No code that could harm:** `mcbuild check-recipe` (for the maintainer) and `recipes.check` refuse code that reaches files, the
+  network or other programs, and build recipes in a separate Python with a time limit; `new` refuses such a recipe. Claude must read
+  any Python it did not write and check it before running it.
+
 ## 0.8.4 (2026-12-15)
 
 - **Bug reports:** when Claude meets a bug of the skill itself, it offers a report. `mcbuild report` (or `report.report`) writes it

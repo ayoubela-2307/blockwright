@@ -280,6 +280,18 @@ Command line: `mcbuild live open FILE [--copy-to FOLDER]`, `status [--all] [--ke
 
 `report.skill_version()` — the version of the skill.
 
+## Shared recipes (`from mcbuild import recipes`)
+
+`recipes.share(script, name, notes, author=None)` — a recipe from a script that defines `build()`, for the user to send: `{"text", "path", "picture", "url"}`, in `shared/<name>/` of the shared folder. `notes`: markdown, one paragraph then `## Steps`, `## Variations`, `## Common mistakes`. Takes out `sys.path`, `finish` and the `__main__` block, home folders and e-mail addresses; `author` only if the user wants credit. Sends nothing.
+
+`recipes.review(path, timeout=180)` — for the maintainer: `{"problems", "blocks", "picture", "advice"}`; reads the code, builds it only if it looks safe, lints it, draws it next to the file.
+
+`recipes.check(code)` — what makes code unfit for a recipe, without running it (files, network, other programs, `finish`): `[]` when fine. A first filter, not a sandbox.
+
+`recipes.run(code, timeout=180)` — builds it in a separate Python, stopped after `timeout`; returns the Build.
+
+`recipes.code_of(markdown)` — the Python block of a recipe that defines `build()`.
+
 ## Rendering and files
 
 `render.render(build, path, view='sw', scale=8, pack=None, cut=None, background=(0, 0, 0, 0), chain=None)` — one PNG. Views: `sw, se, ne, nw` (3/4), `south, east, north, west`, `top`.

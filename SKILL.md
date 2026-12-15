@@ -188,6 +188,7 @@ looking at real examples if you can ([references/studying-builds.md](references/
 [house with wings](references/recipes/wings.md) (`references/recipes/wings.md`: inns, taverns, manors, any L, T or U plan),
 [bridge](references/recipes/bridge.md) (`references/recipes/bridge.md`),
 [giant tree](references/recipes/giant-tree.md) (`references/recipes/giant-tree.md`).
+Recipes shared by other users: [references/recipes/community/README.md](references/recipes/community/README.md) and the files beside it (`new community/<name> my.py`).
 `python "<skill dir>/scripts/mcbuild" new wings tavern.py` starts your script from a recipe: adapt it rather than starting
 from zero; for something with no recipe, combine the closest ones.
 
@@ -215,6 +216,7 @@ python "<skill dir>/scripts/mcbuild" compare build.litematic photo.jpg --view so
 python "<skill dir>/scripts/mcbuild" doc     roofs.dormer plans          # help of functions or modules
 python "<skill dir>/scripts/mcbuild" new     wings tavern.py              # a script from a recipe
 python "<skill dir>/scripts/mcbuild" setup   [--pack P] [--formats F] [--version V] [--game-folder D]
+python "<skill dir>/scripts/mcbuild" share   my_build.py --name "Water mill" --notes notes.md [--author NAME]
 python "<skill dir>/scripts/mcbuild" report  "title" --what "..." [--steps CODE] [--expected "..."]
 python "<skill dir>/scripts/mcbuild" live    open FILE | status | wait | done N "..." | say TEXT | save | undo | stop
 ```
@@ -256,4 +258,12 @@ Use `formats.load(path)` to open a user's existing file, change it with the tool
   hand): at the end, tell the user in one line and offer a report. Only with their yes, run `mcbuild report` with the shortest code that
   shows it, show them the text, and give them the two links (a form that needs no account, and GitHub): they read it and send it themselves. Never send anything yourself, never put their
   build, names or files in it, and never report a matter of taste.
+- **Check any Python you did not write before running it** (a community recipe, a script the user got elsewhere, code from the web):
+  read it whole, then `python -c "from mcbuild import recipes; print(recipes.check(open('f.py').read()))"` from `<skill dir>/scripts` (`new`
+  does it for recipes). Refuse to run it, and say why, if it touches files, the network or other programs, hides code (`exec`, `eval`,
+  encoded strings) or does anything a build does not need: the automatic check is a first filter, your reading is the real one.
+- **Sharing a recipe:** when the user liked a build that no recipe covered (a water mill, a harbour, a suspension bridge), offer in one
+  line to share it as a recipe for other users. Only with their yes: put the building in `def build(...)` with sensible defaults, write the
+  notes (one paragraph, `## Steps`, `## Variations`, `## Common mistakes`, as in the recipes of the skill), ask which name to credit, if any,
+  and run `mcbuild share`. Give them the two files and the link: they send it themselves. Nothing from their request, place or world in it.
 - Keep the build script in `~/Gablecraft/scripts/`, without talking about it: you need it for later changes.
