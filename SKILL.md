@@ -98,10 +98,9 @@ result = finish(b, "cabin")              # ~/Gablecraft/cabin.* + previews/ + li
 5. **Fix and re-run** at least once. Stop when the checklist passes, not when the script runs.
 6. **Hand over the schematic itself** (send the file if you can, and give its path), the renders,
    size, block count and the minimum Minecraft version. Never present the script as the result, and do not mention it unless asked.
-   If you know which mod they use, save and hand over only that format (`setup --formats litematic`);
-   otherwise say which file is for which mod (`.schem` for WorldEdit/FAWE `//schem load`, `.litematic` for Litematica,
-   `.nbt` for a structure block; `.nbt` is skipped above 48 blocks per side), and one or two
-   variations they could ask for. Show the floors if the build has interiors.
+   **The file you hand over is always the `.litematic`** (Litematica), for a new build and for an edit. Add another format only
+   for someone who asks for it or uses another tool: `.schem` for WorldEdit/FAWE (`//schem load`), `.nbt` for a structure
+   block (skipped above 48 blocks per side). Suggest one or two variations they could ask for. Show the floors if the build has interiors.
 
 ## Live 3D editor
 
@@ -223,6 +222,7 @@ Use `formats.load(path)` to open a user's existing file, change it with the tool
 
 ## Rules
 
+- **Always deliver a `.litematic`**, without being asked; other formats come in addition, never instead.
 - **Never hand over an unrendered build.** Always look at the images yourself first.
 - **Stone walls of any size are painted, not sprinkled:** shape first in placeholder blocks, then
   `paint.weather` with a light-to-dark palette that passes `paint.jumps`.

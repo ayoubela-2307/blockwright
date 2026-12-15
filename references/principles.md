@@ -152,6 +152,10 @@ elements.timber_frame(b, 0, 0, 12, 8, 5, 9, "dark_oak", infill, step=4)   # uppe
 
 ## 10. Doors, steps and walkways
 
+- **Outdoor stairs are straight flights with flat landings** (`elements.flight`), also round a hill: steps that follow a curve turn at every
+  block and their corners cut into each other. A landing is one block *below* the first stair above it, else people must jump.
+- **No pane against a door:** the pane stands in the middle of its block and the door on the edge, so there is a gap. When a window touches a door, make the **whole window**
+  of glass blocks, never panes and blocks mixed (`elements.door` does it; `elements.flush_doors` when windows come last); or put a post between.
 - A floor above the ground needs a **step in front of every door**: `elements.door(...,
   step="spruce")` (lint `door_step`; lint `door_blocked` when a block stands in the way).
 - Give doors a frame (`frame="dark_oak"`: posts and a lintel) so the wood around them is not

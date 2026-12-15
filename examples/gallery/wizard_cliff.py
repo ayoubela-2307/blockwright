@@ -109,41 +109,9 @@ def from_stack(x, z):
     return math.hypot(x - min(13, max(0, x)), z)
 
 
-def winding_stair():
-    """{cell: (y, facing)} of the stair cut in the rock, from the forecourt round the south and west of the stack."""
-    pts, n = [], 400
-    run = 17 + math.pi * 0.52 * 13
-    for i in range(n + 1):
-        s = i / n
-        r, along = 10.6 + 4.2 * s, s * run
-        if along < 17:
-            pts.append((17 - along, r))
-        else:
-            a = math.pi / 2 + (along - 17) / 13
-            pts.append((r * math.cos(a), r * math.sin(a)))
-    cells = []
-    for x, z in pts:
-        c = (round(x), round(z))
-        if not cells:
-            cells.append(c)
-        elif c != cells[-1]:
-            px, pz = cells[-1]
-            if c[0] != px and c[1] != pz:
-                cells.append((c[0], pz))
-            cells.append(c)
-    cells = list(dict.fromkeys(cells))
-    drop, out, y = TOP - 1, {}, TOP
-    flats = len(cells) - 1 - drop                                     # the cells left over are landings
-    rest = {round((k + 1) * len(cells) / (flats + 1)) for k in range(flats)} if flats > 0 else set()
-    for i, c in enumerate(cells):
-        flat = i == 0 or i in rest or y <= 1
-        if not flat:
-            y -= 1
-        out[c] = (y, None if flat else heading(c, cells[i - 1]))
-    return out
-
-
-STAIR = winding_stair()
+# the stair cut in the rock, from the forecourt round the south and west of the stack: straight flights, flat landings at the turns
+STAIR = elements.flight([(17, 11), (-9, 11), (-9, 6), (-15, 6), (-15, 1)], TOP, 1, width=2, side="left")
+FOOT = (-15, -1)
 
 
 def height(x, z):
@@ -173,7 +141,7 @@ def height(x, z):
             h = y if outer or gap == 0 else max(y, h)
         elif outer:
             h = max(min(h, y), y - 7 * (gap - 2.2) ** 1.1)
-    fx, fz = list(STAIR)[-1]
+    fx, fz = FOOT
     if fx - 22 < x < fx - 2 and -4 < z - fz < 7 and h < 9:                # deep water at the landing stage
         h = min(h, -3)
     return round(h)
@@ -529,18 +497,9 @@ def bridge(b, ground):
 
 def rock_stair(b):
     """Oak steps on their ledge, two wide, with a rail on the side of the void. Returns the foot."""
-    cells = list(STAIR)
     stone = Material([("stone_bricks", 2), ("cobblestone", 2), ("mossy_cobblestone", 1)], scale=2.5, seed=9)
-    steps, n = {}, 0
-    for c in cells:                                                       # the outer lane follows its neighbour
-        ox, oz = (-1 if c[0] < 0 else 0), (1 if c[1] > 0 else -1)
-        for o in (c, (c[0], c[1] + oz), (c[0] + ox, c[1])):
-            if o == c or o not in STAIR and from_stack(*o) > from_stack(*c):
-                steps.setdefault(o, STAIR[c]) if o != c else steps.update({c: STAIR[c]})
-    for (x, z), (y, up) in steps.items():
-        b.fill(x, y + 1, z, x, y + 3, z, "air")
-        b.set(x, y, z, f"spruce_stairs[facing={up},half=bottom]" if up else "spruce_planks")
-        b.fill(x, y - 2, z, x, y - 1, z, stone)
+    steps, n = STAIR, 0
+    elements.lay_flight(b, steps, "spruce", under=stone)
     rail = {}
     for (x, z), (y, up) in steps.items():
         for i, k in SIDES.values():
@@ -555,7 +514,7 @@ def rock_stair(b):
         if n % 8 == 3:
             b.set(x, y + 2, z, "dark_oak_fence")
             b.set(x, y + 3, z, "lantern[hanging=false]")
-    return cells[-1]
+    return FOOT
 
 
 def landing(b, ground, foot):

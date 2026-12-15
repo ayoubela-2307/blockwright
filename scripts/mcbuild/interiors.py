@@ -125,7 +125,7 @@ class _Room:
             face = block.replace("{in}", OPPOSITE[s])
             p = {(x, 0, z): face}
             if on and (x, z) not in self.window:
-                p[(x, 1, z)] = on
+                p[(x, 1, z)] = on.replace("{in}", OPPOSITE[s])
             return p
         return self.try_walls(1, make, salt)
 

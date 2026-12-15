@@ -4,7 +4,7 @@ Wall convention: elements on a wall take the wall cell (x, y, z) and `facing`, t
 direction the outside of the wall faces (north, south, east or west).
 Every function overwrites what is in its way and returns how many cells it set.
 """
-from typing import Tuple
+from typing import Dict, Optional, Tuple
 
 from .blockstate import parse_state, format_state
 from .build import Build
@@ -141,6 +141,114 @@ def flower_box(b: Build, x, y, z, facing: str, width: int = 1, wood: str = "spru
     return 2 * width
 
 
+def _full_glass(state: str):
+    """The whole block that replaces a pane ("glass_pane" -> "minecraft:glass"), None for anything else."""
+    bid = state.partition("[")[0]
+    return bid[:-5] if bid.endswith("glass_pane") else None
+
+
+def flight(points, top: int, foot: int, width: int = 2, side: str = "left") -> Dict[Tuple[int, int], Tuple[int, Optional[str]]]:
+    """Plan of an outdoor stair that can be climbed without jumping: {(x, z): (y, facing or None for flat)}.
+    points: its corners from the top, one straight leg along x or z between two; top: y of the ground block it starts from
+    (its surface is level with the first step); foot: y of the ground block it ends on. Straight flights, a flat landing at
+    each turn, spare length spread as flat rows. width: extra lanes lie on `side` ("left" or "right" of who goes down).
+    Build it with lay_flight. Follow a curve with short legs, never with steps that turn at every block."""
+    if side not in ("left", "right") or width < 1 or len(points) < 2 or top < foot:
+        raise ValueError("flight needs two points or more, top >= foot, width >= 1 and side left or right")
+    turn = 1 if side == "right" else -1
+    legs = []
+    for (ax, az), (bx, bz) in zip(points, points[1:]):
+        if (ax != bx) == (az != bz):
+            raise ValueError(f"the leg {(ax, az)} -> {(bx, bz)} must follow x or z")
+        n = abs(bx - ax) + abs(bz - az)
+        d = ((bx > ax) - (bx < ax), (bz > az) - (bz < az))
+        legs.append((ax, az, d, (-d[1] * turn, d[0] * turn), n))
+    rows, lanes = [], range(width)                       # (cells, facing up or None)
+    for k, (ax, az, d, o, n) in enumerate(legs):
+        if k == 0:
+            rows.append(([(ax + o[0] * i, az + o[1] * i) for i in lanes], None, True))
+        corner = k + 1 < len(legs) and legs[k + 1][2] != d
+        if corner:
+            d2, o2 = legs[k + 1][2], legs[k + 1][3]
+            x, z = points[k + 1]
+            square = {(x + o[0] * i + o2[0] * j, z + o[1] * i + o2[1] * j) for i in lanes for j in lanes}
+        else:
+            square = set()
+        before = {c for r in rows for c in r[0]}
+        up = next(f for f, v in DIRS.items() if v == (-d[0], -d[1]))
+        for i in range(1, n + 1):
+            row = [(ax + d[0] * i + o[0] * j, az + d[1] * i + o[1] * j) for j in lanes]
+            if not any(c in square or c in before for c in row):
+                rows.append((row, up, False))
+        if square:
+            rows.append((sorted(square), None, True))
+    free = [i for i, r in enumerate(rows) if not r[2]]
+    need = top - foot
+    if len(free) < need:
+        raise ValueError(f"the flight goes down {need} blocks but has room for {len(free)} steps: make its legs longer")
+    spare = len(free) - need
+    flat = {free[min(len(free) - 1, (2 * i + 1) * len(free) // (2 * spare))] for i in range(spare)} if spare else set()
+    out, y = {}, top
+    for i, (cells, up, landing) in enumerate(rows):
+        step = not landing and i not in flat
+        for c in cells:
+            out[c] = (y, up if step else None)
+        if step:
+            y -= 1
+    return out
+
+
+def lay_flight(b: Build, plan, spec, landing=None, under=None, deep: int = 2, headroom: int = 3) -> int:
+    """Lay a flight(): stairs of family `spec`, flat rows in `landing` (default: the block of the family), `deep` blocks of
+    `under` (default: the same as landing) below each, and `headroom` blocks of air above."""
+    f = family(spec)
+    flat = landing or f.get("block")
+    for (x, z), (y, up) in plan.items():
+        if deep > 0:
+            b.fill(x, y - deep, z, x, y - 1, z, under or flat)
+        b.set(x, y, z, f"{f.get('stairs')}[facing={up},half=bottom,shape=straight]" if up else flat)
+    for (x, z), (y, up) in plan.items():
+        b.fill(x, y + 1, z, x, y + headroom, z, "air")
+    return len(plan)
+
+
+def _door_window(blocks, x, y, z, ax, az) -> list:
+    """Every glass cell, pane or block, of the windows that touch the door whose lower half is at (x, y, z); (ax, az) runs
+    along its wall."""
+    todo = [(x + ax * s, y + h, z + az * s) for s in (-1, 1) for h in (0, 1)] + [(x, y + 2, z)]
+    seen = set()
+    while todo:
+        c = todo.pop()
+        bid = blocks.get(c, "").partition("[")[0]
+        if c in seen or not bid.endswith(("glass_pane", ":glass", "_glass")):
+            continue
+        seen.add(c)
+        todo += [(c[0] + i, c[1] + j, c[2] + k) for i, j, k in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+    return sorted(seen)
+
+
+def _flush(b: Build, x, y, z, ax, az) -> int:
+    count = 0
+    for c in _door_window(b.blocks, x, y, z, ax, az):
+        whole = _full_glass(b.get(*c))
+        if whole:
+            b.set(*c, whole)
+            count += 1
+    return count
+
+
+def flush_doors(b: Build) -> int:
+    """Whole glass in every window that touches a door: a pane stands in the middle of its block and a door on the edge, which
+    leaves a gap, and panes mixed with blocks in one window look patched. door() does it for the glass already there; call this
+    at the end when windows come after the doors."""
+    count = 0
+    for (x, y, z), s in list(b.blocks.items()):
+        if "_door[" in s and "half=lower" in s:
+            ax, az = _along("north" if "facing=north" in s or "facing=south" in s else "east")
+            count += _flush(b, x, y, z, ax, az)
+    return count
+
+
 def door(b: Build, x, y, z, facing: str, wood: str = "oak", hinge: str = "left",
          step=None, frame=None) -> int:
     """Two-block door in the wall cell (x, y, z); `facing` is the wall's outside.
@@ -151,9 +259,10 @@ def door(b: Build, x, y, z, facing: str, wood: str = "oak", hinge: str = "left",
     d = family(wood).get("door")
     inward = OPPOSITE[facing]
     count = 0
+    ax, az = _along(facing)
+    _flush(b, x, y, z, ax, az)
     if frame is not None:
         log = _log(frame)
-        ax, az = _along(facing)
         for side in (-1, 1):
             b.fill(x + ax * side, y, z + az * side, x + ax * side, y + 2, z + az * side, f"{log}[axis=y]")
             count += 3

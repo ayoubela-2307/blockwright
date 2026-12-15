@@ -62,6 +62,9 @@ in view at once, dense behind the building, open in front.
   flower per patch. Call it last, with a density of 0.1 to 0.2 around a house.
 - **Rocks** (`nature.boulders`): a big one half buried, smaller ones beside it, pebbles and ferns. Broken faces, moss on top. Same
   stone everywhere in a scene. They belong to slopes, river banks and bends of a path.
+- **Waterfalls** (`nature.cascade`): never a sheet of water out of a flat wall, and never a block of rock put there to carry it. The mountain comes
+  first: two or three cliffs of uneven height with ledges between them, under a higher crest; the stream springs in a cleft, runs on the ledges,
+  falls on the cliffs, and lands among boulders.
 - **Ponds** (`nature.pond`): irregular bank of soil and a little sand, reeds in clumps on one side, lily pads in one corner,
   weeds below. No ring of sand all around. A willow, a bench or a jetty gives it a reason.
 - **Bushes** (`nature.bush`): two or three lobes, darker leaves below. At corners, beside doors, along fences.

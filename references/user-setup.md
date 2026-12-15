@@ -16,7 +16,7 @@ what they asked for.
 | Setting | Meaning |
 |---|---|
 | `--pack` | Textures of every render, lint, palette check and of the 3D page |
-| `--formats` | The only files `finish` writes: `litematic` for Litematica, `schem` for WorldEdit, `nbt` for structure blocks |
+| `--formats` | The only files `finish` writes; keep `litematic` in the list, it is always delivered (Litematica). Add `schem` for WorldEdit, `nbt` for structure blocks |
 | `--version` | The Minecraft version they play: files are written for it |
 | `--game-folder` | Each finished or saved schematic is copied there |
 

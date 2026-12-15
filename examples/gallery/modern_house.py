@@ -437,6 +437,7 @@ def make_modern_house():
     planting(b, ground)
     physics.mend(b)
     light.brighten(b)
+    elements.flush_doors(b)                                  # a window with a door is all in glass blocks
     return b
 
 

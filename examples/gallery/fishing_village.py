@@ -846,6 +846,7 @@ def make_fishing_village():
     green(b, ground)
     physics.mend(b)                                       # nothing that the game would drop
     light.brighten(b)                                     # no dark corner for monsters
+    elements.flush_doors(b)                                  # a window with a door is all in glass blocks
     return b
 
 

@@ -255,5 +255,90 @@ class DoorStepTests(unittest.TestCase):
         self.assertIn("door_step", kinds(b))
 
 
+class BrokenStateTests(unittest.TestCase):
+    def test_every_room_is_furnished_with_whole_states(self):
+        from mcbuild import interiors
+        for room in interiors.ROOMS:
+            for seed in range(4):
+                b = Build(room)
+                b.hollow(0, 0, 0, 10, 5, 10, "oak_planks")
+                interiors.furnish(b, 1, 1, 9, 9, 1, room, seed=seed)
+                self.assertEqual([s for _, s in b if "{" in s], [], room)
+
+    def test_the_lint_sees_a_broken_state(self):
+        b = Build("b")
+        b.set(0, 0, 0, "barrel[facing={in}]")
+        self.assertIn("unknown_block", kinds(b))
+
+
+class PlayedInGameTests(unittest.TestCase):
+    """What a player found by walking through the gallery."""
+    CORNERS = [(0, 0), (-12, 0), (-12, -6), (-18, -6), (-18, -14)]
+
+    def test_no_gap_beside_a_door(self):
+        b = plot()
+        b.fill(10, 6, 10, 14, 9, 10, "glass_pane")
+        elements.door(b, 12, 6, 10, "south")
+        self.assertNotIn("door_gap", kinds(b))
+        self.assertEqual(b.get(11, 6, 10), "minecraft:glass")
+        b.set(13, 6, 10, "gray_stained_glass_pane")
+        self.assertIn("door_gap", kinds(b))
+        self.assertEqual(elements.flush_doors(b), 1)
+        self.assertEqual(b.get(13, 6, 10), "minecraft:gray_stained_glass")
+
+    def test_the_whole_window_of_a_door_is_in_blocks(self):
+        b = plot()
+        b.fill(8, 6, 10, 18, 9, 10, "glass_pane")
+        b.fill(16, 6, 10, 16, 9, 10, "stone")                   # a post: the window beyond it is another one
+        elements.door(b, 12, 6, 10, "south")
+        self.assertEqual([p for p, s in b if "glass_pane" in s and p[0] < 16], [])
+        self.assertIn("glass_pane", b.get(17, 7, 10))
+        b.set(8, 9, 10, "glass_pane")                           # far from the door, in the same window
+        self.assertIn("door_gap", kinds(b))
+
+    def test_a_flight_is_climbed_without_a_jump(self):
+        for side in ("left", "right"):
+            plan = elements.flight(self.CORNERS, 30, 8, side=side)
+            low, high = {}, {}                                  # surface where one arrives, and where one leaves upwards
+            for c, (y, up) in plan.items():
+                high[c], low[c] = y + 1, y + (0.5 if up else 1)
+            self.assertEqual(sum(1 for c, (y, up) in plan.items() if up) // 2, 22)
+            for (x, z), (y, up) in plan.items():
+                if up:
+                    dx, dz = elements.DIRS[up]
+                    ahead, behind = (x + dx, z + dz), (x - dx, z - dz)
+                    self.assertLessEqual(abs(low.get(ahead, high[(x, z)]) - high[(x, z)]), 0.5)
+                    if behind in plan:
+                        self.assertEqual(low[(x, z)] - high[behind], 0.5)
+            b = Build("f")
+            b.fill(-24, 0, -20, 6, 2, 6, "stone")
+            elements.lay_flight(b, plan, "spruce", under="stone")
+            self.assertFalse({"bad_steps", "zigzag_steps"} & set(kinds(b)))
+
+    def test_a_flight_too_short_is_refused(self):
+        with self.assertRaises(ValueError):
+            elements.flight([(0, 0), (5, 0)], 30, 0)
+
+    def test_the_lint_sees_a_landing_one_block_too_high(self):
+        b = Build("s")
+        for i in range(4):
+            b.fill(i, 0, 0, i, i, 1, "stone")
+            b.fill(i, i, 0, i, i, 1, "oak_stairs[facing=east,half=bottom]")
+        self.assertNotIn("bad_steps", kinds(b))
+        b.fill(-1, 0, 0, -1, 0, 1, "stone")
+        self.assertIn("bad_steps", kinds(b))
+
+    def test_a_cascade_stays_between_its_banks(self):
+        from mcbuild import nature
+        b = Build("c")
+        ground = nature.terrain(b, 0, 0, 24, 30, -3, 0, heightmap=lambda x, z: 24 if z < 8 else 12 if z < 16 else 2)
+        wet = nature.cascade(b, ground, [(12, 2), (12, 24)], seed=2)
+        self.assertTrue(wet)
+        for x, y, z in [p for p, s in b.blocks.items() if s == "minecraft:water"]:
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                if (x + dx, z + dz) in ground:
+                    self.assertNotEqual(b.get(x + dx, y, z + dz), "minecraft:air", (x, y, z))
+
+
 if __name__ == "__main__":
     unittest.main()

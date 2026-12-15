@@ -7,7 +7,7 @@ For "viking", "nordic", "Scandinavian", "longhouse", "stave church", "taiga" req
 - **Foundation:** low rough stone: cobblestone, stone, mossy patches.
 - **Walls:** spruce planks between log posts; hardly any plaster.
 - **Frame:** stripped spruce logs against bark logs: light on dark.
-- **Roof:** spruce or dark oak, huge; turf (moss and grass) or deepslate on richer halls.
+- **Roof:** spruce or dark oak, huge; deepslate on richer halls. No turf in full blocks: beside grass it reads as a terrain bug, not as a roof.
 - **Accent:** shields (banners), campfires, iron chains and lanterns, hay, bone, red wool.
 
 ```python
@@ -28,7 +28,7 @@ def palette():
 
 ## Shapes and roofs
 
-- **Longhouse with bowed walls, raised ridge, horned gables, turf-roofed byre, longship at its jetty:** read `examples/gallery/nordic_longhouse.py`.
+- **Longhouse with bowed walls, raised ridge, horned gables, lower byre, longship at its jetty:** read `examples/gallery/nordic_longhouse.py`.
 
 - One long room, two or three times longer than wide, with the door in a gable end or a porch.
 - **The roof is the building:** `pitch="steep"` or `"swept"`, starting 3 blocks above the ground and taking two thirds of the height.

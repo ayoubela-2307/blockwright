@@ -137,6 +137,12 @@ L, T, U and courtyard buildings with roofs that meet: see the [wings](recipes/wi
 `elements.window(b, x, y, z, facing, width=1, height=2, glass='glass_pane', sill=None, shutters=None, lintel=None, recess=1)` — opening in an existing wall; the pane is recessed only as deep as the wall is thick; on a wall two blocks thick keep `recess=1`, or cut the block behind yourself; `sill` and `shutters` accept a family name (`"spruce"`).
 `elements.flower_box(b, x, y, z, facing, width=1, wood='spruce', flowers=('poppy', 'dandelion', 'azure_bluet', 'oxeye_daisy'))` — potted flowers on a ledge outside a window: same position, facing and width as `window`; replaces its sill.
 `elements.door(b, x, y, z, facing, wood='oak', hinge='left', step=None, frame=None)` — two-block door in the wall cell; `step="spruce"` puts a stair outside at `y - 1` when the floor is above the ground (always pass it when the floor is raised); `frame="spruce"` adds log posts on both sides and a lintel.
+
+`elements.flush_doors(b)` — whole glass in every window that touches a door (panes leave a gap, and a window half panes, half blocks looks patched); `door` does it for glass already there, call this when windows come after the doors.
+
+`elements.flight(points, top, foot, width=2, side='left')` — plan of an outdoor stair `{(x, z): (y, facing)}` along straight legs, with flat landings at the turns; `top` and `foot` are the y of the ground blocks at both ends. Use the plan in the heightmap too, so that the ledge follows it.
+
+`elements.lay_flight(b, plan, spec, landing=None, under=None, deep=2, headroom=3)` — builds it.
 `elements.timber_frame(b, x0, z0, x1, z1, y0, y1, frame, infill, step=4)` — `frame`: `"spruce"` or `"stripped_spruce"`; the four walls of one storey as a closed timber frame: log posts at the corners and every `step` blocks over the full height, log beams at `y0` and `y1`, `infill` (planks, a `Material`, plaster) in the panels. Stack storeys by sharing the beam row (`y1` of one = `y0` of the next). Put windows in the middle of the panels.
 `elements.balcony(b, x, y, z, facing, width, depth, floor, railing)`
 `elements.chimney(b, x, z, y0=None, y1=None, spec='bricks', cap='auto', smoke=False)` — comes out of the roof at `(x, z)` (build the roof first) and ends just above the ridge; give `y0`, `y1` only for another height. `smoke=True` ends it with a smoking campfire hidden by trapdoors; otherwise a wall tops it.
@@ -183,6 +189,8 @@ How to use it all: [nature.md](nature.md).
 `nature.rock(b, cx, cy, cz, size, seed=0, palette=None)`
 `nature.terrain(b, x0, z0, x1, z1, base_y, amplitude, scale=24.0, seed=0, surface='grass_block', under='dirt', depth=3, fill='stone', heightmap=None)` — returns `ground`, a dict `{(x, z): surface_y}` that `path`, `pond` and `place_along` use.
 `nature.crag(cx, cz, r, height, reach=14.0, ledges=3, seed=0)` — a `heightmap` for `terrain`: a rocky hill with a flat top of radius `r`, falling to 0 in cliffs and ledges.
+
+`nature.cascade(b, ground, points_xz, width=3, rock=None, gully=4, seed=0)` — a stream that falls from ledge to ledge down the terrain, in its gully; returns the wet cells. Shape the cliffs in the heightmap first.
 `nature.rock_slopes(b, ground, rock=None, steep=2, seed=0)` — bare rock in strata where the ground is steep, soil untouched where it is flat. Call it right after `terrain`.
 `nature.icicles(b, x, y, z, length, up=False, kind='icicle')` — one icicle (or `"pointed_dripstone"`, `"sulfur_spike"`) from `(x, y, z)` down, with the right shape at each level; stops at what is in its way.
 `nature.undergrowth(b, ground, density=0.25, flowers=('oxeye_daisy', 'cornflower', 'poppy'), seed=0, keep=())` — grass, ferns, flowers and low bushes in drifts, denser at the foot of walls. `keep`: `(x, z)` cells left bare. Call it last.

@@ -380,6 +380,79 @@ def rock_slopes(b: Build, ground: Dict, rock=None, steep: int = 2, seed: int = 0
     return count
 
 
+def cascade(b: Build, ground: Dict, points_xz, width: float = 3, rock=None, gully: int = 4, seed: int = 0) -> set:
+    """A mountain stream that falls from ledge to ledge down the terrain, from its spring (first point) to its foot (last
+    point, beside the pool or the river it feeds). The ground decides: it runs on the flat parts and falls where the slope is
+    steep, so shape cliffs and ledges in the heightmap first. It cuts a gully `gully` blocks wide on each side, stays inside
+    rock banks (nothing spills when the game updates the water) and leaves boulders where it lands.
+    Updates ground (to the stream bed) and returns the wet cells. Call it before planting."""
+    if width < 1 or len(points_xz) < 2:
+        raise ValueError("cascade needs a width of 1 or more and at least two points")
+    stone = resolve(rock or Material([("stone", 3), ("andesite", 3), ("cobblestone", 1), ("mossy_cobblestone", 1)], scale=2.0, seed=seed))
+    mid = []
+    for (ax, az), (bx, bz) in zip(points_xz, points_xz[1:]):
+        n = max(1, int(2 * math.hypot(bx - ax, bz - az)))
+        for i in range(n):
+            t = i / n
+            x, z = ax + (bx - ax) * t, az + (bz - az) * t
+            sway = 1.6 * (value_noise3(x, 0, z, 5.0, seed + 1) - 0.5)
+            px, pz = -(bz - az), bx - ax
+            size = math.hypot(px, pz) or 1
+            mid.append((x + px / size * sway, z + pz / size * sway))
+    level, lev = None, []
+    for x, z in mid:
+        here = ground.get((round(x), round(z)))
+        level = here if level is None else level if here is None else min(level, here)
+        lev.append(level)
+    if level is None:
+        raise ValueError("cascade starts outside the ground")
+    near = {}
+    reach = width / 2 + gully + 1
+    for i, (x, z) in enumerate(mid):
+        for cx in range(math.floor(x - reach), math.ceil(x + reach) + 1):
+            for cz in range(math.floor(z - reach), math.ceil(z + reach) + 1):
+                d = math.hypot(cx - x, cz - z)
+                if (cx, cz) in ground and d <= reach and d < near.get((cx, cz), (99, 0))[0]:
+                    near[(cx, cz)] = (d, i)
+    wet = {c: lev[i] for c, (d, i) in near.items() if d <= width / 2 + 0.9 * (value_noise3(c[0], 3, c[1], 3.0, seed + 2) - 0.5)}
+
+    def surface(c, y):
+        """Move the ground of a cell to y, in rock."""
+        old = ground[c]
+        for yy in range(min(old, y) - 1, y + 1):
+            b.set(c[0], yy, c[1], stone(c[0], yy, c[1]))
+        for yy in range(y + 1, max(old, y) + 3):
+            b.blocks.pop((c[0], yy, c[1]), None)
+        ground[c] = y
+    for c, (d, i) in near.items():                           # the sides of the gully slope back, with ragged steps
+        if c in wet:
+            continue
+        out = max(0.0, d - width / 2)
+        top = lev[i] + 1 + int(out * 1.6 + 2.2 * value_noise3(c[0], 5, c[1], 2.5, seed + 3))
+        if ground[c] > top:
+            surface(c, top)
+    for c, y in wet.items():                                 # banks: never lower than the water beside them
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (c[0] + dx, c[1] + dz)
+            if n in ground and n not in wet and ground[n] < y:
+                surface(n, y + (hash01(n[0], 0, n[1], seed + 4) < 0.35))
+    for c, y in wet.items():
+        surface(c, y - 1)
+        b.set(c[0], y, c[1], "water")
+    for (x, z), y in wet.items():                            # the falls, against the rock of the higher cells
+        high = max(wet.get((x + dx, z + dz), y) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        for yy in range(y + 1, high + 1):
+            b.set(x, yy, z, "water[level=1]" if yy == high else "water[level=8]")
+        if high - y < 3:
+            continue
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):    # what the water has brought down
+            n = (x + dx, z + dz)
+            if n in ground and n not in wet and ground[n] <= y + 1 and hash01(n[0], 1, n[1], seed + 5) < 0.7:
+                for yy in range(ground[n] + 1, y + 2 + int(2 * hash01(n[0], 2, n[1], seed + 5))):
+                    b.set(n[0], yy, n[1], "mossy_cobblestone" if hash01(n[0], yy, n[1], seed + 6) < 0.5 else stone(n[0], yy, n[1]))
+    return set(wet)
+
+
 _SOIL = ("grass_block", "podzol", "moss_block", "mycelium")
 
 

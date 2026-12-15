@@ -604,6 +604,7 @@ def make_paris_corner():
     paint.weather(b, PARTY, ["andesite", "stone"], seed=4)
     light.brighten(b)
     physics.mend(b)
+    elements.flush_doors(b)                                  # a window with a door is all in glass blocks
     return b
 
 

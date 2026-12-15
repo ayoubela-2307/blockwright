@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.3 (2026-12-15)
+
+- **Played in the game:** the gallery was walked through in Minecraft, and what a player found is now fixed for every build:
+  - A pane beside a door leaves a gap (the pane stands in the middle of its block, the door on the edge). A window that touches a door is now
+    all in glass blocks: `elements.door` does it, `elements.flush_doors` for windows added later, lint `door_gap` finds the rest.
+  - Outdoor stairs could not be climbed: their landings were one block too high, and steps that followed a curve turned at every block.
+    `elements.flight` and `lay_flight` make straight flights with flat landings; lint `bad_steps` (a bug) and `zigzag_steps` (advice).
+  - Waterfalls: `nature.cascade`, a stream that falls from ledge to ledge in its gully, between rock banks, instead of a sheet of water out of a wall.
+  - A turf roof in full blocks looked like a terrain bug: the Viking byre has a wooden roof, and the Nordic style says why.
+  - Taverns and storerooms got a barrel the game could not read (`facing={in}`); the lint now finds any broken block state.
+- **Always a `.litematic`:** the skill hands over the Litematica file with every build and edit; other formats only in addition.
+- Gallery: the wizard's cliff, the alpine chalet, the longhouse and the modern house are rebuilt, with new pictures.
+
 ## 0.8.2 (2026-12-13)
 
 - **License:** Apache 2.0 with the Commons Clause instead of MIT: whoever shares the code or a version of it keeps the credit (`NOTICE`), and nobody may sell it. What you build with the skill is yours.

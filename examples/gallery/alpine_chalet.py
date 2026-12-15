@@ -14,7 +14,7 @@ from mcbuild.noise import hash01, value_noise3 as vn
 AIR = "minecraft:air"
 X0, X1, Z0, Z1 = -36, 42, -38, 40
 CREST = [(-40, -8, 20), (-27, -17, 32), (-15, -24, 41), (0, -27, 30), (14, -30, 20), (28, -33, 12), (46, -35, 8)]    # x, z, height
-FX, LIP, TOP = -13, -9, 21                                   # the waterfall: its middle, the edge of the cliff, its level
+FX, LIP = -13, -9                                            # the waterfall: its middle, the foot of the cliffs
 TORRENT = [(FX, -5), (-14, 3), (-12, 11), (-15, 19), (-14, 26), (-11, 33), (-13, 44)]
 BRIDGE = 26                                                  # z of the footbridge
 
@@ -58,11 +58,13 @@ def height(x, z):
     tilt = 5 * vn(x, 0, z, 22, 4)
     k, f = divmod(m + tilt, 6)                               # cliffs and ledges
     m = 6 * k + 6 * (0.25 * f / 6 + 0.75 * smooth((f / 6 - 0.35) / 0.45)) - tilt
-    side = abs(x - FX) + 1.5 * (vn(x, 0, z, 4, 6) - 0.5)
-    if LIP - 10 < z <= LIP:                                             # the buttress the water falls from
-        m = max(m, TOP + 2 - 1.1 * max(0, side - 3.5), TOP + 9 - 2 * max(0, side - 2) - 5 * vn(x, 0, z, 4, 14) * (side > 2) if z < LIP - 4 else 0)
-    elif z > LIP and side < 8:
-        m *= smooth((side - 3.5) / 4)
+    side = abs(x - FX) + 3 * (vn(x, 0, z, 5, 6) - 0.5)
+    if side < 12 and z > -25:                                # under the crest, the cliffs of the waterfall: three walls with ledges
+        zz = z + 3.4 * (vn(x, 0, 0, 3.5, 14) - 0.5) * min(1, side / 2) + 0.16 * side
+        fall = 28
+        for wall, drop in ((-17, 5), (-12.5, 12), (-8, 5)):
+            fall -= drop * smooth((zz - wall) / 1.6)
+        m += (max(0, fall - 3 * max(0, (z + 8) / 3)) - m) * smooth((12 - side) / 6) * smooth((z + 25) / 4)
     return int(round(max(h, m)))
 
 
@@ -89,24 +91,8 @@ def mountain(b):
 
 
 def torrent(b, ground):
-    """The waterfall in two leaps, its pool, and the stream down the meadow. Returns the wet cells."""
-    for x in (FX - 1, FX, FX + 1):
-        for z in range(LIP - 4, LIP + 1):                    # between the two falls
-            for y in range(TOP + 1, TOP + 12):
-                b.blocks.pop((x, y, z), None)
-            b.set(x, TOP, z, "water")
-            b.set(x, TOP - 1, z, "stone")
-            ground[(x, z)] = TOP - 1
-        for y in range(TOP + 1, TOP + 8):                    # the upper one springs from the rock
-            if x < FX + 1:
-                b.set(x, y, LIP - 4, "water[level=8]")
-        for y in range(6, TOP + 1):
-            b.set(x, y, LIP + 1, "water[level=8]" if y < TOP else "water[level=1]")
-    for x in (FX - 2, FX + 2):
-        for z in range(LIP - 4, LIP + 1):
-            b.set(x, TOP, z, "stone")
-            if b.get(x, TOP + 1, z) == AIR:
-                b.set(x, TOP + 1, z, "andesite" if z % 2 else "stone")
+    """The waterfall from ledge to ledge, its pool, and the stream down the meadow. Returns the wet cells."""
+    above = nature.cascade(b, ground, [(FX + 1, -23), (FX, -16), (FX + 1, -11), (FX, LIP + 3)], width=3, rock=rock, gully=4, seed=3)
     pts = [TORRENT[0], *TORRENT, TORRENT[-1]]
     line, level = [], 5
     for p in zip(pts, pts[1:], pts[2:], pts[3:]):
@@ -117,7 +103,7 @@ def torrent(b, ground):
             line.append((x, z, level))
     wet = {}
     for (x, z) in list(ground):
-        if z <= LIP or x < -24 or x > -4:
+        if z <= LIP + 2 or x < -24 or x > -4:
             continue
         d, lev = min((math.hypot(x - px, z - pz), lv) for px, pz, lv in line)
         pool = math.hypot(x - FX, (z + 5) * 1.1) < 4.4 + 1.4 * (vn(x, 0, z, 3, 11) - 0.5)
@@ -146,7 +132,7 @@ def torrent(b, ground):
             b.set(x, y, z, "water[level=1]" if y == high else "water[level=8]")
     for x, z, r in ((FX - 4, -7, 1.7), (FX + 5, -5, 1.4), (-11, 5, 1.0), (-17, 14, 1.2), (-9, 30, 1.2), (-16, 36, 1.0)):
         nature.rock(b, x, ground.get((x, z), 0) + 1, z, r, seed=x + z, palette=Material([("andesite", 2), ("stone", 2), ("mossy_cobblestone", 1)], seed=8))
-    return set(wet)
+    return set(wet) | above
 
 
 # --- the house -----------------------------------------------------------------------------------------------
@@ -505,6 +491,7 @@ def make_alpine_chalet():
     surroundings(b, ground, wet)
     physics.mend(b)                                          # nothing that the game would drop
     light.brighten(b)                                        # no dark corner for monsters
+    elements.flush_doors(b)                                  # a window with a door is all in glass blocks
     return b
 
 

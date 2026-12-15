@@ -5,7 +5,7 @@ Choices: a chieftain's hall 41 long above a fjord, references/styles/nordic.md.
   * pale oak staves between dark spruce posts, so that the low walls show under the eaves;
   * one huge roof of dark shingles, steep above and flatter at the eaves, whose ridge lifts towards both
     ends; the verges lean out and cross as horns, a louvre lets the smoke of the hearth out;
-  * the double door in the west gable, a gabled porch on the south side, a byre under turf to the north;
+  * the double door in the west gable, a gabled porch on the south side, a lower byre to the north;
   * inside: an entry with the stores, the hall with its long fire, tables, sleeping benches and high seat,
     the chamber of the chieftain;
   * a longship with a striped sail at the jetty, a runestone, drying racks, firewood, a pen, a pine wood."""
@@ -242,9 +242,8 @@ def porch(b):
 
 
 def byre(b, ground):
-    """The winter house of the cattle: low rubble walls, a turf roof, a door into the hall."""
+    """The winter house of the cattle: low rubble walls, a shingled roof, a door into the hall."""
     back = -19
-    turf = Material([("grass_block", 3), ("moss_block", 1)], scale=3.0, seed=9, grain=0.1)
     b.fill(21, -2, back, 31, 1, -8, RUBBLE)
     b.fill(22, 1, back + 1, 30, 1, -8, Material([("coarse_dirt", 2), ("packed_mud", 2)], seed=3))
     b.fill(22, 2, back + 1, 30, 5, -10, "air")
@@ -275,13 +274,12 @@ def byre(b, ground):
             if y <= SKIN.get(depth(z), (0, 0))[1]:
                 continue
             for x in {26 - c, 26 + c}:
-                b.set(x, y, z, "spruce_planks" if edge else turf)
+                wood = "spruce" if edge else "dark_oak"
+                b.set(x, y, z, f"{wood}_slab[type=bottom]" if c == 0 else stairs(wood, "east" if x < 26 else "west"))
                 if c < 5 and z > back and y - 1 > SKIN.get(depth(z), (0, 0))[1]:
                     b.set(x, y - 1, z, "spruce_planks")
                 elif edge and c < 6:
                     b.set(x, y - 1, z, stairs("spruce", "west" if x < 26 else "east", True))
-                if not edge and hash01(x, y, z, 31) < 0.22:
-                    b.set(x, y + 1, z, "short_grass" if hash01(x, y, z, 32) < 0.75 else "oxeye_daisy")
     elements.door(b, 26, 2, back, "north", wood="spruce", step="cobblestone", frame="spruce")
     elements.door(b, 26, 2, row(NORTH, 7), "north", wood="spruce", frame="spruce")
     # stalls on both sides of the passage

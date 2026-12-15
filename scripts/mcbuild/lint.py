@@ -3,11 +3,12 @@ in game, found without looking at a picture.
 
     for issue in lint(build): print(issue.kind, issue.message)
 
-Kinds: flat_wall, flat_roof, floating, unknown_block, log_infill, door_step, door_blocked, unreachable, dark, would_drop, would_flow,
+Kinds: flat_wall, flat_roof, floating, unknown_block, log_infill, door_step, door_blocked, door_gap, bad_steps, zigzag_steps, unreachable, dark, would_drop, would_flow,
 would_melt, contrast. Issues are advice: a modern
 house may have a flat roof on purpose.
 """
 from collections import deque
+import re
 from typing import List, NamedTuple, Tuple
 
 from .blockstate import AIR, block_id
@@ -15,7 +16,8 @@ from .build import Build
 from .physics import troubles
 
 # What the player will meet as a bug in the game; the other kinds are advice about looks.
-BUGS = ("unknown_block", "unreachable", "door_blocked", "would_drop", "dark", "floating", "door_step", "would_melt")
+BUGS = ("unknown_block", "unreachable", "door_blocked", "would_drop", "dark", "floating", "door_step", "would_melt", "bad_steps", "door_gap")
+_STATE = re.compile(r"[a-z0-9_.:/-]+\[[a-z0-9_]+=[a-z0-9_]+(,[a-z0-9_]+=[a-z0-9_]+)*\]")
 FLAT_WALL_MIN = 30
 FLAT_ROOF_MIN = 49
 DOMINANT_SHARE = 0.98          # "one material": local noise can reach ~95% on small walls
@@ -223,6 +225,66 @@ def _doors(blocks, kind) -> List[Issue]:
     return issues
 
 
+def _door_gaps(blocks) -> List[Issue]:
+    """Panes in a window that touches a door: they stand in the middle of their block, the door on the edge, with a gap between."""
+    from .elements import _door_window
+    found = set()
+    for (x, y, z), s in blocks.items():
+        if block_id(s).endswith("_door") and "half=lower" in s:
+            ax, az = (1, 0) if "facing=north" in s or "facing=south" in s else (0, 1)
+            found |= {c for c in _door_window(blocks, x, y, z, ax, az) if block_id(blocks[c]).endswith("glass_pane")}
+    return [Issue("door_gap", f"{len(found)} panes in windows that touch a door, first at {min(found)}: they leave a gap beside it; the "
+                  "whole window in glass blocks (elements.flush_doors)", min(found))] if found else []
+
+
+def _steps(blocks) -> List[Issue]:
+    """Flights of stairs that trip people up: a foot with no way onto it, or a turn at every other block."""
+    from .connect import is_full
+    from .physics import passable
+
+    def free(x, y, z):
+        return passable(blocks.get((x, y, z), AIR))
+
+    def stair(x, y, z):
+        """Where a bottom stair with room to stand on it faces, else None."""
+        s = blocks.get((x, y, z), AIR)
+        if not block_id(s).endswith("_stairs") or "half=top" in s or not (free(x, y + 1, z) and free(x, y + 2, z)):
+            return None
+        return next((f for f in _DOOR_DIRS if f"facing={f}" in s), None)
+
+    def row(x, y, z, f):
+        """How many of these stairs lie side by side: the row of a roof is long, a step is not."""
+        ax, az, n = abs(_DOOR_DIRS[f][1]), abs(_DOOR_DIRS[f][0]), 1
+        for s in (-1, 1):
+            k = 1
+            while k < 9 and f"facing={f}" in blocks.get((x + ax * s * k, y, z + az * s * k), AIR):
+                k += 1
+            n += k - 1
+        return n
+    issues, high = [], []
+    for (x, y, z), s in blocks.items():
+        f = stair(x, y, z)
+        if f is None:
+            continue
+        dx, dz = _DOOR_DIRS[f]
+        above, low = stair(x + dx, y + 1, z + dz), (x - dx, y, z - dz)
+        if above and is_full(blocks.get(low, AIR)) and free(low[0], y + 1, low[2]) and free(low[0], y + 2, low[2]) \
+                and row(x, y, z, f) <= 6:
+            high.append((x, y, z))                         # the ground before the first step is as high as its top
+        if above and above != f:
+            ex, ez = _DOOR_DIRS[above]
+            if stair(x + dx + ex, y + 2, z + dz + ez) == f:
+                issues.append((x, y, z))
+    out = []
+    if high:
+        out.append(Issue("bad_steps", f"{len(high)} steps start behind a block as high as they are, first at {high[0]}: the ground or landing "
+                         "at the foot of a flight is one block lower than its first stair (elements.flight)", high[0]))
+    if len(issues) >= 2:
+        out.append(Issue("zigzag_steps", f"a stair turns at every block near {issues[0]}: its corners cut into each other; use straight "
+                         "flights with flat landings (elements.flight); fine in a narrow round tower", issues[0]))
+    return out
+
+
 def _unreachable(blocks, kind) -> List[Issue]:
     """Doors that nobody can get to on foot from outside: no stairs, furniture in the way..."""
     doors = [(p, s) for p, s in blocks.items() if block_id(s).endswith("_door") and "half=lower" in s and s.find("iron") < 0]
@@ -404,7 +466,12 @@ def _unknown(blocks, pack=None) -> List[Issue]:
         if s == AIR or not bid.startswith("minecraft:") or bid in seen:
             continue
         seen[bid] = p
-    issues = []
+    issues, broken = [], {}
+    for p, s in sorted(blocks.items()):
+        if "[" in s and not _STATE.fullmatch(s):
+            broken.setdefault(s, p)
+    for s, p in broken.items():
+        issues.append(Issue("unknown_block", f"{s} has a state the game cannot read, first at {p}", p))
     for bid, p in sorted(seen.items()):
         if bid.partition(":")[2] in names or bid in ENTITY_IDS or bid.endswith(ENTITY_SUFFIXES):
             continue
@@ -423,7 +490,7 @@ def lint(build: Build, pack=None) -> List[Issue]:
     min_y = min(p[1] for p in blocks)
     issues = (_flat_walls(blocks, kind) + _flat_roofs(blocks, kind, min_y)
               + _floating(blocks, min_y) + _unknown(blocks, pack)
-              + _log_infill(blocks) + _doors(blocks, kind) + _unreachable(blocks, kind) + _blind_windows(blocks, kind) + _dark(build)
+              + _log_infill(blocks) + _doors(blocks, kind) + _unreachable(blocks, kind) + _steps(blocks) + _door_gaps(blocks) + _blind_windows(blocks, kind) + _dark(build)
               + [Issue(*t) for t in troubles(build)] + _contrast(build, pack))
     return sorted(issues, key=lambda i: (i.kind, i.where))
 
